@@ -2,7 +2,7 @@
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 
-Terakhir diperbarui: v7.0.2 (1 Nov 2026).
+Terakhir diperbarui: v7.1.0 (10 Des 2026).
 
 ## Cara membaca status
 
@@ -20,9 +20,11 @@ Terakhir diperbarui: v7.0.2 (1 Nov 2026).
 - [x] v7.0.0: Beranda baru dan navigasi baru. Ritme di kartu utama, maskot satu baris, header dan empat pintasan dihapus, mata dan gerigi di kartu utama, bar bawah empat tab dengan Catat di tengah, Lainnya jadi Pengaturan, daftar Perlu perhatian ringkas, kartu informasi cukup ditutup sekali, anggaran 174% dan warna kuning tua di Rencana, catatan golongan di Statistik, keterangan dipersingkat.
 - [x] v7.0.1: form Catat boleh memilih tanggal sampai 60 hari ke depan (transaksi biasa, langsung masuk saldo). Opsi "jadwal sekali" (saldo naik di tanggalnya) sempat dimockup, tidak dipilih karena gaji berubah tiap bulan.
 - [x] v7.0.2: pengenal app bank cocok per segmen nama paket (lenovo tidak lagi dianggap OVO, danamon bukan DANA); fungsi tak terpakai dihapus.
+- [x] v7.1.0: form Catat lebih rapi (baris berlabel teks, merah hanya di segmen dan Simpan), deretan 5 kategori + Semua di atas keypad, panel kategori dua kolom (grup kiri, sub kanan), saklar "Di luar jatah harian" pindah ke lembar Detail, chip nominal jadi fitur "Nominal biasa" yang mati bawaannya. Latar: Jose malas mencatat saat boros karena memilih kategori lama; mockup disetujui 10 Des.
 
 ## Perlu dicek di HP (urutkan dari yang paling mungkin meleset)
 
+- [ ] v7.1.0: tinggi lembar Catat di vivo X100 (panel angka 324 dp), apakah 9 grup muat tanpa digulir di panel kategori, nama grup panjang saat ukuran huruf sistem diperbesar, dan apakah mengganti kategori lewat deretan benar-benar terasa lebih cepat. Ini menggantikan catatan v6.3.3 dan v6.3.1 soal panel kategori.
 - [ ] v7.0.0: seluruh tampilan baru belum pernah dilihat di HP. Paling mungkin meleset: bar bawah (tinggi, tombol Catat, label di layar sempit atau huruf besar), letak mata dan gerigi di kartu utama, baris Perlu perhatian, baris maskot, halaman Pengaturan.
 - [ ] v6.7.0: tombol baru di baris Abaikan/Catat di layar sempit, dan apakah notifikasi app non-bank berhenti masuk setelah diabaikan.
 - [ ] v6.5.0: baris amplop di Beranda dan di form Catat; apakah penjelasannya cukup jelas tanpa dibaca dua kali.

@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.1.0)
+## v7.1.0 (10 Des 2026)
 
 Form Catat (pengeluaran dan pemasukan) dibuat lebih rapi dan lebih cepat untuk mengganti kategori. Hitungan uang dan format data tidak berubah.
 
