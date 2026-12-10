@@ -20,6 +20,7 @@ const List<(String, String, String)> kFeatureList = [
   ('patungan', 'Patungan', 'Bagi tagihan dengan teman'),
   ('acara', 'Acara', 'Kelompokkan pengeluaran per acara'),
   ('tunda', 'Tunda beli', 'Daftar tunggu sebelum membeli'),
+  ('nominal', 'Nominal biasa', 'Chip nominal yang sering dipakai di form Catat'),
 ];
 
 class FeaturesPage extends StatelessWidget {
@@ -66,7 +67,7 @@ class FeaturesPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                  'Fitur baru (Tunda beli) mati bawaannya, kamu yang memilih memakainya. Yang mati juga berhenti dihitung, misalnya cicilan tidak lagi mengurangi "Aman dibelanjakan".',
+                  'Tunda beli dan Nominal biasa mati bawaannya, kamu yang memilih memakainya. Yang mati juga berhenti dihitung, misalnya cicilan tidak lagi mengurangi "Aman dibelanjakan".',
                   style: TextStyle(fontSize: 12.5, color: C.muted, height: 1.4)),
             ],
           ),

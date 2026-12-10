@@ -1761,4 +1761,13 @@ const Map<String, String> kZhStrings = {
   'Belum ada pemasukan, persen dari total pengeluaran.': '暂无收入,按总支出计算百分比。',
   'Bisa mencatat untuk tanggal ke depan?': '可以记录未来日期的交易吗?',
   'Bisa, sampai 60 hari ke depan: pilih tanggalnya di form Catat. Transaksinya langsung menambah atau mengurangi saldo, tapi baru masuk statistik dan anggaran periode tanggalnya. Cocok untuk gaji yang cair tanggal 1 tapi sudah mau dicatat tanggal 31.': '可以,最多提前 60 天:在“记一笔”表单里选择日期。它会立即改变余额,但只计入该日期所在周期的统计和预算。适合发薪日是 1 号、想在 31 号就先记下的情况。',
+  'Detail': '详情',
+  'Catatan, struk, di luar jatah': '备注、小票、不计入额度',
+  'Nominal biasa': '常用金额',
+  'Chip nominal yang sering dipakai di form Catat': '在“记一笔”表单中显示常用金额按钮',
+  'Tunda beli dan Nominal biasa mati bawaannya, kamu yang memilih memakainya. Yang mati juga berhenti dihitung, misalnya cicilan tidak lagi mengurangi "Aman dibelanjakan".': '“先别买”和“常用金额”默认关闭,由你选择是否使用。关闭的功能也不再计入,例如分期不再减少“可安全花费”。',
+  'Tidak. Di form Catat pengeluaran, ketuk baris Detail lalu nyalakan "Di luar jatah harian". Transaksinya tetap tercatat dan tetap mengurangi sisa anggaran, tapi tidak dihitung ke jatah hari itu dan tidak membuat maskot berubah jadi Boros. Karena uangnya memang keluar, jatah hari-hari berikutnya turun sedikit, dibagi ke sisa hari.': '不会。在支出表单里点“详情”这一行,打开“不计入每日额度”。这笔交易仍会记录并减少剩余预算,但不计入当天额度,也不会让吉祥物变成“超支”。因为钱确实花出去了,之后几天的额度会稍微降低,平摊到剩余天数。',
+  'Di form Catat, ketuk baris Detail lalu "Bagi ke beberapa kategori", kemudian tambah kategori dan isi nominalnya. Baris pertama otomatis berisi sisanya, jadi totalnya selalu sama dengan nominal transaksi. Di Riwayat tetap satu transaksi; di Statistik dan Anggaran masuk ke kategori masing-masing.': '在“记一笔”表单里点“详情”这一行,再点“分到多个分类”,然后添加分类并填写金额。第一行会自动填入剩余金额,所以合计始终等于交易金额。在记录里仍是一笔交易;在统计和预算里各部分计入各自的分类。',
+  'Memilih kategori lebih cepat': '更快选择分类',
+  'Di atas tombol angka ada lima kategori yang paling sering kamu pakai. Ketuk salah satunya untuk mengganti kategori, atau "Semua" untuk daftar lengkap: grup di kiri, sub-nya di kanan. Tahan kategori di deretan itu untuk menyematkannya (pin) supaya selalu muncul. Chip nominal yang biasa dipakai bisa dinyalakan di Beranda → gerigi → Preferensi → Fitur → Nominal biasa.': '数字键上方是你最常用的五个分类。点其中一个即可更换分类,或点“全部”查看完整列表:左边是分组,右边是子分类。长按这一排里的分类可以置顶,让它一直显示。常用金额按钮可在 首页 → 齿轮 → 偏好设置 → 功能 → 常用金额 中打开。',
 };

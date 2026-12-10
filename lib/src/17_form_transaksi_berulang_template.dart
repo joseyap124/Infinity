@@ -1839,6 +1839,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       accent: accent,
                       child: _photoSection(accent, refresh),
                     ),
+                  if (_outsideApplies) _outsideTile(refresh),
                   if (_canSplit && !_splitting && _categoryId != null)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -1932,13 +1933,6 @@ class _TxFormSheetState extends State<TxFormSheet> {
   TextStyle get _fieldValue =>
       TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: C.carbon);
 
-  String _categoryPath(TxCategory c) {
-    final pid = c.parentId;
-    final parent = pid == null ? null : store.categoryById(pid);
-    if (parent == null) return shortCategoryName(c.name);
-    return '${shortCategoryName(parent.name)} › ${_plainName(c.name)}';
-  }
-
   void _openCatPanel() => setState(() {
         _catPanel = true;
         _openParent = null;
@@ -1949,10 +1943,13 @@ class _TxFormSheetState extends State<TxFormSheet> {
         _openParent = null;
       });
 
-  /// Satu baris isian: ikon bulat di kiri, nilai, lalu penanda di kanan. Baris
-  /// yang aktif (panel bawahnya sedang terbuka) diberi warna latar.
+  void _toggleCatPanel() => _catPanel ? _closeCatPanel() : _openCatPanel();
+
+  /// Satu baris isian (v7.1.0): label teks di kiri, nilai sejajar di satu
+  /// kolom, penanda di kanan. Semua baris setinggi 52 dp. Baris yang aktif
+  /// (panel bawahnya sedang terbuka) diberi latar netral, bukan warna jenis.
   Widget _fRow(
-      {required Widget leading,
+      {required String label,
       required Widget value,
       Widget? trailing,
       bool active = false,
@@ -1960,13 +1957,19 @@ class _TxFormSheetState extends State<TxFormSheet> {
     return InkWell(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-        color: active ? _type.color.withValues(alpha: 0.10) : null,
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        color: active ? C.carbon.withValues(alpha: 0.06) : null,
         child: Row(
           children: [
-            leading,
-            const SizedBox(width: 12),
+            SizedBox(
+              width: 84,
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13, color: C.muted)),
+            ),
+            const SizedBox(width: 10),
             Expanded(child: value),
             if (trailing != null) ...[const SizedBox(width: 8), trailing],
           ],
@@ -1975,21 +1978,28 @@ class _TxFormSheetState extends State<TxFormSheet> {
     );
   }
 
-  Widget _fIcon(IconData icon, {bool active = false}) {
-    return Container(
-      width: 30,
-      height: 30,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: active ? _type.color : C.surface,
-      ),
-      child: Icon(icon, size: 16, color: active ? Colors.white : C.carbon),
-    );
-  }
+  /// Nilai baris yang diawali ikon kecil (kategori, akun).
+  Widget _fIconValue(Widget icon, String text) => Row(
+        children: [
+          icon,
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _fieldValue),
+          ),
+        ],
+      );
 
-  /// Saklar "Di luar jatah harian": pembelian yang disengaja tidak membuat hari
-  /// itu berstatus lewat jatah. Tetap tercatat dan tetap mengurangi anggaran.
-  Widget _outsideRow() {
+  /// Saklar "Di luar jatah harian" hanya untuk pengeluaran biasa.
+  bool get _outsideApplies =>
+      widget.mode == FormMode.transaction && _type == TxType.expense;
+
+  /// Saklar "Di luar jatah harian" di lembar Detail (v7.1.0; dulu di form
+  /// utama): pembelian yang disengaja tidak membuat hari itu berstatus lewat
+  /// jatah. Tetap tercatat dan tetap mengurangi anggaran.
+  Widget _outsideTile(VoidCallback refresh) {
     final sp = store.safeToSpend(DateTime.now());
     final hasEnv = sp.fromBudget && sp.special > 0;
     final hint = hasEnv
@@ -1998,15 +2008,17 @@ class _TxFormSheetState extends State<TxFormSheet> {
             : tr('Sisa {0} dari {1}. Tidak menyentuh jatah harian.',
                 [money(sp.specialLeft), money(sp.special)]))
         : tr('Tetap tercatat. Jatah hari ini tidak dilewati, jatah besok menyesuaikan.');
+    void flip(bool v) {
+      setState(() => _outside = v);
+      refresh();
+    }
+
     return InkWell(
-      onTap: () => setState(() => _outside = !_outside),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 62),
-        padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+      onTap: () => flip(!_outside),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            _fIcon(Icons.auto_awesome_rounded, active: _outside),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2024,7 +2036,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
             Switch(
               value: _outside,
               activeColor: C.accentDark,
-              onChanged: (v) => setState(() => _outside = v),
+              onChanged: flip,
             ),
           ],
         ),
@@ -2032,17 +2044,17 @@ class _TxFormSheetState extends State<TxFormSheet> {
     );
   }
 
-  Widget _fDivider() =>
-      Divider(height: 1, thickness: 1, indent: 56, color: C.line);
+  Widget _fDivider() => Divider(height: 1, thickness: 1, color: C.line);
 
   /// Bagian atas form (pengeluaran dan pemasukan): jenis, lalu satu kartu
-  /// berisi tanggal, jumlah, kategori, akun, dan catatan. Pengisiannya lewat
-  /// panel bawah yang berganti.
+  /// berlabel: tanggal, jumlah, kategori, akun, dan detail. Pengisiannya lewat
+  /// panel bawah yang berganti. Merah hanya di segmen jenis dan tombol Simpan.
   Widget _mmTop(Color accent,
       {required String shown, required bool empty, required String title}) {
     final cid = _categoryId;
     final c = cid == null ? null : store.categoryById(cid);
-    final noteEmpty = title.isEmpty && !_hasDetails;
+    final outsideOn = _outsideApplies && _outside;
+    final detailEmpty = title.isEmpty && !outsideOn && !_hasDetails;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2062,13 +2074,13 @@ class _TxFormSheetState extends State<TxFormSheet> {
             child: Column(
               children: [
                 _fRow(
-                  leading: _fIcon(Icons.calendar_month_rounded),
+                  label: 'Tanggal',
                   value: Text(_dateLabel(), maxLines: 1, style: _fieldValue),
                   onTap: _pickDate,
                 ),
                 _fDivider(),
                 _fRow(
-                  leading: _fIcon(Icons.payments_rounded, active: !_catPanel),
+                  label: 'Jumlah',
                   value: Semantics(
                     label: 'Nominal $shown',
                     excludeSemantics: true,
@@ -2082,13 +2094,13 @@ class _TxFormSheetState extends State<TxFormSheet> {
                         children: [
                           Text(currencySymbol(_fromCur),
                               style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w800,
                                   color: C.muted)),
                           const SizedBox(width: 6),
                           Text(shown,
                               style: TextStyle(
-                                  fontSize: 28,
+                                  fontSize: 24,
                                   fontWeight: FontWeight.w900,
                                   color: empty
                                       ? C.muted.withValues(alpha: 0.45)
@@ -2103,7 +2115,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                     constraints:
                         const BoxConstraints(minWidth: 40, minHeight: 40),
                     onPressed: _openCalculator,
-                    icon: Icon(Icons.calculate_rounded, color: accent),
+                    icon: Icon(Icons.calculate_outlined, color: C.muted),
                   ),
                   active: !_catPanel,
                   onTap: _closeCatPanel,
@@ -2116,56 +2128,57 @@ class _TxFormSheetState extends State<TxFormSheet> {
                   )
                 else
                   _fRow(
-                    leading: c == null
-                        ? _fIcon(Icons.category_rounded, active: _catPanel)
-                        : CatIcon(
-                            icon: c.iconData,
-                            art: c.art,
-                            color: c.colorValue,
-                            size: 30),
-                    value: Text(
-                        c == null ? tr('Pilih kategori') : _categoryPath(c),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _fieldValue),
-                    trailing: Icon(Icons.expand_more_rounded, color: C.muted),
+                    label: 'Kategori',
+                    value: c == null
+                        ? Text(tr('Pilih kategori'),
+                            maxLines: 1,
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: C.muted))
+                        : _fIconValue(
+                            CatIcon(
+                                icon: c.iconData,
+                                art: c.art,
+                                color: c.colorValue,
+                                size: 24),
+                            shortCategoryName(c.name)),
+                    trailing: Icon(
+                        _catPanel
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        color: C.muted),
                     active: _catPanel,
-                    onTap: _openCatPanel,
+                    onTap: _toggleCatPanel,
                   ),
                 _fDivider(),
                 _fRow(
-                  leading: _accountLeading(_fromId, size: 30),
-                  value: Text(store.accountName(_fromId),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _fieldValue),
+                  label: 'Akun',
+                  value: _fIconValue(_accountLeading(_fromId, size: 24),
+                      store.accountName(_fromId)),
                   trailing: Icon(Icons.expand_more_rounded, color: C.muted),
                   onTap: () => _pickAccount(to: false),
                 ),
                 _fDivider(),
                 _fRow(
-                  leading: _fIcon(
-                      _hasDetails ? Icons.edit_note_rounded : Icons.add_rounded),
+                  label: 'Detail',
                   value: Text(
-                      title.isNotEmpty
-                          ? title
-                          : (_hasDetails
-                              ? tr('Detail terisi')
-                              : tr('Catatan atau struk')),
+                      txDetailSummary(
+                          title: title,
+                          outside: _outside,
+                          otherDetails: _hasDetails,
+                          outsideApplies: _outsideApplies),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight:
-                              noteEmpty ? FontWeight.w500 : FontWeight.w700,
-                          color: noteEmpty ? C.muted : C.carbon)),
-                  onTap: () => _openDetails(focusTitle: true),
+                      style: detailEmpty
+                          ? TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: C.muted)
+                          : _fieldValue),
+                  trailing: Icon(Icons.chevron_right_rounded, color: C.muted),
+                  onTap: _openDetails,
                 ),
-                if (widget.mode == FormMode.transaction &&
-                    _type == TxType.expense) ...[
-                  _fDivider(),
-                  _outsideRow(),
-                ],
               ],
             ),
           ),
@@ -2175,11 +2188,14 @@ class _TxFormSheetState extends State<TxFormSheet> {
   }
 
   /// Panel bawah: keypad angka, atau daftar kategori bila baris Kategori aktif.
-  /// Tingginya tetap supaya bagian atas form tidak bergeser saat panel ganti.
+  /// Panel keypad setinggi isinya (deretan kategori + keypad, ditambah chip
+  /// nominal kalau fiturnya menyala) dan tingginya tetap selama mengetik, jadi
+  /// form tidak bergeser. Panel kategori minimal setinggi panel keypad.
   Widget _mmPanel(Color accent, double height) {
-    // Panel keypad hanya setinggi isinya (chip 52 + keypad 210 + jarak 20), supaya
-    // tidak menutupi form; panel kategori memakai tinggi penuh karena isinya banyak.
-    final h = _catPanel ? height : (height < 282.0 ? height : 282.0);
+    final chips = store.feature('nominal');
+    final keyH = height < 300 ? 42.0 : 48.0;
+    final keypadH = amountPanelHeight(keyH: keyH, chips: chips);
+    final h = _catPanel ? math.max(height, keypadH) : keypadH;
     return Container(
       height: h,
       width: double.infinity,
@@ -2187,15 +2203,19 @@ class _TxFormSheetState extends State<TxFormSheet> {
         color: C.bg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      child: _catPanel ? _categoryPanelBody(accent) : _amountPanelBody(accent, height),
+      child: _catPanel
+          ? _categoryPanelBody(accent)
+          : _amountPanelBody(accent, chips: chips, keyH: keyH),
     );
   }
 
-  /// Keypad lebih kecil dan menempel di dasar panel. Nominal yang biasa dipakai
-  /// ada di ruang kosong di atasnya (hanya saat nominal masih kosong); dulu chip
-  /// itu di bawah kartu isian dan tertutup panel.
-  Widget _amountPanelBody(Color accent, double height) {
-    final showChips = _amountCtrl.text.isEmpty &&
+  /// Keypad menempel di dasar panel, deretan kategori tepat di atasnya. Chip
+  /// nominal yang biasa dipakai (fitur "Nominal biasa", mati bawaannya) ada di
+  /// ruang paling atas, hanya saat nominal masih kosong.
+  Widget _amountPanelBody(Color accent,
+      {required bool chips, required double keyH}) {
+    final showChips = chips &&
+        _amountCtrl.text.isEmpty &&
         !widget.isEditing &&
         _categoryId != null &&
         _usualAmounts().isNotEmpty;
@@ -2208,209 +2228,241 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 alignment: Alignment.centerLeft,
                 child: _usualAmountChips(accent)),
           const Spacer(),
-          _numpad(keyHeight: 48, keyColor: C.surface),
+          _categoryStrip(accent),
+          const SizedBox(height: 8),
+          _numpad(keyHeight: keyH, keyColor: C.surface),
         ],
       ),
     );
   }
 
-  Widget _panelTitle(String text, {VoidCallback? onBack}) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 12, 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              onTap: onBack,
+  /// Deretan kategori di atas keypad (v7.1.0): lima kategori yang paling sering
+  /// dipakai (yang dipin dulu) dan "Semua". Satu ketukan mengganti tebakan
+  /// kategori tanpa membuka panel. Tahan untuk pin atau sembunyikan.
+  Widget _categoryStrip(Color accent) {
+    Widget cell(
+        {required String label,
+        required String semantics,
+        required bool sel,
+        required VoidCallback onTap,
+        VoidCallback? onLongPress,
+        Widget? trailing}) {
+      final shape = RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+            color: sel ? accent : Colors.transparent, width: 1.6),
+      );
+      return Semantics(
+        button: true,
+        selected: sel,
+        label: semantics,
+        excludeSemantics: true,
+        child: Material(
+          color: sel ? accent.withValues(alpha: 0.10) : C.surface,
+          shape: shape,
+          child: InkWell(
+            customBorder: shape,
+            onTap: onTap,
+            onLongPress: onLongPress,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (onBack != null)
-                    Icon(Icons.chevron_left_rounded, color: C.muted),
-                  Expanded(
-                    child: Text(text,
-                        maxLines: 1,
+                  Flexible(
+                    child: Text(label,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 12.5,
+                            height: 1.15,
+                            fontWeight:
+                                sel ? FontWeight.w800 : FontWeight.w600,
                             color: C.carbon)),
                   ),
+                  ?trailing,
                 ],
               ),
             ),
           ),
-          IconButton(
-            tooltip: tr('Tutup'),
-            visualDensity: VisualDensity.compact,
-            onPressed: _closeCatPanel,
-            style: IconButton.styleFrom(backgroundColor: C.surface),
-            icon: Icon(Icons.close_rounded, size: 18, color: C.carbon),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _catTile(TxCategory c, Color accent,
-      {required bool sel,
-      required bool hasSubs,
-      required VoidCallback onTap,
-      VoidCallback? onLongPress}) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Semantics(
-        button: true,
-        selected: sel,
-        label: c.name,
-        excludeSemantics: true,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(2, 8, 2, 4),
-          decoration: BoxDecoration(
-            color: sel ? accent.withValues(alpha: 0.10) : null,
-            borderRadius: BorderRadius.circular(18),
-            border: sel ? Border.all(color: accent, width: 1.6) : null,
-          ),
-          // Column langsung di sel grid: terpusat.
-          child: Column(
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  CatIcon(
-                      icon: c.iconData,
-                      art: c.art,
-                      color: c.colorValue,
-                      size: 44),
-                  if (hasSubs)
-                    Positioned(
-                      right: -6,
-                      top: -4,
-                      child: Container(
-                        width: 16,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: C.bg,
-                          border: Border.all(color: C.line),
-                        ),
-                        child: Icon(Icons.chevron_right_rounded,
-                            size: 12, color: C.muted),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(shortCategoryName(c.name),
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 11,
-                      height: 1.15,
-                      fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
-                      color: sel ? accent : C.carbon)),
-            ],
-          ),
         ),
-      ),
-    );
-  }
+      );
+    }
 
-  Widget _tileGrid(List<Widget> children) {
+    final cells = <Widget>[];
+    for (final id in store.frequentCategories(_type, limit: kCatStripSlots)) {
+      final c = store.categoryById(id);
+      if (c == null) continue;
+      cells.add(cell(
+        label: shortCategoryName(c.name),
+        semantics: c.name,
+        sel: id == _categoryId,
+        onTap: () => _chooseCategory1(id),
+        onLongPress: () => _categoryMenu(id),
+      ));
+    }
+    cells.add(cell(
+      label: tr('Semua'),
+      semantics: tr('Semua kategori'),
+      sel: false,
+      onTap: _openCatPanel,
+      trailing: Icon(Icons.chevron_right_rounded, size: 16, color: C.muted),
+    ));
     return GridView(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.zero,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        mainAxisExtent: 90,
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
+        crossAxisCount: 3,
+        mainAxisExtent: kCatStripCellH,
+        mainAxisSpacing: 6,
+        crossAxisSpacing: 6,
       ),
-      children: children,
+      children: cells,
     );
   }
 
-  Widget _tileLabel(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 8, 0, 4),
-        child: Text(tr(text),
-            style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.5,
-                color: C.muted)),
-      );
+  /// Ketuk grup di panel kategori: grup tanpa sub langsung terpilih, grup
+  /// dengan sub hanya membuka sub-nya di kolom kanan.
+  void _tapGroup(TxCategory c) {
+    if (store.childrenOf(c.id).isEmpty) {
+      _chooseCategory1(c.id);
+      _closeCatPanel();
+      return;
+    }
+    HapticFeedback.selectionClick();
+    setState(() => _openParent = c.id);
+  }
 
+  /// Panel kategori dua kolom (v7.1.0, seperti Money Manager): grup di kiri,
+  /// sub dari grup yang terbuka di kanan. Ketuk grup hanya mengganti kolom
+  /// kanan, jadi panel tidak berganti isi. Kolom kiri hanya teks satu baris
+  /// supaya semua grup bawaan muat tanpa digulir.
   Widget _categoryPanelBody(Color accent) {
-    final oid = _openParent;
-    final open = oid == null ? null : store.categoryById(oid);
-    if (open != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _panelTitle(shortCategoryName(open.name),
-              onBack: () => setState(() => _openParent = null)),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-              child: _subPanel(open, accent),
-            ),
-          ),
-        ],
-      );
-    }
     final tops = store.topCategories(_type);
-    final selTop = _categoryId == null ? null : store.topCategoryId(_categoryId!);
-    final freq = <TxCategory>[];
-    for (final id in store.frequentCategories(_type, ensure: _categoryId, limit: 4)) {
-      final c = store.categoryById(id);
-      if (c != null) freq.add(c);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _panelTitle(tr('Pilih kategori')),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (freq.isNotEmpty) ...[
-                  _tileLabel('SERING DIPAKAI'),
-                  _tileGrid([
-                    for (final c in freq)
-                      _catTile(
-                        c,
-                        accent,
-                        sel: c.id == _categoryId,
-                        hasSubs: false,
-                        onTap: () {
-                          _chooseCategory1(c.id);
-                          _closeCatPanel();
-                        },
-                        onLongPress: () => _categoryMenu(c.id),
-                      ),
-                  ]),
-                ],
-                _tileLabel('SEMUA'),
-                _tileGrid([
-                  for (final c in tops)
-                    _catTile(
-                      c,
-                      accent,
-                      sel: c.id == selTop,
-                      hasSubs: store.childrenOf(c.id).isNotEmpty,
-                      onTap: () => _tapParent(c),
-                    ),
-                ]),
-              ],
+    final open = catPanelGroup(store, _type, _categoryId, _openParent);
+    final items = open == null ? const <String>[] : catPanelItems(store, open);
+    final groupHasSubs = items.length > 1;
+
+    Widget groupRow(TxCategory c) {
+      final sel = c.id == open;
+      const radius = BorderRadius.horizontal(left: Radius.circular(12));
+      return Semantics(
+        button: true,
+        selected: sel,
+        label: c.name,
+        excludeSemantics: true,
+        child: Material(
+          color: sel ? C.surface : Colors.transparent,
+          borderRadius: radius,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: () => _tapGroup(c),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 34),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              alignment: Alignment.centerLeft,
+              child: Text(shortCategoryName(c.name),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                      color: C.carbon)),
             ),
           ),
         ),
-      ],
+      );
+    }
+
+    Widget subRow(String id) {
+      final c = store.categoryById(id);
+      if (c == null) return const SizedBox.shrink();
+      final sel = id == _categoryId;
+      final isGroup = id == open;
+      final label = isGroup && groupHasSubs ? tr('Umum') : shortCategoryName(c.name);
+      final detail = isGroup ? null : categoryNameDetail(c.name);
+      final shape = RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+            color: sel ? accent : Colors.transparent, width: 1.6),
+      );
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 3),
+        child: Semantics(
+          button: true,
+          selected: sel,
+          label: c.name,
+          excludeSemantics: true,
+          child: Material(
+            color: sel ? accent.withValues(alpha: 0.10) : Colors.transparent,
+            shape: shape,
+            child: InkWell(
+              customBorder: shape,
+              onTap: () {
+                _chooseCategory1(id);
+                _closeCatPanel();
+              },
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 40),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                alignment: Alignment.centerLeft,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight:
+                                sel ? FontWeight.w800 : FontWeight.w600,
+                            color: C.carbon)),
+                    if (detail != null)
+                      Text(detail,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11, height: 1.2, color: C.muted)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            flex: 48,
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [for (final c in tops) groupRow(c)],
+            ),
+          ),
+          Expanded(
+            flex: 52,
+            child: Container(
+              decoration: BoxDecoration(
+                color: C.surface,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: ListView(
+                padding: const EdgeInsets.all(5),
+                children: [for (final id in items) subRow(id)],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -2675,12 +2727,14 @@ class _TxFormSheetState extends State<TxFormSheet> {
                                   flex: 5,
                                   child: OutlinedButton(
                                     onPressed: _submitContinue,
+                                    // Netral (v7.1.0): merah hanya untuk
+                                    // segmen jenis dan tombol Simpan.
                                     style: OutlinedButton.styleFrom(
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 8),
                                       minimumSize: const Size.fromHeight(54),
-                                      foregroundColor: accent,
-                                      side: BorderSide(color: accent, width: 1.5),
+                                      foregroundColor: C.carbon,
+                                      side: BorderSide(color: C.line, width: 1.5),
                                       shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(22)),
                                     ),
@@ -3308,6 +3362,66 @@ class FormValue extends StatelessWidget {
 
 /// Nama kategori untuk kotak kecil: tanpa emoji dan tanpa keterangan dalam
 /// kurung, mis. "Bills (Listrik, Air, Kuota) 💡" menjadi "Bills".
+/// Jumlah kategori di deretan atas keypad form Catat (v7.1.0), di luar "Semua".
+const int kCatStripSlots = 5;
+
+/// Tinggi satu kotak di deretan kategori (dua baris tulisan 12,5).
+const double kCatStripCellH = 40;
+
+/// Tinggi panel keypad form Catat: keypad 4 baris (jarak 6), deretan kategori
+/// 2 baris (jarak 6) + 8 ke keypad, padding 10 atas-bawah, dan 52 untuk chip
+/// nominal kalau fitur "Nominal biasa" menyala. Tetap selama mengetik.
+double amountPanelHeight({required double keyH, required bool chips}) =>
+    (4 * keyH + 18) + (2 * kCatStripCellH + 6 + 8) + 20 + (chips ? 52 : 0);
+
+/// Grup yang sub-nya tampil di kolom kanan panel kategori (v7.1.0): grup yang
+/// terakhir diketuk; kalau belum ada, grup kategori yang sedang terpilih;
+/// kalau itu juga tidak ada, grup pertama.
+String? catPanelGroup(
+    AppStore store, TxType type, String? categoryId, String? openParent) {
+  final tops = store.topCategories(type);
+  if (tops.isEmpty) return null;
+  bool isTop(String? id) => id != null && tops.any((c) => c.id == id);
+  if (isTop(openParent)) return openParent;
+  final cat = store.categoryById(categoryId);
+  if (cat != null && cat.type == type) {
+    final top = store.topCategoryId(cat.id);
+    if (isTop(top)) return top;
+  }
+  return tops.first.id;
+}
+
+/// Isi kolom kanan panel kategori: grup itu sendiri ("Umum") lalu sub-nya.
+List<String> catPanelItems(AppStore store, String groupId) =>
+    [groupId, for (final c in store.childrenOf(groupId)) c.id];
+
+/// Isi kurung pada nama kategori, untuk keterangan kecil di bawah namanya:
+/// "Shopping (Baju, Celana, Hobi)" menjadi "Baju, Celana, Hobi".
+String? categoryNameDetail(String rawName) {
+  final m = RegExp(r'\(([^)]*)\)').firstMatch(tr(rawName));
+  final d = m?.group(1)?.replaceAll(_emojiRe, '').replaceAll(RegExp(r'\s+'), ' ').trim();
+  return (d == null || d.isEmpty) ? null : d;
+}
+
+/// Isi baris Detail di form Catat (v7.1.0). Saklar "Di luar jatah harian"
+/// sekarang ada di lembar Detail, jadi statusnya ditulis di sini supaya tidak
+/// tersembunyi. [outsideApplies] false untuk pemasukan dan mode lain.
+String txDetailSummary(
+    {required String title,
+    required bool outside,
+    required bool otherDetails,
+    required bool outsideApplies}) {
+  final parts = <String>[
+    if (title.isNotEmpty) title,
+    if (outsideApplies && outside) tr('Di luar jatah harian'),
+  ];
+  if (parts.isNotEmpty) return parts.join(' · ');
+  if (otherDetails) return tr('Detail terisi');
+  return outsideApplies
+      ? tr('Catatan, struk, di luar jatah')
+      : tr('Catatan atau struk');
+}
+
 String shortCategoryName(String rawName) {
   final name = tr(rawName);
   final t = name

@@ -527,6 +527,9 @@ const Map<String, bool> kFeatureDefaults = {
   'patungan': true,
   'acara': true,
   'tunda': false,
+  // v7.1.0: chip "Biasanya di ..." di form Catat. Mati bawaannya; tempatnya
+  // dipakai deretan kategori di atas keypad.
+  'nominal': false,
 };
 
 class AppSettings {

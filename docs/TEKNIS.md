@@ -37,6 +37,8 @@ Kode Dart adalah **satu library**: `lib/main.dart` memuat `lib/src/NN_nama.dart`
 
 Bar bawah (v7.0.0): empat tab (Beranda, Riwayat, Rencana, Statistik) dan tombol **Catat** bulat di tengah, widget `_BottomBar` di `09_app_shell.dart`. Pengaturan (dulu tab Lainnya, kelas `MoreTab` di `16_tab_4_lainnya.dart`) adalah halaman yang dibuka dari ikon gerigi di kartu utama Beranda; baris Preferensi di dalamnya membuka `SettingsPage` (`43_rencana_pengaturan.dart`).
 
+Form Catat (v7.1.0, `_buildOnePage` di `17_form_transaksi_berulang_template.dart`, untuk pengeluaran dan pemasukan): kartu berlabel teks (`_fRow`: Tanggal, Jumlah, Kategori, Akun, Detail; 52 dp) di atas panel bawah yang berganti. Panel angka (`_amountPanelBody`) berisi deretan kategori (`_categoryStrip`, `frequentCategories` dengan batas `kCatStripSlots` = 5, ditambah "Semua") dan keypad; tingginya tetap (`amountPanelHeight`, tambah 52 dp kalau fitur `nominal` menyala untuk chip "Biasanya di ..."). Panel kategori (`_categoryPanelBody`) dua kolom: grup di kiri, isi kolom kanan dari `catPanelGroup` dan `catPanelItems`. Saklar "Di luar jatah harian" ada di lembar Detail (`_outsideTile`), statusnya ditulis di baris Detail lewat `txDetailSummary`. Form transfer, berulang, dan template tidak berubah.
+
 Kartu informasi "Perlu perhatian" (`InsightStrip`, `33_...insight.dart`): id yang berawalan `kInsightDismissOnce` (recap, proj, event, bill, inst, cc, unusual) disembunyikan selamanya setelah ditutup; id lain (save_fail, pend_full, rates, debt, goal) muncul lagi besok. Aturannya di `insightHidden`; `pruneDismissedInsights` membuang catatan lebih dari 62 hari. Petunjuk Catat cepat dihitung di `AppSettings.quickHintSeen` (opsional, ditulis hanya kalau > 0).
 
 ## Data
@@ -118,7 +120,7 @@ CI (GitHub Actions) adalah **satu-satunya** tempat kode dikompilasi dan dites. T
 
 Hal yang menentukan hasil:
 - **Tes memblokir**. `flutter analyze` tidak memblokir untuk warning dan info (`--no-fatal-infos --no-fatal-warnings`).
-- Semua tes ada di satu berkas, `tests/infinity_test.dart` (sekitar 285 tes saat ini), dikelompokkan dengan `group(...)`. Tes jatah harian ada di grup `Aman dibelanjakan & insight`.
+- Semua tes ada di satu berkas, `tests/infinity_test.dart` (sekitar 290 tes saat ini), dikelompokkan dengan `group(...)`. Tes jatah harian ada di grup `Aman dibelanjakan & insight`.
 - Perubahan hanya di `README.md`, `CHANGELOG.md`, `docs/**`, dan beberapa berkas pendukung **tidak** memicu build APK (`paths-ignore` di `build-apk.yml`).
 
 ## Alur rilis

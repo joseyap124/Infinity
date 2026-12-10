@@ -4166,4 +4166,122 @@ void main() {
       expect(s.canIgnoreCaptureApp('com.gojek.gopay'), false);
     });
   });
+
+  group('Form Catat rapi (v7.1.0)', () {
+    List<TxCategory> cats() => [
+          TxCategory(id: 'pokok', name: 'Kebutuhan Pokok 📅', type: TxType.expense, icon: 'home', color: 0),
+          TxCategory(id: 'makan', name: 'Makan dan Minum 🍲', type: TxType.expense, icon: 'food', color: 0, parentId: 'pokok'),
+          TxCategory(id: 'transport', name: 'Transportasi 🚕', type: TxType.expense, icon: 'car', color: 0, parentId: 'pokok'),
+          TxCategory(id: 'hiburan', name: 'Hiburan dan Gaya Hidup 🛍️', type: TxType.expense, icon: 'bag', color: 0),
+          TxCategory(id: 'ent', name: 'Entertainment (Subscription Film, Spotify, Game) 🎫', type: TxType.expense, icon: 'movie', color: 0, parentId: 'hiburan'),
+          TxCategory(id: 'shop', name: 'Shopping (Baju, Celana, Hobi) 🛍️', type: TxType.expense, icon: 'bag', color: 0, parentId: 'hiburan'),
+          TxCategory(id: 'cafe', name: 'Cafe / Restaurant ☕', type: TxType.expense, icon: 'coffee', color: 0, parentId: 'hiburan'),
+          TxCategory(id: 'cicilan', name: 'Cicilan & Utang 💳', type: TxType.expense, icon: 'card', color: 0),
+          TxCategory(id: 'main_inc', name: 'Main Income', type: TxType.income, icon: 'salary', color: 0),
+          TxCategory(id: 'gaji', name: 'Gaji', type: TxType.income, icon: 'salary', color: 0, parentId: 'main_inc'),
+        ];
+
+    test('fitur Nominal biasa mati bawaannya; data lama tetap terbaca', () {
+      expect(AppSettings().feature('nominal'), false);
+      expect(AppSettings.fromJson(<String, dynamic>{}).feature('nominal'), false);
+      // Data lama dengan pilihan fitur lain: tetap terbaca, nominal tetap mati.
+      final old = AppSettings.fromJson({
+        'features': {'utang': false, 'tunda': true}
+      });
+      expect(old.feature('utang'), false);
+      expect(old.feature('tunda'), true);
+      expect(old.feature('nominal'), false);
+      // Bawaan tidak ditulis ke JSON.
+      expect(AppSettings().toJson().containsKey('features'), false);
+      // Dinyalakan: tersimpan dan kembali.
+      final on = AppSettings()..features['nominal'] = true;
+      final back = AppSettings.fromJson(on.toJson());
+      expect(back.feature('nominal'), true);
+      // Setiap fitur di layar Fitur punya nilai bawaan.
+      for (final (id, _, _) in kFeatureList) {
+        expect(kFeatureDefaults.containsKey(id), true, reason: id);
+      }
+    });
+
+    test('deretan kategori: paling banyak 5, yang dipin di depan', () {
+      final s = storeWith([acc('a', initial: 1000000)], [
+        for (var i = 0; i < 6; i++)
+          tx('m$i', TxType.expense, 20000, 'a', cat: 'makan', date: DateTime.now().subtract(Duration(days: i))),
+        for (var i = 0; i < 3; i++)
+          tx('t$i', TxType.expense, 10000, 'a', cat: 'transport', date: DateTime.now().subtract(Duration(days: i))),
+      ]);
+      s.categories = cats();
+      var ids = s.frequentCategories(TxType.expense, limit: kCatStripSlots);
+      expect(ids.length, kCatStripSlots);
+      expect(ids.first, 'makan');
+      expect(ids[1], 'transport');
+      s.settings.pinnedCats = ['shop'];
+      ids = s.frequentCategories(TxType.expense, limit: kCatStripSlots);
+      expect(ids.first, 'shop');
+      expect(ids.length, kCatStripSlots);
+      expect(ids.toSet().length, ids.length);
+    });
+
+    test('panel kategori: kolom kanan memakai grup yang diketuk, lalu grup kategori terpilih', () {
+      final s = storeWith([acc('a', initial: 1000)]);
+      s.categories = cats();
+      expect(catPanelGroup(s, TxType.expense, 'shop', null), 'hiburan');
+      expect(catPanelGroup(s, TxType.expense, 'shop', 'pokok'), 'pokok');
+      expect(catPanelGroup(s, TxType.expense, 'cicilan', null), 'cicilan');
+      expect(catPanelGroup(s, TxType.expense, null, null), 'pokok');
+      // Id grup yang tidak ada atau kategori jenis lain: kembali ke bawaan.
+      expect(catPanelGroup(s, TxType.expense, 'shop', 'hilang'), 'hiburan');
+      expect(catPanelGroup(s, TxType.income, 'shop', null), 'main_inc');
+      expect(catPanelGroup(s, TxType.transfer, null, null), isNull);
+      expect(catPanelItems(s, 'hiburan'), ['hiburan', 'ent', 'shop', 'cafe']);
+      expect(catPanelItems(s, 'cicilan'), ['cicilan']);
+    });
+
+    test('isi kurung jadi keterangan kecil', () {
+      expect(categoryNameDetail('Shopping (Baju, Celana, Hobi) 🛍️'), 'Baju, Celana, Hobi');
+      expect(categoryNameDetail('Bills (Listrik, Air, Kuota) 💡'), 'Listrik, Air, Kuota');
+      expect(categoryNameDetail('Cafe / Restaurant ☕'), isNull);
+      expect(categoryNameDetail('Lain ()'), isNull);
+      expect(shortCategoryName('Shopping (Baju, Celana, Hobi) 🛍️'), startsWith('Shopping'));
+    });
+
+    test('baris Detail menulis status di luar jatah supaya tidak tersembunyi', () {
+      String sum({String title = '', bool outside = false, bool other = false, bool applies = true}) =>
+          txDetailSummary(title: title, outside: outside, otherDetails: other, outsideApplies: applies);
+      expect(sum(), 'Catatan, struk, di luar jatah');
+      expect(sum(applies: false), 'Catatan atau struk');
+      expect(sum(outside: true), 'Di luar jatah harian');
+      expect(sum(title: 'Sepatu', outside: true), 'Sepatu · Di luar jatah harian');
+      expect(sum(title: 'Sepatu'), 'Sepatu');
+      expect(sum(other: true), 'Detail terisi');
+      expect(sum(other: true, outside: true), 'Di luar jatah harian');
+      // Pemasukan: saklar tidak berlaku, jadi tidak pernah ditulis.
+      expect(sum(outside: true, applies: false), 'Catatan atau struk');
+    });
+
+    test('tinggi panel keypad tetap, chip nominal menambah 52', () {
+      final base = amountPanelHeight(keyH: 48, chips: false);
+      expect(base, 4 * 48 + 18 + 2 * kCatStripCellH + 6 + 8 + 20);
+      expect(amountPanelHeight(keyH: 48, chips: true), base + 52);
+      expect(amountPanelHeight(keyH: 42, chips: false), lessThan(base));
+    });
+
+    test('transaksi di luar jatah tetap masuk total pengeluaran', () {
+      final now = DateTime.now();
+      final t = Transaction(
+          id: 'o',
+          title: 'Sepatu',
+          amount: 300000,
+          type: TxType.expense,
+          categoryId: 'shop',
+          accountId: 'a',
+          date: now,
+          outside: true);
+      final s = storeWith([acc('a', initial: 1000000)], [t]);
+      s.categories = cats();
+      final range = DateTimeRange(start: DateTime(now.year, now.month, now.day), end: DateTime(now.year, now.month, now.day + 1));
+      expect(s.sumIDR(TxType.expense, range), 300000);
+      expect(s.balanceOf('a'), 700000);
+    });
+  });
 }

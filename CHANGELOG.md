@@ -3,6 +3,29 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.1.0)
+
+Form Catat (pengeluaran dan pemasukan) dibuat lebih rapi dan lebih cepat untuk mengganti kategori. Hitungan uang dan format data tidak berubah.
+
+### Ditambah
+- **Deretan kategori di atas tombol angka**: lima kategori yang paling sering dipakai (yang dipin di depan) dan "Semua". Mengganti tebakan kategori cukup satu ketukan, tanpa membuka panel. Tahan kotaknya untuk pin atau sembunyikan.
+- Fitur **Nominal biasa** di Preferensi → Fitur untuk chip "Biasanya di ...". Mati bawaannya.
+- Panduan: pertanyaan baru "Memilih kategori lebih cepat".
+
+### Diubah
+- **Baris form berlabel teks** (Tanggal, Jumlah, Kategori, Akun, Detail), nilainya sejajar dan semua baris setinggi 52 dp. Lingkaran ikon di tiap baris dibuang; ikon hanya untuk kategori dan akun. Kategori ditulis nama sub-nya saja ("Shopping"), bukan jalur grup lengkap.
+- **Merah hanya di segmen jenis dan tombol Simpan.** Lingkaran merah nominal, latar merah baris aktif, ikon kalkulator merah, dan bingkai merah "Simpan & lanjut" jadi netral.
+- **Panel kategori dua kolom**: grup di kiri, sub dari grup yang terbuka di kanan, sekaligus. Mengetuk grup hanya mengganti kolom kanan, jadi panel tidak berganti isi lagi. Isi kurung nama kategori jadi keterangan abu kecil. Kotak "Sering dipakai" di panel dihapus karena pindah ke deretan di atas tombol angka. Panel ditutup dengan mengetuk baris Kategori atau Jumlah lagi.
+- **Saklar "Di luar jatah harian" pindah ke lembar Detail.** Kalau menyala, baris Detail di form menulis "Di luar jatah harian", jadi tidak tersembunyi.
+- **Chip "Biasanya di ..." mati bawaannya** (lihat fitur Nominal biasa). Tempatnya dipakai deretan kategori.
+- Baris Detail tidak lagi langsung membuka keyboard, supaya saklar di lembar Detail terlihat.
+- Panduan: jalan ke saklar di luar jatah dan ke "Bagi ke beberapa kategori" diperbarui (yang kedua sudah lama keliru menyebut tombol "Bagi" di sebelah kategori).
+- `tool/i18n/gen.py` memakai jalur relatif ke repo, bukan jalur tetap folder lama.
+
+### Belum terbukti
+- Belum dilihat di HP, hanya lolos kompilasi dan tes di CI. Yang paling perlu dicek: tinggi lembar Catat di vivo X100 (panel angka sekitar 42 dp lebih tinggi karena deretan, kartu sekitar 80 dp lebih pendek), apakah 9 grup bawaan muat tanpa digulir di panel kategori, dan apakah nama grup panjang terpotong kalau ukuran huruf sistem diperbesar.
+- Layar pendek (tinggi di bawah sekitar 830 dp) memakai tombol angka 42 dp. Kartu atas bisa perlu digeser karena panel angka sekarang tidak menyusut mengikuti layar.
+
 ## v7.0.2 (1 Nov 2026)
 
 ### Diperbaiki
