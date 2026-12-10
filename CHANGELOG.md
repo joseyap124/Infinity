@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.2.0)
+## v7.2.0 (10 Des 2026)
 
 Maskot dan paket gaya dihapus karena tidak dipakai (keputusan Jose, 10 Des). Hitungan uang dan transaksi tidak berubah.
 

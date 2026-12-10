@@ -2,7 +2,7 @@
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 
-Terakhir diperbarui: v7.1.0 (10 Des 2026).
+Terakhir diperbarui: v7.2.0 (10 Des 2026).
 
 ## Cara membaca status
 
@@ -21,9 +21,11 @@ Terakhir diperbarui: v7.1.0 (10 Des 2026).
 - [x] v7.0.1: form Catat boleh memilih tanggal sampai 60 hari ke depan (transaksi biasa, langsung masuk saldo). Opsi "jadwal sekali" (saldo naik di tanggalnya) sempat dimockup, tidak dipilih karena gaji berubah tiap bulan.
 - [x] v7.0.2: pengenal app bank cocok per segmen nama paket (lenovo tidak lagi dianggap OVO, danamon bukan DANA); fungsi tak terpakai dihapus.
 - [x] v7.1.0: form Catat lebih rapi (baris berlabel teks, merah hanya di segmen dan Simpan), deretan 5 kategori + Semua di atas keypad, panel kategori dua kolom (grup kiri, sub kanan), saklar "Di luar jatah harian" pindah ke lembar Detail, chip nominal jadi fitur "Nominal biasa" yang mati bawaannya. Latar: Jose malas mencatat saat boros karena memilih kategori lama; mockup disetujui 10 Des.
+- [x] v7.2.0: Maskot dan Paket gaya dihapus (keputusan Jose: tidak dipakai). Widget selalu tampilan bersih, rekap cerita memakai logo, gambar maskot keluar dari APK. Pengaturan lama diabaikan.
 
 ## Perlu dicek di HP (urutkan dari yang paling mungkin meleset)
 
+- [ ] v7.2.0: halaman Tampilan (Tema dan Warna utama selalu tampil), ikon bar bawah, widget layar utama, dan logo di rekap cerita bulanan.
 - [ ] v7.1.0: tinggi lembar Catat di vivo X100 (panel angka 324 dp), apakah 9 grup muat tanpa digulir di panel kategori, nama grup panjang saat ukuran huruf sistem diperbesar, dan apakah mengganti kategori lewat deretan benar-benar terasa lebih cepat. Ini menggantikan catatan v6.3.3 dan v6.3.1 soal panel kategori.
 - [ ] v7.0.0: seluruh tampilan baru belum pernah dilihat di HP. Paling mungkin meleset: bar bawah (tinggi, tombol Catat, label di layar sempit atau huruf besar), letak mata dan gerigi di kartu utama, baris Perlu perhatian, baris maskot, halaman Pengaturan.
 - [ ] v6.7.0: tombol baru di baris Abaikan/Catat di layar sempit, dan apakah notifikasi app non-bank berhenti masuk setelah diabaikan.
@@ -64,7 +66,7 @@ Per 1 Nov 2026 ada 80 branch di remote. 75 di antaranya sudah masuk `main` (dipe
 Aturan kerja: perubahan tampilan selalu mockup dulu, lalu kode.
 
 - [x] **Beranda baru**: disetujui dan dikerjakan di v7.0.0. Yang ditolak atau ditunda: pemilih bank dan e-wallet (nilainya kecil, tidak boleh memakai logo asli), strip kebiasaan 7 hari, "mode sederhana", maskot jadi ikon kecil.
-- [ ] **Merapikan fitur yang tumpang tindih**: tiga ukuran status (jatah, ritme, maskot), lima rekap, empat sistem ikon (kartun, flat, klasik, mono). Perlu keputusan mana yang dipertahankan sebelum ada yang dihapus. Hapus berarti data pengaturan lama harus tetap terbaca (lihat aturan kompatibilitas di [TEKNIS](TEKNIS.md)).
+- [ ] **Merapikan fitur yang tumpang tindih**: sebagian selesai 10 Des: maskot dan paket gaya dihapus (v7.2.0); Utang & Piutang, Patungan, Acara, Tunda beli menyusul (v7.3.0). Sisa: lima rekap dan empat gaya ikon (Jose memakai mono; diputuskan tetap jadi opsi). Perlu keputusan mana yang dipertahankan sebelum ada yang dihapus. Hapus berarti data pengaturan lama harus tetap terbaca (lihat aturan kompatibilitas di [TEKNIS](TEKNIS.md)).
 
 - [ ] **Keputusan Jose: tagihan berulang yang diposting hari ini.** Usulan: tagihan yang sudah dicadangkan tidak dihitung lagi sebagai belanja hari itu, supaya "sisa hari ini" tidak melompat (lihat Masalah terbuka 1). Mengubah hitungan jatah, jadi perlu persetujuan.
 
