@@ -3,6 +3,26 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.2.0)
+
+Maskot dan paket gaya dihapus karena tidak dipakai (keputusan Jose, 10 Des). Hitungan uang dan transaksi tidak berubah.
+
+### Dihapus
+- **Maskot**: baris Maskot di Beranda, pilihan Maskot di Atur beranda dan di Tampilan (Klasik, Burung Hantu, Rubah, Gagak, gambar sendiri), kalimat status per paket, dan 18 gambar maskot di `assets/mascots` (APK sekitar 1 MB lebih kecil). Suasana jatah tetap dihitung untuk widget layar utama.
+- **Paket gaya** (Malam Biru, Kuning Ceria, Merah Kafe): pilihan Gaya, Motif latar, dan Nada kalimat ikut paket di Tampilan, warna dasar per paket, ikon navigasi dan kategori bertema, motif di belakang Beranda, dan warna animasi pembuka per paket. `63_gaya_ikon.dart` dan `65_motif_ikon.dart` dibuang.
+
+### Diubah
+- Tampilan: **Tema dan Warna utama selalu tampil** (dulu disembunyikan saat memakai paket selain Klasik).
+- Widget layar utama selalu memakai tampilan bersih (bar sisa jatah, tanpa maskot), sama seperti Klasik sebelumnya.
+- Rekap cerita bulanan memakai logo Infinity di pojok kiri atas, bukan maskot.
+- Panduan "Beli sesuatu yang disengaja": kalimat soal maskot diganti "hari itu tidak berstatus lewat jatah".
+
+### Data lama
+- Pengaturan lama (`homeMaskot`, `stylePack`, `packMotif`, `mascotSkin`, `packTone`, `mascotCustomPath`) diabaikan saat dibaca dan tidak ditulis lagi. Tes baru membuktikan pengaturan lain tetap terbaca. Gambar maskot sendiri yang pernah dipilih (kalau ada) tetap di folder app, tidak dipakai.
+
+### Belum terbukti
+- Belum dilihat di HP. Yang perlu dicek: Beranda tanpa baris maskot (di HP Jose maskot sudah mati, jadi seharusnya sama), halaman Tampilan, ikon bar bawah, widget layar utama, dan rekap cerita bulanan (logo di lingkaran putih kecil).
+
 ## v7.1.0 (10 Des 2026)
 
 Form Catat (pengeluaran dan pemasukan) dibuat lebih rapi dan lebih cepat untuk mengganti kategori. Hitungan uang dan format data tidak berubah.

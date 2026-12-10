@@ -85,17 +85,6 @@ class _HomeCardsSheetState extends State<HomeCardsSheet> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             controlAffinity: ListTileControlAffinity.trailing,
             activeColor: C.accentDark,
-            title: Text(tr('Maskot'),
-                style: const TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: Text(tr('Status singkat dan maskot')),
-            value: widget.store.settings.homeMaskot,
-            onChanged: (v) => setState(
-                () => widget.store.updateSettings((s) => s.homeMaskot = v == true)),
-          ),
-          CheckboxListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            controlAffinity: ListTileControlAffinity.trailing,
-            activeColor: C.accentDark,
             title: Text(tr('Ritme'),
                 style: const TextStyle(fontWeight: FontWeight.w800)),
             subtitle: Text(tr('Anggaran terpakai dan hari di periode')),
@@ -162,10 +151,7 @@ class _HomeCardsSheetState extends State<HomeCardsSheet> {
                 ];
                 _on = {...kDefaultHomeCards};
               });
-              widget.store.updateSettings((s) {
-                s.homeMaskot = true;
-                s.homeRitme = true;
-              });
+              widget.store.updateSettings((s) => s.homeRitme = true);
               _save();
             },
             child: const Text('Kembalikan ke bawaan'),
@@ -663,23 +649,21 @@ class AppearancePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (s.stylePack == 'classic') ...[
-                      const SmallLabel('Tema'),
-                      const SizedBox(height: 8),
-                      Segmented<String>(
-                        values: const ['system', 'light', 'dark'],
-                        selected: s.themeMode,
-                        labelOf: (v) => switch (v) {
-                          'light' => 'Terang',
-                          'dark' => 'Gelap',
-                          _ => 'Ikut HP',
-                        },
-                        dense: true,
-                        onChanged: (v) =>
-                            store.updateSettings((x) => x.themeMode = v),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
+                    const SmallLabel('Tema'),
+                    const SizedBox(height: 8),
+                    Segmented<String>(
+                      values: const ['system', 'light', 'dark'],
+                      selected: s.themeMode,
+                      labelOf: (v) => switch (v) {
+                        'light' => 'Terang',
+                        'dark' => 'Gelap',
+                        _ => 'Ikut HP',
+                      },
+                      dense: true,
+                      onChanged: (v) =>
+                          store.updateSettings((x) => x.themeMode = v),
+                    ),
+                    const SizedBox(height: 16),
                     const SmallLabel('Ukuran huruf'),
                     const SizedBox(height: 8),
                     Segmented<double>(
@@ -802,118 +786,6 @@ class AppearancePage extends StatelessWidget {
               const SizedBox(height: 12),
               AppCard(
                 onTap: () =>
-                    showSheet<void>(context, StylePickerSheet(store: store)),
-                child: Row(
-                  children: [
-                    Icon(Icons.auto_awesome_rounded, color: C.accentDark),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Gaya',
-                              style: TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w800)),
-                          Text(
-                              s.stylePack == 'classic'
-                                  ? 'Klasik'
-                                  : kStylePacks[s.stylePack]!.name,
-                              style: TextStyle(fontSize: 12, color: C.muted)),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.chevron_right_rounded, color: C.muted),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              AppCard(
-                onTap: () =>
-                    showSheet<void>(context, MascotPickerSheet(store: store)),
-                child: Row(
-                  children: [
-                    ValueListenableBuilder<String>(
-                      valueListenable: gMascotSkin,
-                      builder: (context, skin, _) => Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                            color: mascotBase(skin), shape: BoxShape.circle),
-                        alignment: Alignment.center,
-                        clipBehavior: Clip.antiAlias,
-                        child: mascotImage(skin, MascotMood.ok, 28,
-                            s.mascotCustomPath),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Maskot',
-                              style: TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w800)),
-                          Text(
-                              s.mascotSkin == 'auto'
-                                  ? tr('Ikut paket ({0})', [
-                                      tr(switch (effectiveMascotSkin(s)) {
-                                        'owl' => 'Burung Hantu',
-                                        'fox' => 'Rubah',
-                                        'crow' => 'Gagak',
-                                        _ => 'Klasik',
-                                      })
-                                    ])
-                                  : switch (s.mascotSkin) {
-                                      'owl' => 'Burung Hantu',
-                                      'fox' => 'Rubah',
-                                      'crow' => 'Gagak',
-                                      'custom' => 'Gambar sendiri',
-                                      _ => 'Klasik',
-                                    },
-                              style: TextStyle(fontSize: 12, color: C.muted)),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.chevron_right_rounded, color: C.muted),
-                  ],
-                ),
-              ),
-              if (s.stylePack != 'classic') ...[
-                const SizedBox(height: 12),
-                AppCard(
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: s.packMotif,
-                    onChanged: (v) =>
-                        store.updateSettings((x) => x.packMotif = v),
-                    title: Text(tr('Motif latar'),
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14)),
-                    subtitle: Text(
-                        tr('Kabut, awan, atau lampu di belakang Beranda sesuai gaya. Matikan kalau terasa ramai.'),
-                        style: TextStyle(fontSize: 12, color: C.muted)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: s.packTone,
-                    onChanged: (v) =>
-                        store.updateSettings((x) => x.packTone = v),
-                    title: Text(tr('Nada kalimat ikut paket'),
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14)),
-                    subtitle: Text(
-                        tr('Kalimat di kartu Maskot mengikuti watak paket gaya. Matikan untuk kalimat netral seperti Klasik.'),
-                        style: TextStyle(fontSize: 12, color: C.muted)),
-                  ),
-                ),
-              ],
-              if (s.stylePack == 'classic') ...[
-              const SizedBox(height: 12),
-              AppCard(
-                onTap: () =>
                     showSheet<void>(context, AccentPickerSheet(store: store)),
                 child: Row(
                   children: [
@@ -940,7 +812,6 @@ class AppearancePage extends StatelessWidget {
                   ],
                 ),
               ),
-              ],
               const SizedBox(height: 12),
               AppCard(
                 onTap: () => showSheet<void>(context, ProfileSheet(store: store)),

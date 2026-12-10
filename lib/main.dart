@@ -114,9 +114,7 @@ part 'src/59_tunda_beli.dart';
 part 'src/60_log_tangkapan.dart';
 part 'src/61_data_terkunci.dart';
 part 'src/62_laporan_pdf.dart';
-part 'src/63_gaya_ikon.dart';
 part 'src/64_kalender_kalau.dart';
-part 'src/65_motif_ikon.dart';
 part 'src/66_tinjauan_mingguan.dart';
 part 'src/67_logo_gerak.dart';
 // WIDGET-IMPORTS-END

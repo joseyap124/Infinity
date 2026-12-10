@@ -29,7 +29,7 @@ Kode Dart adalah **satu library**: `lib/main.dart` memuat `lib/src/NN_nama.dart`
 | Daftar transaksi dan aksinya | `12_aksi_transaksi.dart`, `14_tab_2_riwayat.dart` |
 | Anggaran | `22_halaman_anggaran.dart` |
 | Jatah harian dan saran Beranda | `33_aman_dibelanjakan_insight.dart` |
-| Maskot, ritme anggaran | `55_maskot.dart`, `56_ritme_budget.dart` |
+| Suasana jatah (untuk widget), ritme anggaran | `55_maskot.dart`, `56_ritme_budget.dart` |
 | Saklar fitur | `53_fitur.dart`, `kFeatureDefaults` di `05_models.dart` |
 | Panduan dan FAQ di app | `40_panduan_bantuan.dart` |
 | Terjemahan | `47_bahasa.dart` (mesin), `48_terjemahan_en.dart` dan `49_terjemahan_zh.dart` (hasil generate, jangan diedit tangan) |
@@ -68,7 +68,7 @@ Data pengguna sudah ada di HP. Perubahan model harus tetap membuka data lama:
 | `Transaction` | `amount` selalu positif, dalam mata uang akun asal. `type` menentukan arah. Transfer beda mata uang memakai `toAmount`. `splits` membagi nominal ke beberapa kategori. `outside` menandai belanja di luar jatah harian. |
 | `Account` | Tipe di `AccountType`. Saldo dihitung ulang dari saldo awal ditambah semua transaksi, jadi edit dan hapus selalu konsisten. |
 | `RecurringRule` | Menghasilkan transaksi biasa (dengan `recurringId`) saat jatuh tempo lewat `processRecurring`. Transaksi hasilnya **tidak** bertanda `outside`. |
-| `AppSettings` | Semua pengaturan, termasuk `globalBudget`, `specialBudget`, `budgetPeriod`, `periodStartDay`, tema, paket gaya, dan `features` (hanya pilihan yang berbeda dari `kFeatureDefaults`). |
+| `AppSettings` | Semua pengaturan, termasuk `globalBudget`, `specialBudget`, `budgetPeriod`, `periodStartDay`, tema, warna utama, dan `features` (hanya pilihan yang berbeda dari `kFeatureDefaults`). |
 
 Fitur yang bisa dimatikan (`kFeatureDefaults`): cicilan, utang, target, patungan, acara menyala bawaan; tunda beli mati bawaan. Data fitur yang mati tetap tersimpan, hanya disembunyikan dan tidak ikut hitungan.
 
@@ -95,9 +95,9 @@ Hasilnya `SafeSpend` dengan `perDay`, `spentToday`, `outsideToday`, `base`, `day
 
 Akibat yang disengaja: jatah **hari ini** ditentukan oleh hari-hari sebelumnya; belanja hari ini hanya memperkecil jatah **besok**.
 
-### Maskot (`mascotMoodFor`, `55_maskot.dart`)
+### Suasana jatah (`mascotMoodFor`, `55_maskot.dart`)
 
-Berurutan: mengantuk bila tidak ada transaksi `kSleepyDays` hari (dan ada akun); `over` bila `leftToday < 0`; lalu rasio `leftToday / perDay`: ≥ 0,8 senang, ≥ 0,5 aman, ≥ 0,3 hati-hati, selain itu bahaya. Belanja bertanda `outside` tidak masuk `spentToday`, jadi tidak menurunkan suasana.
+Gambar maskot dan paket gaya dihapus di v7.2.0 (`63_gaya_ikon.dart`, `65_motif_ikon.dart`, `assets/mascots` dibuang). Suasananya tetap dihitung untuk widget layar utama (`w_mood`; bar sisa jatah berganti saat `over`). Kunci pengaturan lama (`homeMaskot`, `stylePack`, `packMotif`, `mascotSkin`, `packTone`, `mascotCustomPath`) diabaikan saat dibaca. Berurutan: mengantuk bila tidak ada transaksi `kSleepyDays` hari (dan ada akun); `over` bila `leftToday < 0`; lalu rasio `leftToday / perDay`: ≥ 0,8 senang, ≥ 0,5 aman, ≥ 0,3 hati-hati, selain itu bahaya. Belanja bertanda `outside` tidak masuk `spentToday`, jadi tidak menurunkan suasana.
 
 ## Terjemahan (EN dan 中文)
 

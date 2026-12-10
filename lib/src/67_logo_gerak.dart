@@ -17,7 +17,7 @@ const int kSplashQuickMs = 1100;
 /// Lama gerak koin saat logo diketuk.
 const int kLogoTapMs = 700;
 
-/// Warna animasi pembuka menurut paket gaya dan tema.
+/// Warna animasi pembuka menurut tema (paket gaya dihapus di v7.2.0).
 class SplashLook {
   const SplashLook(this.bg, this.text, {this.discRing, this.discRingWidth = 5});
   final Color bg;
@@ -31,13 +31,7 @@ class SplashLook {
   bool get hasDisc => discRing != null;
 }
 
-SplashLook splashLook(String pack, {required bool dark}) {
-  final sp = kStylePacks[pack];
-  if (sp != null) {
-    return SplashLook(sp.bg, sp.carbon,
-        discRing: pack == 'kuning' ? sp.carbon : sp.line,
-        discRingWidth: pack == 'kuning' ? 7 : 5);
-  }
+SplashLook splashLook({required bool dark}) {
   if (dark) {
     return const SplashLook(Color(0xFF121316), Color(0xFFECEDEF),
         discRing: Color(0xFF2E3137));
@@ -582,7 +576,7 @@ class _AnimatedInfinityLogoState extends State<AnimatedInfinityLogo>
 
   @override
   Widget build(BuildContext context) {
-    final look = splashLook(C.pack, dark: C.isDark);
+    final look = splashLook(dark: C.isDark);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _play,

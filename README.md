@@ -32,7 +32,7 @@ Empat tab di bar bawah, **Beranda, Riwayat, Rencana, Statistik**, dengan tombol 
 
 ### Beranda: yang penting langsung terlihat
 - **Aman dibelanjakan hari ini**: angka pertama yang muncul saat app dibuka. Kalau anggaran diatur, sisa anggaran dibagi sisa hari. Kalau belum, dihitung dari saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, utang jatuh tempo, setoran target tabungan, serta tagihan berulang sampai akhir bulan. Ketuk untuk melihat rinciannya. Belanja yang disengaja bisa ditandai **Di luar jatah harian**, dan **anggaran khusus** (amplop) menyisihkan sebagian anggaran untuk keperluan tertentu.
-- **Ritme** di kartu yang sama: persen anggaran terpakai dibanding hari ke berapa di periode (Cepat, Pas, Hemat). **Maskot** (bisa dimatikan) memberi satu kalimat status.
+- **Ritme** di kartu yang sama: persen anggaran terpakai dibanding hari ke berapa di periode (Cepat, Pas, Hemat).
 - **Perlu perhatian**: daftar ringkas untuk tagihan dan utang yang jatuh tempo ≤3 hari, target tabungan yang tenggatnya dekat, pengeluaran yang sedang tidak biasa (7 hari terakhir > 2× rata-rata mingguan), **langganan yang terdeteksi** (nominal mirip 3 bulan berturut, bisa dijadikan transaksi berulang), dan **saldo yang tidak cocok** dengan notifikasi bank/e-wallet. Kartu yang terikat satu kejadian (rekap bulan, tagihan, belanja tinggi) cukup ditutup sekali.
 - **Catat cepat**: template sekali ketuk. **Ringkasan bulanan**: pengeluaran bulan ini dibanding bulan lalu pada tanggal yang sama, plus kategori yang naik paling banyak.
 
@@ -103,8 +103,8 @@ Android 13+ memblokir akses notifikasi untuk APK di luar Play Store. Caranya: co
 ### Tampilan & Beranda
 - **Ikut HP / Terang / Gelap**. Warna di mode gelap dihitung ulang supaya teks tetap terbaca (kontras teks minimal 4,5:1).
 - **Warna utama**: Hijau, Tosca, Biru, Indigo, Ungu, Oranye, Pink, Grafit, dan pastel Sage, Lavender, Rose, Peach, Langit, Mint. Pemasukan tetap hijau dan pengeluaran tetap merah apa pun warnanya.
-- **Atur beranda** (Pengaturan → Preferensi): pilih kartu yang tampil dan urutannya, serta nyalakan atau matikan baris Ritme dan Maskot. Nama dan foto profil diatur dari Pengaturan.
-- **Gaya ikon**: kartun, flat, klasik, atau monokrom, plus paket gaya dan maskot pilihan.
+- **Atur beranda** (Pengaturan → Preferensi): pilih kartu yang tampil dan urutannya, serta nyalakan atau matikan baris Ritme. Nama dan foto profil diatur dari Pengaturan.
+- **Gaya ikon**: kartun, flat, klasik, atau monokrom.
 
 ### Import dari Money Manager
 Beranda → gerigi → **Backup & pindah HP** → **Impor dari Money Manager** → pilih file `.xlsx` hasil *Money Manager › Backup › Ekspor ke Excel*.

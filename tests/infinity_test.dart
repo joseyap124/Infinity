@@ -1,10 +1,10 @@
 // Tes otomatis untuk logika uang Infinity. Dijalankan CI sebelum build APK.
 import 'dart:convert';
-import 'dart:io' show File, zlib;
+import 'dart:io' show zlib;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart' show Color, DateTimeRange, Icons;
+import 'package:flutter/material.dart' show Color, DateTimeRange;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:infinity/main.dart';
@@ -322,15 +322,11 @@ void main() {
       final a = AppSettings()..captureButtons = false;
       expect(AppSettings.fromJson(a.toJson()).captureButtons, false);
       expect(AppSettings.fromJson(<String, dynamic>{}).captureButtons, true);
-      // v5.11: kartu Maskot dan Ritme di Beranda, nyala bawaan.
-      final b = AppSettings()
-        ..homeMaskot = false
-        ..homeRitme = false;
+      // v5.11: Ritme di Beranda, nyala bawaan. (Maskot dihapus di v7.2.0.)
+      final b = AppSettings()..homeRitme = false;
       final b2 = AppSettings.fromJson(b.toJson());
-      expect(b2.homeMaskot, false);
       expect(b2.homeRitme, false);
       final d = AppSettings.fromJson(<String, dynamic>{});
-      expect(d.homeMaskot, true);
       expect(d.homeRitme, true);
     });
   });
@@ -3422,155 +3418,6 @@ void main() {
       expect(t.categoryId, 'admin');
     });
   });
-  group('v5.1.0 gaya dan maskot', () {
-    tearDown(() => C.pack = 'classic');
-
-    test('pilihan gaya dan maskot tersimpan dan terbaca lagi', () {
-      final a = AppSettings()
-        ..stylePack = 'merah'
-        ..mascotSkin = 'fox';
-      final b = AppSettings.fromJson(a.toJson());
-      expect(b.stylePack, 'merah');
-      expect(b.mascotSkin, 'fox');
-      expect(AppSettings.fromJson(<String, dynamic>{}).stylePack, 'classic');
-      expect(AppSettings.fromJson(<String, dynamic>{}).mascotSkin, 'classic');
-    });
-
-    test('nilai gaya atau maskot yang tidak dikenal kembali ke Klasik', () {
-      final b = AppSettings.fromJson(
-          <String, dynamic>{'stylePack': 'neon', 'mascotSkin': 'naga'});
-      expect(b.stylePack, 'classic');
-      expect(b.mascotSkin, 'classic');
-    });
-
-    test('gambar sendiri menyimpan lokasi berkasnya', () {
-      final a = AppSettings()
-        ..mascotSkin = 'custom'
-        ..mascotCustomPath = '/data/maskot_1.jpg';
-      final b = AppSettings.fromJson(a.toJson());
-      expect(b.mascotSkin, 'custom');
-      expect(b.mascotCustomPath, '/data/maskot_1.jpg');
-    });
-
-    test('paket gaya mengganti warna dasar, Klasik mengembalikannya', () {
-      C.isDark = false;
-      C.pack = 'classic';
-      final classicBg = C.bg;
-      C.pack = 'kuning';
-      expect(C.bg, const Color(0xFFFFD92E));
-      expect(C.carbon, const Color(0xFF14130A));
-      C.pack = 'merah';
-      expect(C.accent, const Color(0xFFD4262C));
-      C.pack = 'classic';
-      expect(C.bg, classicBg);
-    });
-
-    test('Malam Biru dan Merah Kafe gelap, Kuning Ceria terang', () {
-      expect(kStylePacks['malam']!.dark, isTrue);
-      expect(kStylePacks['merah']!.dark, isTrue);
-      expect(kStylePacks['kuning']!.dark, isFalse);
-    });
-
-    test('pembaca jalur SVG menghasilkan bentuk yang benar', () {
-      final r = svgPath('M18 8h28v46l-5-4z').getBounds();
-      expect(r.left, closeTo(18, 0.01));
-      expect(r.right, closeTo(46, 0.01));
-      expect(r.top, closeTo(8, 0.01));
-      expect(r.bottom, closeTo(54, 0.01));
-      // garis berurutan setelah M dan huruf kecil relatif
-      final q = svgPath('M10 22h38M38 12l10 10-10 10').getBounds();
-      expect(q.right, closeTo(48, 0.01));
-      expect(q.bottom, closeTo(32, 0.01));
-      // busur
-      final a = svgPath('M32 32V10A22 22 0 0 1 54 32Z').getBounds();
-      expect(a.left, closeTo(32, 0.01));
-      expect(a.right, closeTo(54, 0.01));
-      expect(a.top, closeTo(10, 0.01));
-      // lingkaran dari dua busur relatif
-      final c = svgPath('M10 22a12 12 0 1 0 24 0a12 12 0 1 0 -24 0z')
-          .getBounds();
-      expect(c.width, closeTo(24, 0.5));
-      expect(c.height, closeTo(24, 0.5));
-    });
-
-    test('18 gambar maskot ada untuk 3 hewan x 6 suasana', () {
-      for (final skin in ['owl', 'fox', 'crow']) {
-        for (final m in MascotMood.values) {
-          expect(File(mascotAsset(skin, m)).existsSync(), isTrue,
-              reason: mascotAsset(skin, m));
-        }
-      }
-      expect(mascotAsset('owl', MascotMood.over), 'assets/mascots/owl_over.png');
-    });
-  });
-
-  group('v5.4.0 motif dan ikon per gaya', () {
-    test('motif latar menyala bawaan dan tersimpan kalau dimatikan', () {
-      expect(AppSettings().packMotif, isTrue);
-      expect(AppSettings.fromJson(<String, dynamic>{}).packMotif, isTrue);
-      final off = AppSettings()..packMotif = false;
-      final j = off.toJson();
-      expect(j['packMotif'], false);
-      expect(AppSettings.fromJson(j).packMotif, isFalse);
-      expect(AppSettings().toJson().containsKey('packMotif'), isFalse);
-    });
-
-    test('Merah Kafe bernama dan berwarna baru', () {
-      expect(kStylePacks['merah']!.name, 'Merah Kafe');
-      expect(kStylePacks['merah']!.bg, const Color(0xFF1B0B0B));
-    });
-
-    test('semua bentuk ikon terbaca dan muat di kanvas 64', () {
-      expect(packGlyphKey('food', Icons.restaurant_rounded), 'food');
-      expect(packGlyphKey(null, Icons.settings_rounded), isNull);
-      expect(packGlyphKey('dompet', Icons.circle), 'salary');
-      for (final k in [
-        'home', 'food', 'car', 'bill', 'receipt', 'health', 'pill', 'care',
-        'sport', 'school', 'travel', 'phone', 'gift', 'charity', 'bag',
-        'movie', 'coffee', 'invest', 'card', 'sos', 'other', 'bank', 'salary',
-        'grid', 'pie', 'target'
-      ]) {
-        expect(packGlyphKey(k, Icons.circle), k);
-      }
-    });
-
-    test('kunci ikon kategori bawaan punya bentuk bertema', () {
-      final s = AppStore();
-      final keys = <String>{};
-      for (final c in s.categories) {
-        keys.add(c.icon);
-      }
-      final missing = [
-        for (final k in keys)
-          if (packGlyphKey(k, Icons.circle) == null) k
-      ];
-      expect(missing, isEmpty);
-    });
-  });
-
-  group('v5.5.0 widget ikut gaya dan maskot', () {
-    test('widgetData membawa gaya dan maskot pilihan', () {
-      final s = AppStore();
-      expect(s.widgetData()['w_pack'], 'classic');
-      expect(s.widgetData()['w_skin'], 'classic');
-      expect(s.widgetData()['w_skin_path'], '');
-      s.settings.stylePack = 'merah';
-      s.settings.mascotSkin = 'fox';
-      final w = s.widgetData();
-      expect(w['w_pack'], 'merah');
-      expect(w['w_skin'], 'fox');
-      expect(w['w_skin_path'], '');
-    });
-
-    test('jalur gambar sendiri hanya dikirim untuk maskot custom', () {
-      final s = AppStore();
-      s.settings.mascotCustomPath = '/data/x/maskot.png';
-      expect(s.widgetData()['w_skin_path'], '');
-      s.settings.mascotSkin = 'custom';
-      expect(s.widgetData()['w_skin_path'], '/data/x/maskot.png');
-    });
-  });
-
   group('Salinan harian (v5.13)', () {
     test('nama file bolak-balik ke tanggal', () {
       final n = DataFile.snapFileName(DateTime(2026, 10, 9, 23, 59));
@@ -3731,59 +3578,6 @@ void main() {
     });
   });
 
-  group('Paket gaya: maskot dan nada (v5.14.1)', () {
-    test('Ikut paket memilih maskot sesuai paket gaya', () {
-      AppSettings st(String skin, String pack) =>
-          AppSettings()..mascotSkin = skin..stylePack = pack;
-      expect(effectiveMascotSkin(st('auto', 'malam')), 'owl');
-      expect(effectiveMascotSkin(st('auto', 'kuning')), 'fox');
-      expect(effectiveMascotSkin(st('auto', 'merah')), 'crow');
-      expect(effectiveMascotSkin(st('auto', 'classic')), 'classic');
-      // Pilihan sendiri tidak ditimpa paket.
-      expect(effectiveMascotSkin(st('owl', 'merah')), 'owl');
-      expect(effectiveMascotSkin(st('custom', 'malam')), 'custom');
-      expect(effectiveMascotSkin(st('classic', 'malam')), 'classic');
-    });
-
-    test('pilihan auto dan nada ikut tersimpan', () {
-      final a = AppSettings()
-        ..mascotSkin = 'auto'
-        ..packTone = false;
-      final b = AppSettings.fromJson(a.toJson());
-      expect(b.mascotSkin, 'auto');
-      expect(b.packTone, isFalse);
-      final d = AppSettings.fromJson(AppSettings().toJson());
-      expect(d.packTone, isTrue);
-      expect(d.mascotSkin, 'classic');
-      expect(AppSettings.fromJson(<String, dynamic>{'mascotSkin': 'naga'}).mascotSkin,
-          'classic');
-    });
-
-    test('kalimat maskot: tiap paket punya enam kalimat berbeda', () {
-      expect(mascotLine(MascotMood.happy), 'Keuangan aman terkendali.');
-      expect(mascotLine(MascotMood.happy, pack: 'tidak ada'),
-          'Keuangan aman terkendali.');
-      for (final pack in ['malam', 'kuning', 'merah']) {
-        final lines = {for (final m in MascotMood.values) mascotLine(m, pack: pack)};
-        expect(lines.length, MascotMood.values.length, reason: pack);
-        for (final m in MascotMood.values) {
-          expect(mascotLine(m, pack: pack), isNot(mascotLine(m)), reason: '$pack $m');
-        }
-      }
-      expect(mascotLine(MascotMood.over, pack: 'merah'), 'Lewat jatah. Hitung ulang.');
-    });
-
-    test('data widget memakai maskot efektif', () {
-      final s = storeWith([acc('a', initial: 1000000)]);
-      s.settings
-        ..stylePack = 'kuning'
-        ..mascotSkin = 'auto';
-      expect(s.widgetData()['w_skin'], 'fox');
-      s.settings.mascotSkin = 'crow';
-      expect(s.widgetData()['w_skin'], 'crow');
-    });
-  });
-
   group('Gerak logo (v6.1)', () {
     double ratio(Color a, Color b) {
       final x = a.computeLuminance(), y = b.computeLuminance();
@@ -3848,28 +3642,19 @@ void main() {
       expect(mid.coinY, lessThan(128));
     });
 
-    test('warna animasi pembuka per paket dan tema', () {
-      final light = splashLook('classic', dark: false);
+    test('warna animasi pembuka per tema', () {
+      final light = splashLook(dark: false);
       expect(light.bg, kSplashCream);
       expect(light.hasDisc, false);
-      final dark = splashLook('classic', dark: true);
+      final dark = splashLook(dark: true);
       expect(dark.hasDisc, true);
       expect(dark.bg, const Color(0xFF121316));
-      expect(splashLook('tidak ada', dark: false).bg, kSplashCream);
-      for (final id in kStylePacks.keys) {
-        final l = splashLook(id, dark: false);
-        expect(l.bg, kStylePacks[id]!.bg, reason: id);
-        expect(l.hasDisc, true, reason: id);
-      }
-      expect(splashLook('kuning', dark: false).discRingWidth, 7);
-      expect(splashLook('malam', dark: false).discRingWidth, 5);
     });
 
     test('tulisan Infinity terbaca di semua latar splash', () {
       final looks = [
-        splashLook('classic', dark: false),
-        splashLook('classic', dark: true),
-        for (final id in kStylePacks.keys) splashLook(id, dark: false),
+        splashLook(dark: false),
+        splashLook(dark: true),
       ];
       for (final l in looks) {
         expect(ratio(l.bg, l.text), greaterThan(7), reason: '${l.bg}');
@@ -4282,6 +4067,53 @@ void main() {
       final range = DateTimeRange(start: DateTime(now.year, now.month, now.day), end: DateTime(now.year, now.month, now.day + 1));
       expect(s.sumIDR(TxType.expense, range), 300000);
       expect(s.balanceOf('a'), 700000);
+    });
+  });
+
+  group('Maskot dan paket gaya dihapus (v7.2.0)', () {
+    test('pengaturan lama dengan maskot dan paket gaya tetap terbaca', () {
+      final old = AppSettings.fromJson({
+        'homeMaskot': false,
+        'homeRitme': false,
+        'stylePack': 'merah',
+        'packMotif': false,
+        'mascotSkin': 'custom',
+        'packTone': false,
+        'mascotCustomPath': '/data/maskot_1.jpg',
+        'accentIndex': 2,
+        'themeMode': 'dark',
+        'iconStyle': 'mono',
+      });
+      // Pilihan lain tetap terbaca seperti biasa.
+      expect(old.homeRitme, false);
+      expect(old.accentIndex, 2);
+      expect(old.themeMode, 'dark');
+      expect(old.iconStyle, 'mono');
+      // Kunci yang dihapus tidak ditulis lagi.
+      final j = old.toJson();
+      for (final k in ['homeMaskot', 'stylePack', 'packMotif', 'mascotSkin', 'packTone', 'mascotCustomPath']) {
+        expect(j.containsKey(k), false, reason: k);
+      }
+      // Tema hanya mode dan warna utama.
+      expect(themeKey(old), 'dark:2');
+    });
+
+    test('warna dasar selalu Klasik, ikut Terang/Gelap', () {
+      final was = C.isDark;
+      C.isDark = false;
+      expect(C.bg, const Color(0xFFF8F9FA));
+      C.isDark = true;
+      expect(C.bg, const Color(0xFF121316));
+      C.isDark = was;
+    });
+
+    test('widget selalu tampilan bersih tanpa maskot', () {
+      final s = storeWith([acc('a', initial: 1000000)]);
+      final w = s.widgetData();
+      expect(w['w_pack'], 'classic');
+      expect(w['w_skin'], 'classic');
+      expect(w['w_skin_path'], '');
+      expect(MascotMood.values.map((m) => m.name), contains(w['w_mood']));
     });
   });
 }

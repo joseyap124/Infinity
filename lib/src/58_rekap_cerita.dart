@@ -514,7 +514,10 @@ class StoryCard extends StatelessWidget {
                 decoration: const BoxDecoration(
                     color: Colors.white, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: MascotView(mood: MascotMood.happy, size: 30),
+                // Logo Infinity diam (v7.2.0; dulu gambar maskot).
+                child: CustomPaint(
+                    size: const Size(30, 30),
+                    painter: LogoPainter(LogoMotion.rest())),
               ),
               const SizedBox(width: 10),
               Expanded(

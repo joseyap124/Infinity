@@ -614,22 +614,10 @@ class DashboardTab extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
-          child: Stack(
-            children: [
-              if (store.settings.packMotif && C.pack != 'classic')
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  height: MediaQuery.sizeOf(context).width * 300 / 390,
-                  child: const PackBackdrop(),
-                ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                    16, MediaQuery.paddingOf(context).top + 12, 16, 4),
-                child: _heroCard(context),
-              ),
-            ],
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+                16, MediaQuery.paddingOf(context).top + 12, 16, 4),
+            child: _heroCard(context),
           ),
         ),
         SliverPadding(
@@ -777,8 +765,8 @@ class DashboardTab extends StatelessWidget {
   }
 
   /// Kartu utama (v5.11): sisa jatah hari ini dengan bar, jatah per hari, dan
-  /// total saldo. Di bawahnya baris dua kartu: Maskot dan Ritme (bisa
-  /// dimatikan lewat Atur Beranda).
+  /// total saldo, dengan baris Ritme di dalamnya (bisa dimatikan lewat Atur
+  /// Beranda). Baris Maskot di bawahnya dihapus di v7.2.0.
   Widget _heroCard(BuildContext context) {
     final hide = store.settings.hideBalance;
     final now = DateTime.now();
@@ -788,19 +776,10 @@ class DashboardTab extends StatelessWidget {
     // Anggaran sudah habis sebelum hari ini: jatah 0 perlu dijelaskan, bukan
     // disebut "aman" (v6.8.0).
     final usedWhenZero = over ? null : store.budgetUsedWhenNoAllowance(s, now);
-    final lastTx = lastTransactionDate(store, now);
-    final mood = mascotMoodFor(
-        leftToday: left,
-        perDay: s.perDay,
-        lastTx: lastTx,
-        now: now,
-        hasAccounts: store.accounts.isNotEmpty);
-    final sleepy = mood == MascotMood.sleepy;
     final ratio = s.perDay > 0 ? left / s.perDay : 0.0;
     final netWorth = store.netWorthIDR;
     void openDetail() =>
         showSheet<void>(context, SafeSpendSheet(store: store));
-    final motif = store.settings.packMotif && C.pack != 'classic';
     // Lewat jatah bukan alarm: warna kuning tua, bukan merah, supaya mencatat
     // di hari boros tidak terasa dihakimi.
     final barColor = over ? C.amberDark : C.accentDark;
@@ -813,7 +792,6 @@ class DashboardTab extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          if (motif) const Positioned.fill(child: PackCardMotif()),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -1025,15 +1003,7 @@ class DashboardTab extends StatelessWidget {
         ],
       ),
     );
-    if (!store.settings.homeMaskot) return main;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        main,
-        const SizedBox(height: 10),
-        _maskotRow(context, mood, sleepy, openDetail),
-      ],
-    );
+    return main;
   }
 
   Widget _heroIcon(IconData icon, String tip, VoidCallback onTap) =>
@@ -1045,93 +1015,6 @@ class DashboardTab extends StatelessWidget {
         constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
         icon: Icon(icon, size: 22, color: C.carbon),
       );
-
-  /// Warna titik status maskot. Teks di bawahnya tetap menjelaskan kondisinya,
-  /// jadi status tidak bergantung pada warna.
-  Color _moodDot(MascotMood m) => switch (m) {
-        MascotMood.happy || MascotMood.ok => C.accentDark,
-        MascotMood.warn => C.amberDark,
-        MascotMood.danger || MascotMood.over => C.redDark,
-        MascotMood.sleepy => C.muted,
-      };
-
-  String _moodLine(MascotMood m) => mascotLine(m,
-      pack: store.settings.packTone ? store.settings.stylePack : 'classic');
-
-  /// Baris Maskot (v6.9.0, sebelumnya kartu setengah lebar di samping Ritme):
-  /// gambar maskot pilihan dengan 6 ekspresi sesuai suasana, satu kalimat
-  /// status, dan titik warna.
-  Widget _maskotRow(BuildContext context, MascotMood mood, bool sleepy,
-      VoidCallback openDetail) {
-    final skin = effectiveMascotSkin(store.settings);
-    final name = switch (skin) {
-      'owl' => 'Owl',
-      'fox' => tr('Rubah'),
-      'crow' => tr('Gagak'),
-      _ => tr('Maskot'),
-    };
-    return Material(
-      color: C.surface,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: sleepy ? () => openTxForm(context, store) : openDetail,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: C.line),
-          ),
-          child: Row(
-            children: [
-              // Gambar Burung Hantu gelap: di mode gelap diberi cakram terang tipis.
-              skin == 'owl' && C.isDark
-                  ? Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                          color: mascotBase('owl'), shape: BoxShape.circle),
-                      alignment: Alignment.center,
-                      child: MascotView(mood: mood, size: 34),
-                    )
-                  : MascotView(mood: mood, size: 46),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(tr('Status {0}', [name]),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: C.muted)),
-                    const SizedBox(height: 2),
-                    Text(_moodLine(mood),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: C.carbon,
-                            height: 1.25)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                      color: _moodDot(mood), shape: BoxShape.circle)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   /// Baris Ritme di dalam kartu utama (v6.9.0, sebelumnya kartu sendiri):
   /// berapa persen anggaran terpakai dibanding posisi hari di periode. Tanpa

@@ -549,8 +549,8 @@ class AppSettings {
   String? pin;
   bool hideBalance = false;
 
-  /// Kartu Maskot dan Ritme di bawah kartu utama Beranda (v5.11).
-  bool homeMaskot = true;
+  /// Baris Ritme di kartu utama Beranda (v5.11). Pilihan Maskot di sini
+  /// dihapus di v7.2.0; kunci 'homeMaskot' di data lama diabaikan.
   bool homeRitme = true;
 
   /// Minggu (awal minggu lalu, "yyyy-MM-dd") yang tinjauannya sudah dibuka
@@ -574,21 +574,9 @@ class AppSettings {
   Map<String, String> spendKinds = {};
   int accentIndex = 0;
 
-  /// Paket gaya: 'classic' | 'malam' | 'kuning' | 'merah' (lihat [kStylePacks]).
-  String stylePack = 'classic';
-
-  /// Motif latar (kabut, awan, lampu) di Beranda untuk gaya selain Klasik.
-  bool packMotif = true;
-
-  /// Maskot di Beranda: 'classic' | 'owl' | 'fox' | 'crow' | 'custom'.
-  String mascotSkin = 'classic';
-
-  /// Kalimat maskot memakai nada paket gaya (Malam Biru tenang, Kuning Ceria
-  /// ceria, Merah Kafe tegas). Paket Klasik tetap netral.
-  bool packTone = true;
-
-  /// Gambar maskot pilihan sendiri (dipakai kalau [mascotSkin] == 'custom').
-  String? mascotCustomPath;
+  // Paket gaya dan maskot (stylePack, packMotif, mascotSkin, packTone,
+  // mascotCustomPath) dihapus di v7.2.0. Kuncinya di data lama diabaikan saat
+  // dibaca dan tidak ditulis lagi.
 
   /// Pilihan fitur yang berbeda dari bawaannya (lihat [kFeatureDefaults]).
   Map<String, bool> features = {};
@@ -706,7 +694,6 @@ class AppSettings {
         'rates': rates,
         if (includeSecrets) 'pin': pin,
         'hideBalance': hideBalance,
-        if (!homeMaskot) 'homeMaskot': false,
         if (!homeRitme) 'homeRitme': false,
         if (weekSeen != null) 'weekSeen': weekSeen,
         'weekOffered': true,
@@ -715,11 +702,6 @@ class AppSettings {
         'homeCards': homeCards,
         if (spendKinds.isNotEmpty) 'spendKinds': spendKinds,
         'accentIndex': accentIndex,
-        if (stylePack != 'classic') 'stylePack': stylePack,
-        if (!packMotif) 'packMotif': false,
-        if (mascotSkin != 'classic') 'mascotSkin': mascotSkin,
-        if (!packTone) 'packTone': false,
-        if (mascotCustomPath != null) 'mascotCustomPath': mascotCustomPath,
         'iconStyle': iconStyle,
         if (features.isNotEmpty) 'features': features,
         if (splashMode != 'once') 'splashMode': splashMode,
@@ -786,7 +768,6 @@ class AppSettings {
     s.rates['IDR'] = 1;
     s.pin = _s(j['pin']);
     s.hideBalance = j['hideBalance'] == true;
-    s.homeMaskot = j['homeMaskot'] != false;
     s.homeRitme = j['homeRitme'] != false;
     s.weekSeen = _s(j['weekSeen']);
     s.textScale = _d(j['textScale'] ?? 1.0).clamp(0.85, 1.3);
@@ -810,19 +791,6 @@ class AppSettings {
     final tm = _s(j['themeMode']);
     s.themeMode = (tm == 'light' || tm == 'dark') ? tm! : 'system';
     s.accentIndex = _i(j['accentIndex'], 0).clamp(0, C.accents.length - 1);
-    final sp = _s(j['stylePack']);
-    s.stylePack = (sp != null && kStylePacks.containsKey(sp)) ? sp : 'classic';
-    s.packMotif = j['packMotif'] != false;
-    final ms = _s(j['mascotSkin']);
-    s.mascotSkin = (ms == 'owl' ||
-            ms == 'fox' ||
-            ms == 'crow' ||
-            ms == 'custom' ||
-            ms == 'auto')
-        ? ms!
-        : 'classic';
-    s.packTone = j['packTone'] != false;
-    s.mascotCustomPath = _s(j['mascotCustomPath']);
     final isv = _s(j['iconStyle']);
     s.iconStyle =
         (isv == 'classic' || isv == 'mono' || isv == 'flat') ? isv! : 'cartoon';

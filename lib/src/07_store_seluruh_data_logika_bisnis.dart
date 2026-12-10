@@ -566,10 +566,6 @@ class AppStore extends ChangeNotifier {
     settings.textScale = old.textScale;
     settings.homeCards = old.homeCards;
     settings.accentIndex = old.accentIndex;
-    settings.stylePack = old.stylePack;
-    settings.packMotif = old.packMotif;
-    settings.mascotSkin = old.mascotSkin;
-    settings.mascotCustomPath = old.mascotCustomPath;
     settings.iconStyle = old.iconStyle;
     settings.lang = old.lang;
     settings.displayName = old.displayName;
@@ -585,12 +581,6 @@ class AppStore extends ChangeNotifier {
     if (!has.containsKey('textScale')) settings.textScale = old.textScale;
     if (!has.containsKey('homeCards')) settings.homeCards = old.homeCards;
     if (!has.containsKey('accentIndex')) settings.accentIndex = old.accentIndex;
-    if (!has.containsKey('stylePack')) settings.stylePack = old.stylePack;
-    if (!has.containsKey('packMotif')) settings.packMotif = old.packMotif;
-    if (!has.containsKey('mascotSkin')) {
-      settings.mascotSkin = old.mascotSkin;
-      settings.mascotCustomPath = old.mascotCustomPath;
-    }
     if (!has.containsKey('iconStyle')) settings.iconStyle = old.iconStyle;
     if (!has.containsKey('lang')) settings.lang = old.lang;
     if (!has.containsKey('displayName')) settings.displayName = old.displayName;
@@ -2303,7 +2293,7 @@ class AppStore extends ChangeNotifier {
     return (recorded, ignored);
   }
 
-  /// Data untuk widget layar utama (v5.0): suasana maskot, cincin, jatah hari
+  /// Data untuk widget layar utama (v5.0): suasana, cincin, jatah hari
   /// ini, jatah per hari, dan total saldo. Nominal jadi "Rp ••••" kalau
   /// "sembunyikan saldo" menyala.
   Map<String, String> widgetData() {
@@ -2328,10 +2318,11 @@ class AppStore extends ChangeNotifier {
     return {
       'w_mood': mood.name,
       'w_ring': '$ring',
-      // Gaya dan maskot pilihan (v5.5): sisi Android memilih warna dan gambar.
-      'w_pack': s.stylePack,
-      'w_skin': effectiveMascotSkin(s),
-      'w_skin_path': effectiveMascotSkin(s) == 'custom' ? (s.mascotCustomPath ?? '') : '',
+      // Paket gaya dan maskot dihapus di v7.2.0: widget selalu memakai
+      // tampilan bersih (tanpa maskot). Kuncinya tetap dikirim untuk sisi Android.
+      'w_pack': 'classic',
+      'w_skin': 'classic',
+      'w_skin_path': '',
       'w_safe_label': over ? tr('Lewat jatah · {0}', [day]) : tr('Aman dibelanjakan · {0}', [day]),
       // Ringkas (mis. "Rp 7,5 jt") supaya muat di widget.
       'w_safe': hide ? tr('Rp ••••') : tr('Rp {0}', [compactMoney(over ? -left : left)]),
