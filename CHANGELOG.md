@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.3.0)
+## v7.3.0 (10 Des 2026)
 
 Utang & Piutang, Patungan, Acara, dan Tunda beli dihapus karena tidak dipakai (keputusan Jose, 10 Des; daftar Utang & Piutang di HP Jose kosong). Saldo, transaksi, dan laporan tidak berubah.
 
