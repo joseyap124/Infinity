@@ -164,7 +164,7 @@ class _HomeCardsSheetState extends State<HomeCardsSheet> {
 
 // ----------------------------------------------------------------- Tab Rencana
 
-enum _PlanSub { tagihan, cicilan, target, utang }
+enum _PlanSub { tagihan, cicilan, target }
 
 class PlanTab extends StatefulWidget {
   const PlanTab({super.key, required this.store});
@@ -243,46 +243,6 @@ class _PlanTabState extends State<PlanTab> {
     );
   }
 
-  Widget _debtCard(BuildContext context, String Function(double) m,
-      double owedToMe, double iOwe) {
-    return AppCard(
-              onTap: () => _pushPage(context, DebtsPage(store: store)),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Orang berutang ke kamu',
-                            style: TextStyle(fontSize: 12, color: C.muted)),
-                        Text(m(owedToMe),
-                            style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 16,
-                                color: C.income)),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Kamu berutang',
-                            style: TextStyle(fontSize: 12, color: C.muted)),
-                        Text(m(iOwe),
-                            style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 16,
-                                color: iOwe > 0 ? C.redDark : C.carbon)),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right_rounded, color: C.muted),
-                ],
-              ),
-            );
-  }
-
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
@@ -299,16 +259,11 @@ class _PlanTabState extends State<PlanTab> {
     final soon = upcoming
         .where((x) => x.nextDate.isBefore(now.add(const Duration(days: 31))))
         .toList();
-    final owedToMe = store.debtTotal(theyOwe: true);
-    final iOwe = store.debtTotal(theyOwe: false);
-    final hide = store.settings.hideBalance;
-    String m(double v) => hide ? '••••' : money(v);
 
     final subs = <_PlanSub>[
       _PlanSub.tagihan,
       if (store.feature('cicilan')) _PlanSub.cicilan,
       if (store.feature('target')) _PlanSub.target,
-      if (store.feature('utang')) _PlanSub.utang,
     ];
     final sub = subs.contains(_sub) ? _sub : _PlanSub.tagihan;
     final tipCount = store
@@ -365,17 +320,6 @@ class _PlanTabState extends State<PlanTab> {
                 child: GoalCard(store: store, goal: g, compact: true),
               ),
         ];
-      case _PlanSub.utang:
-        body = [
-          _linkRow('Buka utang & piutang',
-              () => _pushPage(context, DebtsPage(store: store))),
-          if (owedToMe <= 0 && iOwe <= 0)
-            _empty(context, Icons.handshake_rounded,
-                'Tidak ada utang atau piutang yang belum lunas.', 'Catat',
-                () => _pushPage(context, DebtsPage(store: store)))
-          else
-            _debtCard(context, m, owedToMe, iOwe),
-        ];
     }
 
     return SafeArea(
@@ -416,7 +360,6 @@ class _PlanTabState extends State<PlanTab> {
                 _PlanSub.tagihan => tr('Tagihan'),
                 _PlanSub.cicilan => tr('Cicilan'),
                 _PlanSub.target => tr('Target'),
-                _PlanSub.utang => tr('Utang'),
               },
               dense: true,
               onChanged: (t) => setState(() => _sub = t),
@@ -446,33 +389,6 @@ class _PlanTabState extends State<PlanTab> {
                   Icon(Icons.chevron_right_rounded, color: C.muted),
                 ],
               ),
-            ),
-          ],
-          if (store.feature('patungan') || store.feature('acara')) ...[
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                if (store.feature('patungan'))
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => showSheet<void>(
-                          context, PatunganSheet(store: store)),
-                      icon: const Icon(Icons.groups_rounded),
-                      label: const Text('Patungan'),
-                    ),
-                  ),
-                if (store.feature('patungan') && store.feature('acara'))
-                  const SizedBox(width: 8),
-                if (store.feature('acara'))
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () =>
-                          _pushPage(context, EventsPage(store: store)),
-                      icon: const Icon(Icons.celebration_rounded),
-                      label: const Text('Acara'),
-                    ),
-                  ),
-              ],
             ),
           ],
         ],

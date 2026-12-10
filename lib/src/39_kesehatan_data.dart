@@ -3,8 +3,7 @@ part of '../main.dart';
 // =============================================================================
 // CEK KESEHATAN DATA
 // Mencari hal yang bisa membuat angka meleset: kategori hilang, kemungkinan
-// transaksi dobel, saldo minus yang tidak wajar, talangan patungan tidak
-// cocok, backup lama, dll.
+// transaksi dobel, saldo minus yang tidak wajar, backup lama, dll.
 // =============================================================================
 
 enum HealthLevel { ok, info, warn }
@@ -85,25 +84,7 @@ extension DataHealth on AppStore {
         out.add(HealthIssue(
           HealthLevel.warn,
           'Saldo ${a.name} minus ${money(-bal, a.currency)}',
-          a.id == kTalanganId
-              ? 'Pembayaran patungan yang diterima lebih besar dari talangan. Cek catatan patungan.'
-              : 'Kemungkinan ada pemasukan yang belum dicatat, atau saldo awal kurang. Samakan lewat edit akun kalau perlu.',
-        ));
-      }
-    }
-
-    // 4. Talangan patungan vs piutang yang belum lunas.
-    final hold = accountById(kTalanganId);
-    if (hold != null) {
-      final owed = debts
-          .where((d) => d.holdAccountId == kTalanganId && !d.settled)
-          .fold(0.0, (s, d) => s + d.remaining);
-      final bal = balanceOf(kTalanganId);
-      if ((bal - owed).abs() >= 1) {
-        out.add(HealthIssue(
-          HealthLevel.info,
-          'Talangan Patungan ${money(bal)}, piutang patungan ${money(owed)}',
-          'Biasanya sama. Beda kalau ada piutang patungan yang dihapus/diedit, atau transaksi talangan diubah manual.',
+          'Kemungkinan ada pemasukan yang belum dicatat, atau saldo awal kurang. Samakan lewat edit akun kalau perlu.',
         ));
       }
     }

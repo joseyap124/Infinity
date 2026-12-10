@@ -31,9 +31,9 @@ Semua APK ditandatangani dengan **kunci yang sama** (secret `DEBUG_KEYSTORE_BASE
 Empat tab di bar bawah, **Beranda, Riwayat, Rencana, Statistik**, dengan tombol **Catat** bulat di tengah yang selalu terlihat. **Pengaturan** dibuka lewat ikon gerigi di kartu utama Beranda (di samping ikon mata untuk menyembunyikan saldo).
 
 ### Beranda: yang penting langsung terlihat
-- **Aman dibelanjakan hari ini**: angka pertama yang muncul saat app dibuka. Kalau anggaran diatur, sisa anggaran dibagi sisa hari. Kalau belum, dihitung dari saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, utang jatuh tempo, setoran target tabungan, serta tagihan berulang sampai akhir bulan. Ketuk untuk melihat rinciannya. Belanja yang disengaja bisa ditandai **Di luar jatah harian**, dan **anggaran khusus** (amplop) menyisihkan sebagian anggaran untuk keperluan tertentu.
+- **Aman dibelanjakan hari ini**: angka pertama yang muncul saat app dibuka. Kalau anggaran diatur, sisa anggaran dibagi sisa hari. Kalau belum, dihitung dari saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, setoran target tabungan, serta tagihan berulang sampai akhir bulan. Ketuk untuk melihat rinciannya. Belanja yang disengaja bisa ditandai **Di luar jatah harian**, dan **anggaran khusus** (amplop) menyisihkan sebagian anggaran untuk keperluan tertentu.
 - **Ritme** di kartu yang sama: persen anggaran terpakai dibanding hari ke berapa di periode (Cepat, Pas, Hemat).
-- **Perlu perhatian**: daftar ringkas untuk tagihan dan utang yang jatuh tempo ≤3 hari, target tabungan yang tenggatnya dekat, pengeluaran yang sedang tidak biasa (7 hari terakhir > 2× rata-rata mingguan), **langganan yang terdeteksi** (nominal mirip 3 bulan berturut, bisa dijadikan transaksi berulang), dan **saldo yang tidak cocok** dengan notifikasi bank/e-wallet. Kartu yang terikat satu kejadian (rekap bulan, tagihan, belanja tinggi) cukup ditutup sekali.
+- **Perlu perhatian**: daftar ringkas untuk tagihan yang jatuh tempo ≤3 hari, target tabungan yang tenggatnya dekat, pengeluaran yang sedang tidak biasa (7 hari terakhir > 2× rata-rata mingguan), **langganan yang terdeteksi** (nominal mirip 3 bulan berturut, bisa dijadikan transaksi berulang), dan **saldo yang tidak cocok** dengan notifikasi bank/e-wallet. Kartu yang terikat satu kejadian (rekap bulan, tagihan, belanja tinggi) cukup ditutup sekali.
 - **Catat cepat**: template sekali ketuk. **Ringkasan bulanan**: pengeluaran bulan ini dibanding bulan lalu pada tanggal yang sama, plus kategori yang naik paling banyak.
 
 ### Catat transaksi (ala Money Manager)
@@ -45,7 +45,7 @@ Empat tab di bar bawah, **Beranda, Riwayat, Rencana, Statistik**, dengan tombol 
 - Setelah tersimpan: **edit, duplikat, salin teks transaksi**, atau hapus (geser) dengan tombol Urungkan.
 
 ### Rencana
-Tab **Rencana** memuat anggaran (total dan per kategori), tagihan dan langganan 30 hari ke depan, cicilan, target tabungan, serta utang dan piutang.
+Tab **Rencana** memuat anggaran (total dan per kategori), tagihan dan langganan 30 hari ke depan, cicilan, dan target tabungan.
 
 ### Akun & transfer
 - Akun **E-Wallet, Tunai, Rekening Bank, Kartu Kredit** (limit + tanggal jatuh tempo), **Investasi**.
@@ -54,13 +54,10 @@ Tab **Rencana** memuat anggaran (total dan per kategori), tagihan dan langganan 
 - **Ketuk akun** untuk melihat riwayatnya per bulan, dengan saldo setelah tiap transaksi.
 - Urutan akun bisa diatur, dan ada **akun default** untuk transaksi baru.
 
-### Patungan, acara & perkiraan
-- **Patungan**: bayar dulu, bagianmu jadi pengeluaran, bagian teman jadi piutang lewat akun *Talangan Patungan*.
-- **Acara**: tandai transaksi ke acara (mis. "Trip Bali") untuk melihat total dan anggarannya.
+### Perkiraan
 - **Kekayaan bersih per bulan** di Statistik, dan **perkiraan saldo akhir bulan** per akun dari transaksi berulang.
 
-### Utang, piutang & target tabungan
-- **Utang & Piutang**: siapa meminjam berapa, tenggat, cicilan, tandai lunas, dengan pengingat.
+### Target tabungan
 - **Target Tabungan**: progres dari saldo akun atau setoran manual, dan berapa yang perlu disisihkan per bulan.
 
 ### Kategori
@@ -138,8 +135,8 @@ Beranda → gerigi → **Backup & pindah HP**:
 ## Perawatan
 
 Beranda → gerigi:
-- **Bantuan**: FAQ (catat otomatis, backup, lupa PIN, kurs, patungan) dan langkah pindah HP.
-- **Cek kesehatan data**: mencari transaksi dobel, kategori yang sudah dihapus (bisa diperbaiki sekali tekan), saldo minus yang tidak wajar, talangan patungan yang tidak cocok, dan backup yang sudah lama.
+- **Bantuan**: FAQ (catat otomatis, backup, lupa PIN, kurs) dan langkah pindah HP.
+- **Cek kesehatan data**: mencari transaksi dobel, kategori yang sudah dihapus (bisa diperbaiki sekali tekan), saldo minus yang tidak wajar, dan backup yang sudah lama.
 - **Laporan error**: error app dicatat ke file lokal (tidak dikirim ke mana pun). Simpan ke Download lalu kirim filenya kalau ada masalah.
 
 ## Build sendiri

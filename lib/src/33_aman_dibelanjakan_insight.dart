@@ -100,7 +100,7 @@ Map<String, String> pruneDismissedInsights(
 String unusualInsightId(String cat, DateTime now) =>
     'unusual_${cat}_${now.year}_${now.month}';
 
-enum InsightKind { capture, recap, balance, projection, rates, event, debt, bill, subscription, unusual, goal, backup, installment }
+enum InsightKind { capture, recap, balance, projection, rates, bill, subscription, unusual, goal, backup, installment }
 
 /// Saldo di notifikasi bank/e-wallet berbeda dengan hitungan Infinity.
 class BalanceMismatch {
@@ -248,17 +248,6 @@ extension InsightStore on AppStore {
       if (card > 0) {
         parts.add(('Tagihan kartu kredit jatuh tempo', -card));
         base -= card;
-      }
-      var owe = 0.0;
-      for (final d in debtsOn) {
-        final due = d.due;
-        if (!d.theyOwe && !d.settled && due != null && due.isBefore(end)) {
-          owe += d.remaining;
-        }
-      }
-      if (owe > 0) {
-        parts.add(('Utang jatuh tempo', -owe));
-        base -= owe;
       }
       var save = 0.0;
       for (final g in goalsOn) {
@@ -600,47 +589,6 @@ extension InsightStore on AppStore {
         action: 'Perbarui',
       ));
     }
-    for (final e in (feature('acara') ? events : const <TxEvent>[])) {
-      if (e.budget <= 0 || !e.ongoing(now)) continue;
-      final spent = eventSpent(e.id);
-      if (spent < e.budget * 0.8) continue;
-      final id = 'event_${e.id}_${spent >= e.budget ? 'over' : '80'}';
-      if (hidden(id)) continue;
-      out.add(Insight(
-        id: id,
-        kind: InsightKind.event,
-        title: spent >= e.budget
-            ? '${e.name}: lewat anggaran'
-            : '${e.name}: anggaran tinggal ${money(e.budget - spent)}',
-        body: tr('Terpakai {0} dari {1} ({2}%).', [money(spent), money(e.budget), (spent / e.budget * 100).round()]),
-        icon: Icons.local_activity_rounded,
-        color: spent >= e.budget ? C.redDark : C.amberDark,
-        action: 'Lihat',
-        payload: e,
-      ));
-    }
-    for (final d in debtsOn) {
-      final due = d.due;
-      if (d.settled || due == null) continue;
-      final days = dayOnly(due).difference(today).inDays;
-      if (days > 3) continue;
-      final id = 'debt_${d.id}';
-      if (hidden(id)) continue;
-      out.add(Insight(
-        id: id,
-        kind: InsightKind.debt,
-        title: d.theyOwe ? '${d.person} janji bayar ${money(d.remaining)}' : 'Bayar utang ke ${d.person}',
-        body: days < 0
-            ? 'Lewat tenggat ${-days} hari (${df.format(due)}).'
-            : days == 0
-                ? 'Tenggat hari ini.'
-                : 'Tenggat $days hari lagi (${df.format(due)}).',
-        icon: Icons.handshake_rounded,
-        color: days < 0 ? C.redDark : C.amberDark,
-        action: 'Lihat',
-        payload: d,
-      ));
-    }
     for (final r in recurring) {
       if (!r.active || r.type != TxType.expense) continue;
       final next = r.nextDate;
@@ -948,8 +896,6 @@ const Set<InsightKind> kPlanInsights = {
   InsightKind.subscription,
   InsightKind.projection,
   InsightKind.goal,
-  InsightKind.debt,
-  InsightKind.event,
   InsightKind.installment,
   InsightKind.bill,
 };
@@ -982,23 +928,12 @@ class InsightStrip extends StatelessWidget {
       case InsightKind.projection:
         final a = i.payload;
         if (a is Account) openAccountHistory(context, store, a);
-      case InsightKind.event:
-        final e = i.payload;
-        if (e is TxEvent) {
-          Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => EventDetailPage(store: store, eventId: e.id)));
-        }
       case InsightKind.rates:
         Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => CurrencyPage(store: store)));
       case InsightKind.balance:
         final m = i.payload;
         if (m is BalanceMismatch) _confirmReconcile(context, m);
-      case InsightKind.debt:
-        final d = i.payload;
-        if (d is Debt) {
-          showSheet<void>(context, DebtDetailSheet(store: store, debt: d));
-        }
       case InsightKind.subscription:
         final s = i.payload;
         if (s is SubSuggestion) {

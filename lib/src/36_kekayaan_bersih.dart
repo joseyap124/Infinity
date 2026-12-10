@@ -15,18 +15,15 @@ class NetWorthPoint {
 }
 
 extension NetWorthStore on AppStore {
-  /// Kewajiban yang belum ikut di saldo akun: sisa cicilan dan utang kamu
-  /// ke orang lain (catatan di Utang & Piutang).
-  double get pendingLiabilitiesIDR =>
-      installmentsRemaining +
-      (settings.feature('utang') ? debtTotal(theyOwe: false) : 0.0);
+  /// Kewajiban yang belum ikut di saldo akun: sisa cicilan. (Utang di menu
+  /// Utang & Piutang ikut dihitung sampai fitur itu dihapus di v7.3.0.)
+  double get pendingLiabilitiesIDR => installmentsRemaining;
 
   /// Kekayaan bersih kalau kewajiban itu dikurangkan.
   double get netWorthAfterLiabilitiesIDR => netWorthIDR - pendingLiabilitiesIDR;
 
   /// [months] titik terakhir, dari yang terlama. Bulan berjalan dihitung
-  /// sampai [now]. Piutang/utang di menu Utang & Piutang tidak ikut (itu
-  /// catatan, bukan akun), kecuali talangan patungan yang memang akun.
+  /// sampai [now]. Talangan patungan lama (kalau ada) ikut karena memang akun.
   List<NetWorthPoint> netWorthHistory(DateTime now, {int months = 12}) {
     final cutoffs = <DateTime>[
       for (var i = months - 1; i >= 0; i--)
@@ -141,17 +138,8 @@ class NetWorthCard extends StatelessWidget {
 
 String _afterText(AppStore store) {
   final inst = store.installmentsRemaining;
-  final owe =
-      store.settings.feature('utang') ? store.debtTotal(theyOwe: false) : 0.0;
   final after = money(store.netWorthAfterLiabilitiesIDR);
-  if (inst > 0 && owe > 0) {
-    return tr('Kalau sisa cicilan {0} dan utang {1} ikut dikurangi: {2}',
-        [money(inst), money(owe), after]);
-  }
-  if (inst > 0) {
-    return tr('Kalau sisa cicilan {0} ikut dikurangi: {1}', [money(inst), after]);
-  }
-  return tr('Kalau utang {0} ikut dikurangi: {1}', [money(owe), after]);
+  return tr('Kalau sisa cicilan {0} ikut dikurangi: {1}', [money(inst), after]);
 }
 
 class _NetWorthPainter extends CustomPainter {

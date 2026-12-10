@@ -11,8 +11,8 @@
 //
 // Fitur: multi-akun, multi mata uang, transfer, kategori & sub-kategori,
 // anggaran (global, per kategori, khusus), aman dibelanjakan hari ini dengan
-// ritme dan maskot, transaksi berulang, cicilan, utang, target tabungan,
-// patungan, acara, statistik dan rekap, backup/restore terenkripsi, kunci PIN +
+// ritme, transaksi berulang, cicilan, target tabungan, statistik dan
+// rekap, backup/restore terenkripsi, kunci PIN +
 // biometrik, catat otomatis dari notifikasi bank/e-wallet, baca struk offline,
 // dan widget layar utama.
 // =============================================================================
@@ -86,7 +86,6 @@ part 'src/31_utang_piutang_target_tabungan.dart';
 part 'src/32_ekspor_excel_ringkasan_bulanan.dart';
 part 'src/33_aman_dibelanjakan_insight.dart';
 part 'src/34_riwayat_akun.dart';
-part 'src/35_patungan.dart';
 part 'src/36_kekayaan_bersih.dart';
 part 'src/37_acara.dart';
 part 'src/38_catatan_error.dart';

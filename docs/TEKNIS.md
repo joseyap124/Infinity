@@ -70,7 +70,7 @@ Data pengguna sudah ada di HP. Perubahan model harus tetap membuka data lama:
 | `RecurringRule` | Menghasilkan transaksi biasa (dengan `recurringId`) saat jatuh tempo lewat `processRecurring`. Transaksi hasilnya **tidak** bertanda `outside`. |
 | `AppSettings` | Semua pengaturan, termasuk `globalBudget`, `specialBudget`, `budgetPeriod`, `periodStartDay`, tema, warna utama, dan `features` (hanya pilihan yang berbeda dari `kFeatureDefaults`). |
 
-Fitur yang bisa dimatikan (`kFeatureDefaults`): cicilan, utang, target, patungan, acara menyala bawaan; tunda beli mati bawaan. Data fitur yang mati tetap tersimpan, hanya disembunyikan dan tidak ikut hitungan.
+Fitur yang bisa dimatikan (`kFeatureDefaults`): cicilan dan target menyala bawaan; nominal biasa mati bawaan. Data fitur yang mati tetap tersimpan, hanya disembunyikan dan tidak ikut hitungan. Utang & Piutang, Patungan, Acara, dan Tunda beli dihapus di v7.3.0: model `Debt`, `TxEvent`, `WaitItem`, `Transaction.eventId`, dan daftarnya di `AppStore` tetap dibaca dan ditulis apa adanya (data lama tidak hilang), tapi tidak ditampilkan dan tidak dihitung. `kTalanganId` dipertahankan supaya akun talangan lama tetap dikecualikan dari jatah.
 
 ## Rumus penting
 
@@ -90,7 +90,7 @@ Hasilnya `SafeSpend` dengan `perDay`, `spentToday`, `outsideToday`, `base`, `day
 **Mode saldo** (anggaran kosong):
 - `base = saldo likuid + spentToday + outsideToday`. Belanja hari ini dikembalikan supaya jatah hari ini tidak mengecil oleh belanja hari ini.
 - Akun kartu kredit dan investasi tidak dihitung. Tabungan dan dana darurat dilewati. Akun bertanda "jangan hitung" dikurangi sebesar yang ditahan.
-- Ditambah pemasukan berulang sebelum akhir periode. Dikurangi tagihan kartu kredit jatuh tempo, utang jatuh tempo (fitur utang menyala), setoran target tabungan, tagihan berulang, dan cicilan.
+- Ditambah pemasukan berulang sebelum akhir periode. Dikurangi tagihan kartu kredit jatuh tempo, setoran target tabungan, tagihan berulang, dan cicilan.
 - Amplop diabaikan di mode ini.
 
 Akibat yang disengaja: jatah **hari ini** ditentukan oleh hari-hari sebelumnya; belanja hari ini hanya memperkecil jatah **besok**.

@@ -420,19 +420,6 @@ void main() {
   });
 
   group('Utang & target', () {
-    test('cicilan utang dan lunas', () {
-      final s = storeWith([acc('a')]);
-      final d = Debt(id: 'd', person: 'Budi', theyOwe: true, amount: 500000, date: DateTime(2026, 10, 1));
-      s.upsertDebt(d);
-      s.payDebt(d, 200000);
-      expect(d.remaining, 300000);
-      expect(s.debtTotal(theyOwe: true), 300000);
-      s.payDebt(d, 999999); // tidak boleh lebih dari sisa
-      expect(d.settled, isTrue);
-      expect(d.paid, 500000);
-      expect(s.debtTotal(theyOwe: true), 0);
-    });
-
     test('lewat tenggat', () {
       final d = Debt(id: 'd', person: 'X', theyOwe: false, amount: 1, date: DateTime(2026, 1, 1), due: DateTime(2026, 2, 1));
       expect(d.overdue(DateTime(2026, 2, 2)), isTrue);
@@ -1206,47 +1193,6 @@ void main() {
     });
   });
 
-  group('Patungan', () {
-    test('bagi rata dalam rupiah bulat, sisa ke bagian pertama', () {
-      expect(splitEvenly(100000, 3), [33334, 33333, 33333]);
-      expect(splitEvenly(300000, 4), [75000, 75000, 75000, 75000]);
-    });
-
-    test('saldo turun penuh, pengeluaran hanya bagianku, teman jadi piutang', () {
-      final s = storeWith([acc('gopay', initial: 500000, type: AccountType.ewallet), acc('bca', initial: 0)]);
-      s.categories = [TxCategory(id: 'makan', name: 'Makan', type: TxType.expense, icon: 'food', color: 0)];
-      final n = s.recordSplit(
-        title: 'Makan malam',
-        payerAccountId: 'gopay',
-        categoryId: 'makan',
-        myShare: 75000,
-        others: const [SplitShare('Andi', 75000), SplitShare('Budi', 75000), SplitShare('Cici', 75000)],
-        date: DateTime(2026, 10, 8, 19),
-      );
-      expect(n, 3);
-      expect(s.balanceOf('gopay'), 200000); // 500rb - 300rb
-      expect(s.balanceOf(kTalanganId), 225000);
-      expect(s.accountById(kTalanganId)!.excludeSafe, isTrue);
-      final month = DateTimeRange(start: DateTime(2026, 10, 1), end: DateTime(2026, 11, 1));
-      expect(s.sumIDR(TxType.expense, month), 75000); // hanya bagianku
-      expect(s.debtTotal(theyOwe: true), 225000);
-
-      // Andi bayar ke BCA: pindah dari Talangan ke BCA.
-      final andi = s.debts.firstWhere((d) => d.person == 'Andi');
-      s.receiveDebt(andi, 75000, toAccountId: 'bca');
-      expect(andi.settled, isTrue);
-      expect(s.balanceOf(kTalanganId), 150000);
-      expect(s.balanceOf('bca'), 75000);
-      expect(s.sumIDR(TxType.income, month), 0); // bukan pemasukan
-      // Bayar lebih dari sisa tidak membuat saldo talangan minus.
-      final budi = s.debts.firstWhere((d) => d.person == 'Budi');
-      s.receiveDebt(budi, 999999, toAccountId: 'bca');
-      expect(s.balanceOf(kTalanganId), 75000);
-      final back = Debt.fromJson(budi.toJson());
-      expect(back.holdAccountId, kTalanganId);
-    });
-  });
-
   group('Kekayaan bersih', () {
     test('saldo akhir tiap bulan, kartu kredit minus, akun asing dikurs', () {
       final s = storeWith([
@@ -1265,31 +1211,6 @@ void main() {
       expect(pts[1].value, 1300000 + 170000);
       // Transfer ke kartu kredit tidak mengubah kekayaan bersih.
       expect(pts[2].value, 1300000 + 170000);
-    });
-  });
-
-  group('Acara', () {
-    test('total acara, tandai otomatis, hapus acara melepas tanda', () {
-      final s = storeWith([acc('a', initial: 5000000)]);
-      final e = TxEvent(id: 'bali', name: 'Trip Bali', start: DateTime(2026, 12, 20), end: DateTime(2026, 12, 24), budget: 3000000);
-      s.events.add(e);
-      expect(s.autoEventFor(DateTime(2026, 12, 22, 10))?.id, 'bali');
-      expect(s.autoEventFor(DateTime(2026, 12, 25, 0, 1)), isNull);
-      s.transactions.addAll([
-        Transaction(id: '1', title: 'Hotel', amount: 1500000, type: TxType.expense, accountId: 'a', date: DateTime(2026, 12, 20), eventId: 'bali'),
-        Transaction(id: '2', title: 'Refund', amount: 200000, type: TxType.income, accountId: 'a', date: DateTime(2026, 12, 21), eventId: 'bali'),
-        Transaction(id: '3', title: 'Lain', amount: 50000, type: TxType.expense, accountId: 'a', date: DateTime(2026, 12, 21)),
-      ]);
-      expect(s.eventSpent('bali'), 1300000);
-      expect(Transaction.fromJson(s.transactions.first.toJson()).eventId, 'bali');
-      expect(TxDraft.fromTransaction(s.transactions.first).toTransaction('x').eventId, 'bali');
-      final back = TxEvent.fromJson(e.toJson());
-      expect(back.budget, 3000000);
-      expect(back.end, DateTime(2026, 12, 24));
-      s.deleteEvent('bali');
-      expect(s.events, isEmpty);
-      expect(s.transactions.where((t) => t.eventId != null), isEmpty);
-      expect(s.transactions, hasLength(3));
     });
   });
 
@@ -1560,35 +1481,6 @@ void main() {
       }
     });
 
-    test('hapus piutang patungan merapikan Talangan', () {
-      final s = storeWith([acc('gopay', initial: 500000, type: AccountType.ewallet), acc('bca', initial: 0)]);
-      s.categories = [TxCategory(id: 'makan', name: 'Makan', type: TxType.expense, icon: 'food', color: 0)];
-      s.recordSplit(
-        title: 'Makan',
-        payerAccountId: 'gopay',
-        categoryId: 'makan',
-        myShare: 50000,
-        others: const [SplitShare('Andi', 50000), SplitShare('Budi', 50000)],
-        date: DateTime(2026, 10, 8, 19),
-      );
-      expect(s.balanceOf('gopay'), 350000);
-      final andi = s.debts.firstWhere((d) => d.person == 'Andi');
-      final budi = s.debts.firstWhere((d) => d.person == 'Budi');
-      expect(s.splitPayerOf(andi), 'gopay');
-
-      // Andi bayar sebagian, lalu sisanya diputihkan.
-      s.receiveDebt(andi, 20000, toAccountId: 'bca');
-      s.deleteSplitDebt(andi);
-      expect(s.balanceOf(kTalanganId), 50000); // tinggal punya Budi
-      expect(s.debts.length, 1);
-
-      // Budi salah catat: kembali ke GoPay.
-      s.deleteSplitDebt(budi, returnTo: s.splitPayerOf(budi));
-      expect(s.balanceOf(kTalanganId), 0);
-      expect(s.balanceOf('gopay'), 400000);
-      expect(s.debts, isEmpty);
-      expect(s.healthCheck(DateTime(2026, 10, 8)).where((i) => i.title.startsWith('Talangan')), isEmpty);
-    });
   });
 
   group('v3.2', () {
@@ -2788,17 +2680,18 @@ void main() {
       expect(s3.installments, isEmpty);
     });
 
-    test('kekayaan bersih setelah kewajiban: sisa cicilan dan utang dikurangkan', () {
+    test('kekayaan bersih setelah kewajiban: sisa cicilan dikurangkan, catatan utang lama tidak', () {
       final s = storeWith([acc('a', initial: 1000000)]);
       expect(s.pendingLiabilitiesIDR, 0);
       s.installments = [inst(total: 300000, tenor: 3, paid: [''])];
+      // Utang & Piutang dihapus di v7.3.0: catatan lama tidak ikut dihitung.
       s.debts = [
         Debt(id: 'd1', person: 'Budi', theyOwe: false, amount: 50000, date: DateTime(2026, 10, 1)),
         Debt(id: 'd2', person: 'Sari', theyOwe: true, amount: 70000, date: DateTime(2026, 10, 1)),
       ];
-      expect(s.pendingLiabilitiesIDR, 200000 + 50000);
+      expect(s.pendingLiabilitiesIDR, 200000);
       expect(s.netWorthIDR, 1000000);
-      expect(s.netWorthAfterLiabilitiesIDR, 750000);
+      expect(s.netWorthAfterLiabilitiesIDR, 800000);
     });
 
     test('pengingat cicilan masuk daftar notifikasi', () {
@@ -2857,13 +2750,13 @@ void main() {
     test('saklar fitur: bawaan, tersimpan, dan hanya menyimpan yang beda', () {
       final a = AppSettings();
       expect(a.feature('cicilan'), isTrue);
-      expect(a.feature('tunda'), isFalse);
+      expect(a.feature('nominal'), isFalse);
       a.features['cicilan'] = false;
-      a.features['tunda'] = true;
+      a.features['nominal'] = true;
       final back = AppSettings.fromJson(a.toJson());
       expect(back.feature('cicilan'), isFalse);
-      expect(back.feature('tunda'), isTrue);
-      expect(back.feature('utang'), isTrue);
+      expect(back.feature('nominal'), isTrue);
+      expect(back.feature('target'), isTrue);
       expect(AppSettings.fromJson(<String, dynamic>{}).features, isEmpty);
     });
 
@@ -3097,42 +2990,6 @@ void main() {
       expect(storeWith([acc('a')]).toJson().containsKey('waitItems'), isFalse);
     });
 
-    test('hanya tampil kalau fiturnya menyala, dan total batal bulan ini', () {
-      final s = storeWith([acc('a', initial: 5000000)]);
-      s.waitItems = [
-        item('a', 1200000),
-        item('b', 450000, status: 'canceled', decided: DateTime(2026, 10, 11)),
-        item('c', 400000, status: 'canceled', decided: DateTime(2026, 10, 3)),
-        item('d', 999000, status: 'canceled', decided: DateTime(2026, 9, 3)),
-        item('e', 777000, status: 'bought', decided: DateTime(2026, 10, 4)),
-      ];
-      expect(s.waitingItems, isEmpty); // mati secara bawaan
-      expect(s.canceledTotal(now), 850000);
-      expect(s.canceledInPeriod(now), hasLength(2));
-      s.updateSettings((x) => x.features['tunda'] = true);
-      expect(s.waitingItems.map((w) => w.id), ['a']);
-    });
-
-    test('keputusan jadi beli atau batal tersimpan', () {
-      final s = storeWith([acc('a')]);
-      s.waitItems = [item('a', 100)];
-      s.decideWait('a', 'canceled', now);
-      expect(s.waitItems.single.canceled, isTrue);
-      expect(s.waitItems.single.decidedAt, now);
-      s.deleteWait('a');
-      expect(s.waitItems, isEmpty);
-    });
-
-    test('pengingat sekali setelah masa tunggu lewat', () {
-      final s = storeWith([acc('a')]);
-      s.settings.notifEnabled = true;
-      final soon = DateTime.now().subtract(const Duration(days: 3));
-      s.waitItems = [item('a', 100, days: 7, at: soon)];
-      s.updateSettings((x) => x.features['tunda'] = true);
-      expect(s.plannedNotifications().any((n) => n.title.contains('Barang a')), isTrue);
-      s.updateSettings((x) => x.features.remove('tunda'));
-      expect(s.plannedNotifications().any((n) => n.title.contains('Barang a')), isFalse);
-    });
   });
   group('v5.0 ikon Flat', () {
     test('semua ikon Flat punya padanan Kartun dan berupa PNG', () {
@@ -3971,10 +3828,10 @@ void main() {
       expect(AppSettings.fromJson(<String, dynamic>{}).feature('nominal'), false);
       // Data lama dengan pilihan fitur lain: tetap terbaca, nominal tetap mati.
       final old = AppSettings.fromJson({
-        'features': {'utang': false, 'tunda': true}
+        'features': {'cicilan': false, 'target': true}
       });
-      expect(old.feature('utang'), false);
-      expect(old.feature('tunda'), true);
+      expect(old.feature('cicilan'), false);
+      expect(old.feature('target'), true);
       expect(old.feature('nominal'), false);
       // Bawaan tidak ditulis ke JSON.
       expect(AppSettings().toJson().containsKey('features'), false);
@@ -4114,6 +3971,60 @@ void main() {
       expect(w['w_skin'], 'classic');
       expect(w['w_skin_path'], '');
       expect(MascotMood.values.map((m) => m.name), contains(w['w_mood']));
+    });
+  });
+
+  group('Utang, Patungan, Acara, Tunda beli dihapus (v7.3.0)', () {
+    test('catatan lama tetap terbaca dan tersimpan apa adanya', () {
+      final s = storeWith([acc('a', initial: 1000000)], [
+        Transaction(
+            id: 't1',
+            title: 'Makan di Bali',
+            amount: 50000,
+            type: TxType.expense,
+            categoryId: 'makan',
+            accountId: 'a',
+            date: DateTime(2026, 12, 21),
+            eventId: 'bali'),
+      ]);
+      s.debts = [
+        Debt(id: 'd', person: 'Ani', theyOwe: false, amount: 50000, date: DateTime(2026, 10, 1), due: DateTime.now().add(const Duration(days: 2))),
+      ];
+      s.events = [TxEvent(id: 'bali', name: 'Trip Bali', start: DateTime(2026, 12, 20), budget: 3000000)];
+      s.waitItems = [WaitItem(id: 'w', name: 'Sepatu', price: 900000, createdAt: DateTime(2026, 12, 1))];
+      final s2 = AppStore();
+      s2.importJson(s.exportJson());
+      expect(s2.debts.single.person, 'Ani');
+      expect(s2.events.single.name, 'Trip Bali');
+      expect(s2.waitItems.single.price, 900000);
+      expect(s2.transactions.single.eventId, 'bali');
+      // Uang di transaksi tetap terhitung seperti biasa.
+      expect(s2.balanceOf('a'), 950000);
+    });
+
+    test('utang jatuh tempo tidak lagi mengurangi Aman dibelanjakan', () {
+      final now = DateTime.now();
+      final s = storeWith([acc('a', initial: 3000000)]);
+      final before = s.safeToSpend(now);
+      s.debts = [
+        Debt(id: 'd', person: 'Ani', theyOwe: false, amount: 500000, date: now, due: now.add(const Duration(days: 1))),
+      ];
+      final after = s.safeToSpend(now);
+      expect(after.perDay, before.perDay);
+      expect(after.parts.map((p) => p.$1), isNot(contains('Utang jatuh tempo')));
+      // Kartu "Perlu perhatian" juga tidak bertambah.
+      expect(s.insights(now).length, storeWith([acc('a', initial: 3000000)]).insights(now).length);
+    });
+
+    test('pilihan fitur dan notifikasi lama diabaikan, tidak ditulis lagi', () {
+      final old = AppSettings.fromJson({
+        'features': {'utang': false, 'patungan': true, 'acara': false, 'tunda': true},
+        'notifDebt': false,
+      });
+      final j = old.toJson();
+      expect(j.containsKey('features'), false);
+      expect(j.containsKey('notifDebt'), false);
+      expect(kFeatureList.map((f) => f.$1).toList(), ['cicilan', 'target', 'nominal']);
     });
   });
 }

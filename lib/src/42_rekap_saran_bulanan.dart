@@ -149,7 +149,6 @@ extension MonthRecapStore on AppStore {
         _emergencyAdvice(advice, n > 0 ? avgExp : proj);
       }
       _recurringAdvice(advice, income > 0 ? income : avgInc);
-      _debtAdvice(advice, now);
     }
     const order = [AdviceLevel.bad, AdviceLevel.warn, AdviceLevel.info, AdviceLevel.good];
     advice.sort((a, b) => order.indexOf(a.level).compareTo(order.indexOf(b.level)));
@@ -413,35 +412,6 @@ extension MonthRecapStore on AppStore {
         p > 30
             ? tr('Cukup berat. Cek langganan atau tagihan yang bisa diturunkan atau dihentikan.')
             : tr('Masih wajar. Sesekali cek langganan yang jarang dipakai.')));
-  }
-
-  void _debtAdvice(List<MonthAdvice> out, DateTime now) {
-    final old = debts
-        .where((d) =>
-            d.theyOwe && !d.settled && now.difference(d.date).inDays >= 14)
-        .toList();
-    if (old.isNotEmpty) {
-      final total = old.fold(0.0, (s, d) => s + d.remaining);
-      final names = old.map((d) => d.person).toSet().take(3).join(', ');
-      out.add(MonthAdvice(
-          AdviceLevel.info,
-          Icons.handshake_rounded,
-          tr('Piutang belum kembali {0} ({1})', [money(total), names]),
-          tr('Ada yang sudah lebih dari 2 minggu. Waktunya ditagih.')));
-    }
-    final end = currentPeriod(now).end;
-    final due = debts.where((d) {
-      final dd = d.due;
-      return !d.theyOwe && !d.settled && dd != null && dd.isBefore(end);
-    }).toList();
-    if (due.isNotEmpty) {
-      final total = due.fold(0.0, (s, d) => s + d.remaining);
-      out.add(MonthAdvice(
-          AdviceLevel.warn,
-          Icons.event_busy_rounded,
-          tr('Utang jatuh tempo bulan ini {0}', [money(total)]),
-          tr('Siapkan dananya dulu sebelum belanja lain.')));
-    }
   }
 }
 

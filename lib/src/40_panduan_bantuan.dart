@@ -202,11 +202,11 @@ class _Faq {
 
 const List<_Faq> _faqs = [
   _Faq('Apa arti "Aman dibelanjakan hari ini"?',
-      'Kalau anggaran bulanan diatur: sisa anggaran dibagi sisa hari. Kalau belum: saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, utang jatuh tempo, setoran target tabungan, dan tagihan berulang sampai akhir bulan keuangan, lalu dibagi sisa hari. Ketuk kartunya untuk melihat rinciannya. Akun tabungan bisa dikecualikan lewat edit akun.'),
+      'Kalau anggaran bulanan diatur: sisa anggaran dibagi sisa hari. Kalau belum: saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, setoran target tabungan, dan tagihan berulang sampai akhir bulan keuangan, lalu dibagi sisa hari. Ketuk kartunya untuk melihat rinciannya. Akun tabungan bisa dikecualikan lewat edit akun.'),
   _Faq('Beli sesuatu yang disengaja, apa harus membuat hari itu "lewat jatah"?',
       'Tidak. Di form Catat pengeluaran, ketuk baris Detail lalu nyalakan "Di luar jatah harian". Transaksinya tetap tercatat dan tetap mengurangi sisa anggaran, tapi tidak dihitung ke jatah hari itu, jadi hari itu tidak berstatus lewat jatah. Karena uangnya memang keluar, jatah hari-hari berikutnya turun sedikit, dibagi ke sisa hari.'),
   _Faq('Anggaran, target, dan tagihan pindah ke mana?',
-      'Ke tab Rencana (menu bawah). Isinya anggaran, tagihan & langganan 30 hari, kartu kredit, target tabungan, dan utang piutang. Beranda bisa kamu atur sendiri lewat tombol "Atur Beranda" di bagian bawah Beranda.'),
+      'Ke tab Rencana (menu bawah). Isinya anggaran, tagihan & langganan 30 hari, kartu kredit, cicilan, dan target tabungan. Kartu di Beranda bisa kamu atur sendiri lewat Beranda → gerigi → Preferensi → Atur beranda.'),
   _Faq('Bisa mencatat untuk tanggal ke depan?',
       'Bisa, sampai 60 hari ke depan: pilih tanggalnya di form Catat. Transaksinya langsung menambah atau mengurangi saldo, tapi baru masuk statistik dan anggaran periode tanggalnya. Cocok untuk gaji yang cair tanggal 1 tapi sudah mau dicatat tanggal 31.'),
   _Faq('Bulan mulai tanggal gajian',
@@ -233,8 +233,6 @@ const List<_Faq> _faqs = [
       'Kalau sidik jari/wajah aktif, pakai itu lalu ganti PIN di Keamanan. Kalau tidak, PIN tidak bisa dibuka; satu-satunya jalan adalah hapus data app (Info aplikasi → Penyimpanan → Hapus data) lalu pulihkan dari backup. Karena itu backup rutin penting.'),
   _Faq('Kurs mata uang asing',
       'Kurs tidak update otomatis karena Infinity tidak memakai internet. Cek kurs di app bank atau bi.go.id sebulan sekali, lalu ubah di Beranda → gerigi → Preferensi → Mata uang & kurs. Kalau kurs sudah lebih dari 30 hari, muncul pengingat di Beranda.'),
-  _Faq('Apa itu akun "Talangan Patungan"?',
-      'Dibuat otomatis saat pertama kali memakai Patungan. Saldonya adalah uang teman yang kamu talangi dan belum dibayar. Saat teman membayar, uangnya pindah dari akun ini ke akun penerima.'),
   _Faq('Kenapa tidak ada sinkron cloud atau login bank?',
       'Supaya data keuangan tidak pernah keluar dari HP. Untuk cadangan, pakai backup terkunci ke Google Drive.'),
   _Faq('Ada yang aneh atau error',

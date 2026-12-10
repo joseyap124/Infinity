@@ -1433,14 +1433,6 @@ class AppStore extends ChangeNotifier {
       }
     }
 
-    if (s.feature('tunda')) {
-      for (final w in waitItems.where((w) => w.waiting)) {
-        add(DateTime(w.readyAt.year, w.readyAt.month, w.readyAt.day, 9),
-            tr('⏳ Masa tunggu {0} sudah lewat', [w.name]),
-            tr('Masih mau beli? Buka Infinity untuk memutuskan.'));
-      }
-    }
-
     if (s.notifCredit) {
       for (final a in accounts.where((a) => a.type == AccountType.credit)) {
         final bal = balanceOf(a.id);
@@ -1457,21 +1449,6 @@ class AppStore extends ChangeNotifier {
             hide
                 ? tr('Bayar tagihan hari ini supaya tidak kena denda.')
                 : tr('Bayar tagihan {0} hari ini supaya tidak kena denda.', [debt]));
-      }
-    }
-
-    if (s.notifDebt && s.feature('utang')) {
-      for (final d in debts) {
-        final due = d.due;
-        if (d.settled || due == null) continue;
-        final amt = money(d.remaining);
-        final what = d.theyOwe
-            ? tr('{0} janji bayar', [d.person])
-            : tr('Bayar utang ke {0}', [d.person]);
-        add(DateTime(due.year, due.month, due.day - 1, 19), tr('🤝 Besok: {0}', [what]),
-            hide ? tr('Cek di Utang & Piutang.') : tr('Sisa {0}. Cek di Utang & Piutang.', [amt]));
-        add(DateTime(due.year, due.month, due.day, 9), tr('🤝 Hari ini: {0}', [what]),
-            hide ? tr('Cek di Utang & Piutang.') : tr('Sisa {0}.', [amt]));
       }
     }
 

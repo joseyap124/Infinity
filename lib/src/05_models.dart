@@ -522,11 +522,9 @@ class FormResult {
 /// Yang dimatikan disembunyikan dan tidak ikut dihitung; datanya tetap tersimpan.
 const Map<String, bool> kFeatureDefaults = {
   'cicilan': true,
-  'utang': true,
   'target': true,
-  'patungan': true,
-  'acara': true,
-  'tunda': false,
+  // Utang & Piutang, Patungan, Acara, dan Tunda beli dihapus di v7.3.0;
+  // pilihan lamanya di data diabaikan.
   // v7.1.0: chip "Biasanya di ..." di form Catat. Mati bawaannya; tempatnya
   // dipakai deretan kategori di atas keypad.
   'nominal': false,
@@ -677,7 +675,6 @@ class AppSettings {
   bool notifRecurring = true;
   bool notifCredit = true;
   bool notifBudget = true;
-  bool notifDebt = true;
   bool dailyReminder = true;
   /// Notifikasi menetap berisi tombol pintasan (seperti Money Manager).
   bool quickBar = true;
@@ -738,7 +735,6 @@ class AppSettings {
         'notifRecurring': notifRecurring,
         'notifCredit': notifCredit,
         'notifBudget': notifBudget,
-        'notifDebt': notifDebt,
         'dailyReminder': dailyReminder,
         'quickBar': quickBar,
         'reminderHour': reminderHour,
@@ -866,7 +862,6 @@ class AppSettings {
     s.notifRecurring = j['notifRecurring'] != false;
     s.notifCredit = j['notifCredit'] != false;
     s.notifBudget = j['notifBudget'] != false;
-    s.notifDebt = j['notifDebt'] != false;
     s.dailyReminder = j['dailyReminder'] != false;
     s.quickBar = j['quickBar'] != false;
     s.reminderHour = _i(j['reminderHour'], 20).clamp(0, 23);

@@ -165,24 +165,6 @@ class MoreTab extends StatelessWidget {
                     title: 'Tinjauan minggu lalu',
                     subtitle: 'Ringkasan 7 hari',
                     onTap: () => _push(context, WeekReviewPage(store: store))),
-                if (store.feature('tunda'))
-                  _tile(context,
-                      icon: Icons.hourglass_bottom_rounded,
-                      color: C.amberDark,
-                      title: 'Tunda beli',
-                      subtitle: store.waitingItems.isEmpty
-                          ? 'Tunda belanja tidak mendesak'
-                          : tr('{0} menunggu', [store.waitingItems.length]),
-                      onTap: () => _push(context, WaitlistPage(store: store))),
-                if (store.feature('acara'))
-                  _tile(context,
-                      icon: Icons.local_activity_rounded,
-                      color: Colors.purple,
-                      title: 'Acara',
-                      subtitle: store.events.isEmpty
-                          ? 'Mis. trip, Lebaran'
-                          : '${store.events.length} acara',
-                      onTap: () => _push(context, EventsPage(store: store))),
               ],
             ),
           ),
@@ -190,7 +172,7 @@ class MoreTab extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 10),
             child: Text(
-                'Anggaran, tagihan, target, dan utang ada di tab Rencana.',
+                'Anggaran, tagihan, cicilan, dan target ada di tab Rencana.',
                 style: TextStyle(fontSize: 12, color: C.muted)),
           ),
           const SmallLabel('Bantuan'),

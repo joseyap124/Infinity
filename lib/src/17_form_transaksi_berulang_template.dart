@@ -124,10 +124,9 @@ class _TxFormSheetState extends State<TxFormSheet> {
       }
     }
     _outside = d.outside && d.type == TxType.expense;
-    _eventId = store.eventById(d.eventId)?.id ??
-        ((widget.mode == FormMode.transaction && !widget.isEditing)
-            ? store.autoEventFor(d.date)?.id
-            : null);
+    // Acara dihapus di v7.3.0: tanda acara lama dipertahankan saat mengedit
+    // supaya data tidak berubah, tapi transaksi baru tidak ditandai lagi.
+    _eventId = widget.isEditing ? d.eventId : null;
   }
 
   @override
@@ -1717,10 +1716,9 @@ class _TxFormSheetState extends State<TxFormSheet> {
   bool get _hasDetails =>
       _noteCtrl.text.trim().isNotEmpty ||
       _photos.isNotEmpty ||
-      _eventId != null ||
       _saveTemplate;
 
-  /// Judul, catatan, foto struk, acara, bagi kategori, tempel struk, template.
+  /// Judul, catatan, foto struk, di luar jatah, bagi kategori, tempel struk, template.
   ///
   /// [focusTitle]: dibuka dari tulisan judul, jadi kolom Judul langsung aktif
   /// dan keyboard muncul tanpa perlu mengetuk lagi.
@@ -1820,19 +1818,6 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       ),
                     ),
                   ),
-                  if (store.feature('acara') && store.events.isNotEmpty)
-                    FormRow(
-                      label: 'Acara',
-                      accent: accent,
-                      onTap: () async {
-                        final id = await pickEvent(ctx, store, _eventId);
-                        if (id == null || !mounted) return;
-                        setState(() => _eventId = id.isEmpty ? null : id);
-                        refresh();
-                      },
-                      child: FormValue(store.eventById(_eventId)?.name,
-                          placeholder: 'Tanpa acara'),
-                    ),
                   if (Receipts.available)
                     FormRow(
                       label: 'Foto',
@@ -3009,18 +2994,6 @@ class _TxFormSheetState extends State<TxFormSheet> {
                     helperText: tr('Otomatis dari kurs, ubah kalau beda.'),
                   ),
                 ),
-              ),
-            if (mode == FormMode.transaction && store.feature('acara') && store.events.isNotEmpty)
-              FormRow(
-                label: 'Acara',
-                accent: accent,
-                onTap: () async {
-                  final id = await pickEvent(context, store, _eventId);
-                  if (id == null || !mounted) return;
-                  setState(() => _eventId = id.isEmpty ? null : id);
-                },
-                child: FormValue(store.eventById(_eventId)?.name,
-                    placeholder: 'Tanpa acara'),
               ),
             FormRow(
               label: 'Deskripsi',

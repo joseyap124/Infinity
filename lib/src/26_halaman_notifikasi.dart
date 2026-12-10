@@ -115,14 +115,6 @@ class NotificationsPage extends StatelessWidget {
                           : null,
                     ),
                     _switch(
-                      title: 'Utang & piutang',
-                      subtitle: 'Sehari sebelum dan saat tenggat',
-                      value: s.notifDebt,
-                      onChanged: on
-                          ? (v) => store.updateSettings((x) => x.notifDebt = v)
-                          : null,
-                    ),
-                    _switch(
                       title: 'Pintasan di panel notifikasi',
                       subtitle:
                           'Ikon Riwayat, Cari, Template, dan Tambah yang selalu ada di panel notifikasi',
