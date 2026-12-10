@@ -3,6 +3,27 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.3.0)
+
+Utang & Piutang, Patungan, Acara, dan Tunda beli dihapus karena tidak dipakai (keputusan Jose, 10 Des; daftar Utang & Piutang di HP Jose kosong). Saldo, transaksi, dan laporan tidak berubah.
+
+### Dihapus
+- **Utang & Piutang**: pilihan Utang di tab Rencana, halaman dan lembar utang, pengingat utang (dan saklarnya di Notifikasi), kartu "Perlu perhatian" soal tenggat utang, dan saran "piutang belum kembali" / "utang jatuh tempo" di rekap bulanan.
+- **Patungan**: tombol Patungan di tab Rencana dan seluruh alurnya (`35_patungan.dart` dibuang), pengecekan talangan di Cek kesehatan data, dan tanya jawab soal akun Talangan Patungan.
+- **Acara**: tombol Acara di tab Rencana dan baris Acara di Pengaturan, halaman acara, pilihan acara di lembar Detail, tanda acara otomatis untuk transaksi baru, dan kartu anggaran acara.
+- **Tunda beli**: baris Tunda beli di Pengaturan, halaman dan pengingat masa tunggu.
+- Keempatnya hilang dari Preferensi → Fitur (tinggal Cicilan, Target tabungan, Nominal biasa).
+
+### Diubah
+- **"Aman dibelanjakan" tidak lagi menyisihkan utang jatuh tempo**, dan catatan "Kalau ... ikut dikurangi" di Kekayaan bersih hanya memakai sisa cicilan. Angka kekayaan bersih utamanya tidak berubah (utang memang tidak pernah masuk ke sana).
+- Panduan: penjelasan Aman dibelanjakan dan isi tab Rencana diperbarui.
+
+### Data lama
+- Catatan utang, acara, dan tunda beli yang mungkin ada **tetap dibaca dan disimpan apa adanya** (ikut backup), hanya tidak ditampilkan. Tanda acara di transaksi lama tetap ada, juga saat transaksinya diedit. Akun Talangan Patungan (kalau pernah dibuat) tetap akun biasa dan tetap dikecualikan dari jatah. Pilihan fitur dan saklar notifikasi utang lama diabaikan. Tes baru membuktikannya.
+
+### Belum terbukti
+- Belum dilihat di HP. Yang perlu dicek: tab Rencana (pilihan tinggal Tagihan, Cicilan, Target; tombol di bawah hilang), Pengaturan bagian Alat bantu, Preferensi → Fitur, halaman Notifikasi, dan lembar Detail di form Catat.
+
 ## v7.2.0 (10 Des 2026)
 
 Maskot dan paket gaya dihapus karena tidak dipakai (keputusan Jose, 10 Des). Hitungan uang dan transaksi tidak berubah.
