@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.4.1)
+## v7.4.1 (11 Des 2026)
 
 Perbaikan prototipe web, supaya tampilan bisa dibuka dan dipotret di browser sebelum rilis. Tidak ada perubahan yang terlihat di HP.
 

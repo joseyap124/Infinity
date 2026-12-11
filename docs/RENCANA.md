@@ -2,7 +2,7 @@
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 
-Terakhir diperbarui: v7.4.0 (11 Des 2026).
+Terakhir diperbarui: v7.4.1 (11 Des 2026).
 
 ## Cara membaca status
 
@@ -25,6 +25,7 @@ Terakhir diperbarui: v7.4.0 (11 Des 2026).
 - [x] v7.2.0: Maskot dan Paket gaya dihapus (keputusan Jose: tidak dipakai). Widget selalu tampilan bersih, rekap cerita memakai logo, gambar maskot keluar dari APK. Pengaturan lama diabaikan.
 - [x] v7.3.0: Utang & Piutang, Patungan, Acara, Tunda beli dihapus (daftar utang Jose kosong). Datanya tetap dibaca dan disimpan apa adanya; tidak ditampilkan dan tidak dihitung. Jatah tidak lagi menyisihkan utang jatuh tempo.
 - [x] v7.4.0: nama Kept dan logo toples koin (mockup putaran ketiga, pilihan F, disetujui 11 Des). Id paket, file data, folder `Download/Infinity`, penanda backup, URI, dan nama kelas widget sengaja tetap. Animasi pembuka (mode terang dan gelap) dan logo di Pengaturan sudah terlihat di web lewat build branch `web-contoh`.
+- [x] v7.4.1: prototipe web hasil CI bisa dibuka lagi (dulu berhenti di layar krem) dan menerima `?contoh`, `tema=`, `bahasa=`. Sejak ini AI bisa memotret tampilan branch sebelum rilis (lihat TEKNIS, "Memotret tampilan sebelum rilis").
 
 ## Perlu dicek di HP (urutkan dari yang paling mungkin meleset)
 
