@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.4.0)
+## v7.4.0 (11 Des 2026)
 
 Infinity berganti nama jadi **Kept**, dengan logo toples koin (mockup putaran ketiga, pilihan F "Toples koin", disetujui Jose 11 Des). Data, PIN, dan pengaturan tidak berubah; APK baru dipasang di atas versi lama seperti biasa.
 

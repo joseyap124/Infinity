@@ -2,12 +2,13 @@
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 
-Terakhir diperbarui: v7.3.0 (10 Des 2026).
+Terakhir diperbarui: v7.4.0 (11 Des 2026).
 
 ## Cara membaca status
 
 - **Lolos CI** artinya terkompilasi dan semua tes hijau. Itu tidak membuktikan tampilannya benar.
 - **Terlihat di HP** artinya Jose sudah melihatnya, biasanya lewat tangkapan layar. Hanya v6.3.2 yang sudah pernah dilihat sampai sekarang.
+- **Terlihat di web** artinya AI sudah membuka prototipe web hasil CI (web.zip di branch `ci-out`) di Chromium ukuran 412x915 dan memotretnya. Mesin gambarnya sama dengan Android, tapi font, notifikasi, widget, ikon launcher, dan splash bawaan Android tidak ikut teruji. Lebih kuat dari "lolos CI", tetap belum sama dengan "terlihat di HP".
 
 ## Selesai (lolos CI, belum terlihat di HP kecuali disebut)
 
@@ -23,9 +24,11 @@ Terakhir diperbarui: v7.3.0 (10 Des 2026).
 - [x] v7.1.0: form Catat lebih rapi (baris berlabel teks, merah hanya di segmen dan Simpan), deretan 5 kategori + Semua di atas keypad, panel kategori dua kolom (grup kiri, sub kanan), saklar "Di luar jatah harian" pindah ke lembar Detail, chip nominal jadi fitur "Nominal biasa" yang mati bawaannya. Latar: Jose malas mencatat saat boros karena memilih kategori lama; mockup disetujui 10 Des.
 - [x] v7.2.0: Maskot dan Paket gaya dihapus (keputusan Jose: tidak dipakai). Widget selalu tampilan bersih, rekap cerita memakai logo, gambar maskot keluar dari APK. Pengaturan lama diabaikan.
 - [x] v7.3.0: Utang & Piutang, Patungan, Acara, Tunda beli dihapus (daftar utang Jose kosong). Datanya tetap dibaca dan disimpan apa adanya; tidak ditampilkan dan tidak dihitung. Jatah tidak lagi menyisihkan utang jatuh tempo.
+- [x] v7.4.0: nama Kept dan logo toples koin (mockup putaran ketiga, pilihan F, disetujui 11 Des). Id paket, file data, folder `Download/Infinity`, penanda backup, URI, dan nama kelas widget sengaja tetap. Animasi pembuka (mode terang dan gelap) dan logo di Pengaturan sudah terlihat di web lewat build branch `web-contoh`.
 
 ## Perlu dicek di HP (urutkan dari yang paling mungkin meleset)
 
+- [ ] v7.4.0: ikon di layar utama (cache launcher bisa menahan ikon lama), ikon tema monokrom, splash bawaan Android lalu animasi pembuka di mode terang dan gelap (kedipan warna), ikon status bar, nama di daftar widget dan apakah widget terpasang tetap ada, logo di Bantuan saat diketuk. Logo di foto profil bawaan terlihat kecil di web; cek apakah perlu diperbesar.
 - [ ] v7.3.0: tab Rencana (Tagihan, Cicilan, Target), Pengaturan bagian Alat bantu, Preferensi → Fitur, halaman Notifikasi, lembar Detail di form Catat.
 - [ ] v7.2.0: halaman Tampilan (Tema dan Warna utama selalu tampil), ikon bar bawah, widget layar utama, dan logo di rekap cerita bulanan.
 - [ ] v7.1.0: tinggi lembar Catat di vivo X100 (panel angka 324 dp), apakah 9 grup muat tanpa digulir di panel kategori, nama grup panjang saat ukuran huruf sistem diperbesar, dan apakah mengganti kategori lewat deretan benar-benar terasa lebih cepat. Ini menggantikan catatan v6.3.3 dan v6.3.1 soal panel kategori.
