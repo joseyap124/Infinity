@@ -2,7 +2,7 @@
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 
-Terakhir diperbarui: v7.4.1 (11 Des 2026).
+Terakhir diperbarui: v7.5.0 (11 Des 2026).
 
 ## Cara membaca status
 
@@ -26,9 +26,11 @@ Terakhir diperbarui: v7.4.1 (11 Des 2026).
 - [x] v7.3.0: Utang & Piutang, Patungan, Acara, Tunda beli dihapus (daftar utang Jose kosong). Datanya tetap dibaca dan disimpan apa adanya; tidak ditampilkan dan tidak dihitung. Jatah tidak lagi menyisihkan utang jatuh tempo.
 - [x] v7.4.0: nama Kept dan logo toples koin (mockup putaran ketiga, pilihan F, disetujui 11 Des). Id paket, file data, folder `Download/Infinity`, penanda backup, URI, dan nama kelas widget sengaja tetap. Animasi pembuka (mode terang dan gelap) dan logo di Pengaturan sudah terlihat di web lewat build branch `web-contoh`.
 - [x] v7.4.1: prototipe web hasil CI bisa dibuka lagi (dulu berhenti di layar krem) dan menerima `?contoh`, `tema=`, `bahasa=`. Sejak ini AI bisa memotret tampilan branch sebelum rilis (lihat TEKNIS, "Memotret tampilan sebelum rilis").
+- [x] v7.5.0: tulisan dirapikan mengikuti [TULISAN](TULISAN.md) (Sisa jatah, aplikasi, Catat cepat, emoji dikurangi, teks panjang dipersingkat), 25 teks yang dulu belum diterjemahkan, 468 terjemahan usang dibuang. Beranda, Pengaturan, Catat cepat, Backup, dan Catat otomatis (EN) sudah terlihat di web.
 
 ## Perlu dicek di HP (urutkan dari yang paling mungkin meleset)
 
+- [ ] v7.5.0: teks yang lebih panjang atau pendek tidak terpotong di kartu utama dan daftar Pengaturan (terutama English dan 中文), notifikasi pengingat tanpa emoji, label "Sisa jatah" di widget.
 - [ ] v7.4.0: ikon di layar utama (cache launcher bisa menahan ikon lama), ikon tema monokrom, splash bawaan Android lalu animasi pembuka di mode terang dan gelap (kedipan warna), ikon status bar, nama di daftar widget dan apakah widget terpasang tetap ada, logo di Bantuan saat diketuk. Logo di foto profil bawaan terlihat kecil di web; cek apakah perlu diperbesar.
 - [ ] v7.3.0: tab Rencana (Tagihan, Cicilan, Target), Pengaturan bagian Alat bantu, Preferensi → Fitur, halaman Notifikasi, lembar Detail di form Catat.
 - [ ] v7.2.0: halaman Tampilan (Tema dan Warna utama selalu tampil), ikon bar bawah, widget layar utama, dan logo di rekap cerita bulanan.

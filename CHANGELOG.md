@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.5.0)
+## v7.5.0 (11 Des 2026)
 
 Tulisan di seluruh app dirapikan mengikuti panduan baru [docs/TULISAN.md](docs/TULISAN.md) (empat keputusan Jose 11 Des: "Sisa jatah", "aplikasi", "Catat cepat", emoji dikurangi). Hitungan uang tidak berubah.
 
