@@ -3,6 +3,20 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.4.1)
+
+Perbaikan prototipe web, supaya tampilan bisa dibuka dan dipotret di browser sebelum rilis. Tidak ada perubahan yang terlihat di HP.
+
+### Diperbaiki
+- Prototipe web (hasil CI tiap branch) berhenti di layar krem sejak penanda penulis jejak simpan memakai nomor proses dari `dart:io`, yang tidak ada di web. `store.load()` gagal diam-diam karena errornya hanya masuk Laporan error. Di web penandanya sekarang `web`; di HP tetap seperti sebelumnya.
+
+### Ditambah
+- Pilihan alamat khusus web: `?contoh` (data contoh, panduan pertama dilewati), `tema=gelap|terang`, `bahasa=id|en|zh`. APK Android tidak pernah menjalankannya.
+- Cara memotret tampilan dari `ci-out` dicatat di [TEKNIS](docs/TEKNIS.md).
+
+### Belum terbukti
+- Tidak ada yang berubah di HP, jadi tidak ada yang perlu dicek di HP untuk rilis ini. Di web sudah terbukti: build branch `web-contoh` terbuka sampai Beranda dengan data contoh, mode terang dan gelap.
+
 ## v7.4.0 (11 Des 2026)
 
 Infinity berganti nama jadi **Kept**, dengan logo toples koin (mockup putaran ketiga, pilihan F "Toples koin", disetujui Jose 11 Des). Data, PIN, dan pengaturan tidak berubah; APK baru dipasang di atas versi lama seperti biasa.

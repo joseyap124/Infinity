@@ -129,6 +129,18 @@ Hal yang menentukan hasil:
 - Semua tes ada di satu berkas, `tests/infinity_test.dart` (sekitar 290 tes saat ini), dikelompokkan dengan `group(...)`. Tes jatah harian ada di grup `Aman dibelanjakan & insight`.
 - Perubahan hanya di `README.md`, `CHANGELOG.md`, `docs/**`, dan beberapa berkas pendukung **tidak** memicu build APK (`paths-ignore` di `build-apk.yml`).
 
+### Memotret tampilan sebelum rilis (v7.4.1)
+
+`Tes branch` menyimpan prototipe web di `ci-out` (`web.zip`, satu salinan: yang terakhir selesai menang, cek `info.txt`). AI bisa membukanya di Chromium bawaan lingkungan kerja:
+
+```bash
+git fetch origin ci-out && git show origin/ci-out:info.txt
+git show origin/ci-out:web.zip > /tmp/web.zip && unzip -q /tmp/web.zip -d /tmp/web
+python3 -m http.server 8765 --directory /tmp/web   # lalu Playwright ke http://localhost:8765/?contoh
+```
+
+Pilihan alamat (`68_pratinjau_web.dart`, hanya berlaku di web): `contoh` mengisi data contoh dari `resetDemo()` dan melewati panduan pertama, `tema=gelap|terang`, `bahasa=id|en|zh`. Pakai viewport 412x915 (vivo X100). Yang tidak teruji di web: font Roboto dari Google Fonts (diblokir di lingkungan kerja, jadi memakai font cadangan), notifikasi, widget, sidik jari, ikon launcher, dan splash bawaan Android. Error di web tidak muncul di console karena ditangkap `ErrorLog`; layar yang berhenti di krem biasanya berarti `store.load()` melempar.
+
 ## Alur rilis
 
 1. Kerjakan di branch. Tunggu `Tes branch` hijau pada commit yang sama persis (cocokkan `headSha`).
