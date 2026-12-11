@@ -220,7 +220,7 @@ class MoreTab extends StatelessWidget {
               children: [
                 Icon(Icons.all_inclusive_rounded, color: C.muted),
                 SizedBox(height: 4),
-                Text(tr('Infinity v{0} · data tersimpan di perangkat ini', [kAppVersion]),
+                Text(tr('Kept v{0} · data tersimpan di perangkat ini', [kAppVersion]),
                     style: TextStyle(fontSize: 12, color: C.muted)),
               ],
             ),

@@ -6,7 +6,7 @@
 import pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HEAD = ('Pasang `Infinity-v{v}.apk` dari HP, menimpa versi lama (data tetap aman). '
+HEAD = ('Pasang `Kept-v{v}.apk` dari HP, menimpa versi lama (data tetap aman). '
         'File `-hp-lama-32bit` hanya untuk HP lama yang gagal memasang versi biasa.\n\n')
 
 

@@ -530,6 +530,12 @@ const Map<String, bool> kFeatureDefaults = {
   'nominal': false,
 };
 
+/// Nama app dan nama tampilan bawaan di header (v7.4.0: Infinity jadi Kept).
+const String kDefaultDisplayName = 'Kept';
+
+/// Nama bawaan sebelum v7.4.0. Nilai ini di data lama dianggap bawaan.
+const String kLegacyDisplayName = 'Infinity';
+
 class AppSettings {
   BudgetPeriod budgetPeriod = BudgetPeriod.monthly;
 
@@ -645,7 +651,7 @@ class AppSettings {
   int droppedCaptures = 0;
 
   // Header Beranda
-  String displayName = 'Infinity';
+  String displayName = kDefaultDisplayName;
   String? avatarPath;
 
   /// 'time' (sapaan sesuai jam) | 'custom' | 'motivation'
@@ -842,7 +848,11 @@ class AppSettings {
     s.quickHintSeen = _i(j['quickHintSeen'], 0);
     s.ratesUpdatedAt = DateTime.tryParse(_s(j['ratesUpdatedAt']) ?? '');
     final dn = _s(j['displayName'])?.trim();
-    s.displayName = (dn == null || dn.isEmpty) ? 'Infinity' : dn;
+    // Nama bawaan lama (Infinity) dulu ikut tertulis ke file; sejak v7.4.0
+    // dianggap bawaan juga supaya ikut berganti jadi Kept.
+    s.displayName = (dn == null || dn.isEmpty || dn == kLegacyDisplayName)
+        ? kDefaultDisplayName
+        : dn;
     s.avatarPath = _s(j['avatarPath']);
     final gm = _s(j['greetingMode']);
     s.greetingMode = (gm == 'custom' || gm == 'motivation') ? gm! : 'time';

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash bawaan (sebelum Flutter siap): latar krem + logo pita dan koin, menyambung
-     ke splash animasi di dalam app. -->
+<!-- Splash bawaan (sebelum Flutter siap): latar krem (gelap di mode gelap HP) +
+     toples koin, menyambung ke splash animasi di dalam app. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/ic_bg" />
     <item

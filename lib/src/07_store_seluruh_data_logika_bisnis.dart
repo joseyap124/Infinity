@@ -457,6 +457,7 @@ class AppStore extends ChangeNotifier {
   /// [includeSecrets] false untuk ekspor backup: tanpa PIN dan tanpa isi
   /// notifikasi yang tertangkap.
   Map<String, dynamic> toJson({bool includeSecrets = true}) => {
+        // Penanda format backup. Tetap 'Infinity' walau app bernama Kept (v7.4.0).
         'app': 'Infinity',
         'version': 1,
         'exportedAt': DateTime.now().toIso8601String(),
@@ -596,7 +597,7 @@ class AppStore extends ChangeNotifier {
   void importJson(String raw) {
     final decoded = jsonDecode(raw.trim());
     if (decoded is! Map) {
-      throw const FormatException('Bukan data backup Infinity.');
+      throw const FormatException('Bukan data backup Kept.');
     }
     final old = settings;
     final pend = pendingCaptures;
@@ -1401,8 +1402,8 @@ class AppStore extends ChangeNotifier {
         add(DateTime(due.year, due.month, due.day, 8),
             tr('💳 Cicilan {0} jatuh tempo hari ini', [x.name]),
             hide
-                ? tr('Buka Infinity untuk menandainya dibayar.')
-                : tr('{0} dari {1}. Buka Infinity untuk menandainya dibayar.', [amount, accountName(x.accountId)]));
+                ? tr('Buka Kept untuk menandainya dibayar.')
+                : tr('{0} dari {1}. Buka Kept untuk menandainya dibayar.', [amount, accountName(x.accountId)]));
         add(DateTime(due.year, due.month, due.day - 1, 19),
             tr('⏰ Besok: cicilan {0}', [x.name]),
             hide
@@ -1419,8 +1420,8 @@ class AppStore extends ChangeNotifier {
               due,
               tr('🔁 {0} jatuh tempo hari ini', [r.title]),
               hide
-                  ? tr('Buka Infinity supaya langsung tercatat.')
-                  : tr('{0} {1} · {2}. Buka Infinity supaya langsung tercatat.', [tr(r.type.label), amount, accountName(r.accountId)]));
+                  ? tr('Buka Kept supaya langsung tercatat.')
+                  : tr('{0} {1} · {2}. Buka Kept supaya langsung tercatat.', [tr(r.type.label), amount, accountName(r.accountId)]));
           if (r.frequency == Frequency.monthly ||
               r.frequency == Frequency.yearly) {
             add(DateTime(due.year, due.month, due.day - 1, 19),
@@ -1442,7 +1443,7 @@ class AppStore extends ChangeNotifier {
         add(DateTime(due.year, due.month, due.day - 3, 9),
             tr('💳 Tagihan {0} 3 hari lagi', [a.name]),
             hide
-                ? tr('Jatuh tempo {0}. Cek nominalnya di Infinity.', [DateFormat('d MMM', gDateLoc).format(due)])
+                ? tr('Jatuh tempo {0}. Cek nominalnya di Kept.', [DateFormat('d MMM', gDateLoc).format(due)])
                 : tr('Tagihan {0} jatuh tempo {1}.', [debt, DateFormat('d MMM', gDateLoc).format(due)]));
         add(DateTime(due.year, due.month, due.day, 8),
             tr('💳 Hari ini jatuh tempo {0}', [a.name]),
@@ -1962,10 +1963,10 @@ class AppStore extends ChangeNotifier {
     try {
       d = jsonDecode(raw.trim());
     } on FormatException {
-      throw const FormatException('Bukan data backup Infinity.');
+      throw const FormatException('Bukan data backup Kept.');
     }
     if (d is! Map || d['accounts'] is! List) {
-      throw const FormatException('Bukan data backup Infinity.');
+      throw const FormatException('Bukan data backup Kept.');
     }
     int n(Object? v) => v is List ? v.length : 0;
     DateTime? last;

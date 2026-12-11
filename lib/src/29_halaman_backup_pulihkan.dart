@@ -62,7 +62,7 @@ class _BackupPageState extends State<BackupPage> {
                 const SectionTitle('Versi harian di HP'),
                 const SizedBox(height: 6),
                 Text(
-                    tr('Infinity menyimpan salinan terkunci sekali sehari di dalam app ({0} hari terakhir). Dipakai kalau data tiba-tiba kembali ke kondisi lama. Salinan ikut hilang kalau app di-uninstall; untuk itu pakai backup di Download.',
+                    tr('Kept menyimpan salinan terkunci sekali sehari di dalam app ({0} hari terakhir). Dipakai kalau data tiba-tiba kembali ke kondisi lama. Salinan ikut hilang kalau app di-uninstall; untuk itu pakai backup di Download.',
                         [DataFile.kKeepSnapshots]),
                     style: TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
                 const SizedBox(height: 8),
@@ -210,7 +210,7 @@ class _BackupPageState extends State<BackupPage> {
       snack(context, 'Data berhasil dipulihkan ✅');
     } catch (e) {
       setState(() => _error =
-          'Gagal memulihkan: pastikan yang ditempel adalah backup Infinity yang utuh. ($e)');
+          'Gagal memulihkan: pastikan yang ditempel adalah backup Kept yang utuh. ($e)');
     }
   }
 
@@ -482,7 +482,7 @@ class _BackupPageState extends State<BackupPage> {
                 const SectionTitle('Simpan ke Google Drive'),
                 const SizedBox(height: 6),
                 Text(
-                    'Di layar simpan, pilih Google Drive (atau tempat lain). Upload dikerjakan app Drive, Infinity tetap tanpa internet. Yang dikirim selalu backup terkunci kata sandi (.infb), jadi Google tidak bisa membaca isinya. Untuk memulihkan, pakai "Pulihkan dari file" lalu pilih dari Drive.',
+                    'Di layar simpan, pilih Google Drive (atau tempat lain). Upload dikerjakan app Drive, Kept tetap tanpa internet. Yang dikirim selalu backup terkunci kata sandi (.infb), jadi Google tidak bisa membaca isinya. Untuk memulihkan, pakai "Pulihkan dari file" lalu pilih dari Drive.',
                     style: TextStyle(fontSize: 12.5, color: C.muted)),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(

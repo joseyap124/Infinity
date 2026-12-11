@@ -287,26 +287,6 @@ class ArtIcon extends StatelessWidget {
   }
 }
 
-/// Logo Infinity (pita ∞ + koin Rp). Selalu tampil, tidak ikut pilihan gaya ikon.
-class InfinityLogo extends StatelessWidget {
-  const InfinityLogo({super.key, this.size = 40});
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final bytes = artBytes('logo');
-    if (bytes == null) {
-      return Icon(Icons.all_inclusive_rounded, color: C.accentDark, size: size * 0.6);
-    }
-    return Image.memory(bytes,
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-        gaplessPlayback: true,
-        filterQuality: FilterQuality.medium);
-  }
-}
-
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.trailing});
   final String text;

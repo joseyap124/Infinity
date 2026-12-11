@@ -1,6 +1,8 @@
-<p align="center"><img src="docs/icon.png" width="96" alt="Infinity"></p>
+<p align="center"><img src="docs/icon.png" width="96" alt="Kept"></p>
 
-# Infinity 🐷
+# Kept (dulu Infinity)
+
+Sejak v7.4.0 app ini bernama **Kept**, dengan logo toples koin. Repo, id paket `com.jose.infinity`, kunci tanda tangan, dan folder backup `Download/Infinity` sengaja tetap, jadi versi baru dipasang di atas versi lama tanpa kehilangan data.
 
 Aplikasi catatan keuangan Android yang cara catatnya meniru **Money Manager** (baris Tanggal, Jumlah, Kategori, Akun, panel kategori 3 kolom), dengan tampilan bersih ala **Gojek**, plus fitur yang biasanya tidak ada: **berapa yang aman dibelanjakan hari ini**, **catat otomatis dari notifikasi bank/e-wallet** (termasuk mencocokkan saldo), **baca foto struk offline**, **import dari Money Manager**, widget, dan pintasan di panel notifikasi.
 
@@ -8,14 +10,14 @@ Aplikasi catatan keuangan Android yang cara catatnya meniru **Money Manager** (b
 - Tampilan **Bahasa Indonesia**, **mode gelap**, dan **14 warna utama** (termasuk 6 pastel).
 - Kategori bawaan mengikuti kategori Money Manager yang biasa dipakai, bisa diubah semua.
 
-![Tampilan Infinity](docs/mockup-infinity.jpg)
+![Tampilan app (mockup lama, masih bernama Infinity)](docs/mockup-infinity.jpg)
 
 > Gambar di atas adalah **mockup dengan data contoh** yang digambar ulang mengikuti tampilan app (lihat `tool/mockup/`), bukan screenshot dari HP.
 
 ## Pasang di Android (APK)
 
 1. Buka halaman **[Releases](../../releases)** repo ini dari HP.
-2. Unduh **`Infinity-v<versi>.apk`** dari rilis paling atas. `Infinity-v<versi>-hp-lama-32bit.apk` hanya untuk HP lama yang gagal memasang versi biasa.
+2. Unduh **`Kept-v<versi>.apk`** dari rilis paling atas (sampai v7.3.0 namanya `Infinity-v<versi>.apk`). `Kept-v<versi>-hp-lama-32bit.apk` hanya untuk HP lama yang gagal memasang versi biasa.
 3. Buka file itu. Kalau Android bertanya, izinkan **"Instal aplikasi tidak dikenal"** untuk browser/Files. Kalau Play Protect memperingatkan, pilih **Tetap instal** (wajar untuk APK di luar Play Store).
 4. Pertama kali dibuka, izinkan notifikasi supaya pengingat dan pintasan muncul.
 
@@ -84,14 +86,14 @@ Gaji, kos, langganan, cicilan: harian, mingguan, bulanan, tahunan. Tercatat otom
 Nominal di notifikasi disembunyikan secara bawaan.
 
 ### Catat otomatis dari notifikasi bank & e-wallet
-Infinity membaca notifikasi yang berisi nominal "Rp" dari semua app. Akunnya hanya bisa ditebak untuk GoPay, OVO, DANA, ShopeePay, LinkAja, myBCA/BCA, Jago, BRImo, Livin Mandiri, BNI, SeaBank, blu, dan Flip; notifikasi dari app lain masuk kartu **Dari Notifikasi**, dan app yang bukan bank bisa dimatikan dengan tombol *Jangan tangkap app ini*. Lalu:
+Kept membaca notifikasi yang berisi nominal "Rp" dari semua app. Akunnya hanya bisa ditebak untuk GoPay, OVO, DANA, ShopeePay, LinkAja, myBCA/BCA, Jago, BRImo, Livin Mandiri, BNI, SeaBank, blu, dan Flip; notifikasi dari app lain masuk kartu **Dari Notifikasi**, dan app yang bukan bank bisa dimatikan dengan tombol *Jangan tangkap app ini*. Lalu:
 - **Langsung catat** kalau akunnya bisa ditebak (beri nama akun yang memuat nama aplikasinya, mis. "GoPay", "BCA").
 - Masuk ke kartu **Dari Notifikasi** di Beranda kalau akunnya tidak jelas atau sepertinya sudah kamu catat manual (nominal dan akun sama dalam 10 menit).
 - **Isi saldo / top up** e-wallet tidak dicatat sebagai pengeluaran, tapi masuk ke *Dari Notifikasi* sebagai transfer dari rekening bank ke e-wallet.
-- **Cocokkan saldo**: kalau notifikasi menyebut saldo ("Saldomu sekarang: Rp…", "Sisa saldo Rp…"), Infinity membandingkannya dengan saldo di app pada jam itu. Kalau beda, muncul kartu dengan tombol *Samakan*.
+- **Cocokkan saldo**: kalau notifikasi menyebut saldo ("Saldomu sekarang: Rp…", "Sisa saldo Rp…"), Kept membandingkannya dengan saldo di app pada jam itu. Kalau beda, muncul kartu dengan tombol *Samakan*.
 - Notifikasi promo diabaikan. Mode: Mati / Tanya dulu / Langsung catat.
 
-Android 13+ memblokir akses notifikasi untuk APK di luar Play Store. Caranya: coba aktifkan sekali, lalu buka **Info aplikasi Infinity → ⋮ → Izinkan setelan terbatas**, dan aktifkan lagi. Panduannya ada di halaman Catat Otomatis.
+Android 13+ memblokir akses notifikasi untuk APK di luar Play Store. Caranya: coba aktifkan sekali, lalu buka **Info aplikasi Kept → ⋮ → Izinkan setelan terbatas**, dan aktifkan lagi. Panduannya ada di halaman Catat Otomatis.
 
 ### Pintasan & widget
 - **Pintasan di panel notifikasi** (seperti Money Manager): ikon **Riwayat, Cari, Template, ＋**. Bisa dimatikan di Beranda → gerigi → Preferensi → Notifikasi.
@@ -124,7 +126,7 @@ Beranda → gerigi → **Backup & pindah HP** → **Impor dari Money Manager** �
 Beranda → gerigi → **Backup & pindah HP**:
 - **Backup otomatis harian** (kalau ada perubahan) ke `Download/Infinity/`. File ini tetap ada walau app di-uninstall. Disimpan 14 backup terakhir, dan setiap backup dicoba dibuka dulu sebelum disimpan. Bisa dimatikan, atau tekan **Backup sekarang**.
 - **Kata sandi backup**: kalau diatur, backup jadi file `.infb` terenkripsi (AES-256) yang ikut menyimpan foto struk. Tanpa kata sandi, backup berupa `.json` biasa.
-- **Simpan ke Google Drive**: lewat layar simpan Android (Drive yang meng-upload, Infinity tetap tanpa internet). Selalu `.infb` terkunci kata sandi.
+- **Simpan ke Google Drive**: lewat layar simpan Android (Drive yang meng-upload, Kept tetap tanpa internet). Selalu `.infb` terkunci kata sandi.
 - **Pulihkan dari file**: pilih `.infb` atau `.json` dari HP atau Google Drive.
 - **Ekspor ke Excel** (bulan ini, tahun ini, atau semua) dengan kolom seperti ekspor Money Manager.
 - **Salin backup**: data sebagai teks JSON ke clipboard (dihapus otomatis dari clipboard setelah 60 detik).

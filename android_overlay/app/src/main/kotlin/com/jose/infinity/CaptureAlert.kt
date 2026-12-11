@@ -173,7 +173,7 @@ object CaptureAlert {
             .setSmallIcon(R.drawable.ic_stat_infinity)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentTitle("$head $amount · ${appLabel(ctx, pkg)}".trim())
-            .setContentText(cfg.optString("doneNote", "Dicatat saat Infinity dibuka."))
+            .setContentText(cfg.optString("doneNote", "Dicatat saat Kept dibuka."))
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)

@@ -1,7 +1,32 @@
-# Catatan rilis Infinity
+# Catatan rilis Kept (dulu Infinity)
 
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
+
+## Berikutnya (v7.4.0)
+
+Infinity berganti nama jadi **Kept**, dengan logo toples koin (mockup putaran ketiga, pilihan F "Toples koin", disetujui Jose 11 Des). Data, PIN, dan pengaturan tidak berubah; APK baru dipasang di atas versi lama seperti biasa.
+
+### Diubah
+- **Nama app jadi Kept** di layar utama, daftar widget (Kept, Kept (kecil), Kept (2x2)), izin akses notifikasi ("Kept: catat otomatis"), notifikasi dan nama kanalnya, dialog sidik jari, seluruh teks di app (Indonesia, English, 中文), Bantuan, judul laporan PDF, lembar Excel, gambar ringkasan, dan catatan error.
+- **Logo toples koin**: toples kaca bertutup hijau berisi tiga koin Rp. Ikon app berlatar hitam, ikon monokrom (tema ikon Android 13+), dan ikon status bar ikut diganti. Foto profil bawaan di Beranda, panduan pertama kali, Bantuan, dan rekap cerita memakai logo yang sama, digambar langsung (bukan gambar tertanam).
+- **Animasi pembuka**: toples muncul, tiga koin jatuh satu per satu ke dalamnya, tutupnya jatuh dan menutup, lalu tulisan "Kept" naik. Logo di Bantuan saat diketuk: tutup terangkat, koin atas melompat dan berputar.
+- **Splash bawaan Android mengikuti mode gelap HP**: krem di mode terang, hitam di mode gelap (dulu selalu krem). Animasi pembuka mulai dari warna yang sama supaya tidak berkedip.
+- Nama tampilan bawaan di header jadi "Kept". Data lama yang masih bernama bawaan "Infinity" ikut berganti; nama yang kamu isi sendiri tidak berubah.
+- File rilis bernama `Kept-v<versi>.apk`.
+
+### Ditambah
+- Bantuan: "Kenapa namanya sekarang Kept?"
+
+### Dihapus
+- Gambar logo lama (pita ∞ dan koin) dari kode dan APK, termasuk `ic_widget_logo.png` yang sudah tidak dipakai.
+
+### Sengaja tetap
+- Id paket `com.jose.infinity`, kunci tanda tangan, file data, folder backup `Download/Infinity` dan nama file backup, penanda di dalam file backup, alamat `infinity://`, id kanal notifikasi, dan nama kelas widget. Mengubahnya membuat backup lama tidak ditemukan atau widget yang sudah terpasang hilang. Tes baru membuktikan backup tetap saling terbaca dan nama bawaan lama ikut berganti.
+
+### Belum terbukti
+- Belum dilihat di HP. Animasi toples di mockup hanya dijelaskan dengan kata-kata, belum pernah dilihat bergerak. Yang perlu dicek: ikon di layar utama vivo X100 (dan ikon tema kalau dipakai), splash Android lalu animasi pembuka di mode terang dan gelap (apakah ada kedipan warna), ikon status bar, logo kecil di foto profil Beranda dan di rekap cerita, logo di Bantuan saat diketuk, nama di daftar widget, dan apakah widget yang sudah terpasang tetap ada.
+- Launcher sering menyimpan ikon lama. Kalau ikon Infinity masih muncul setelah update, tunggu sebentar atau mulai ulang HP.
 
 ## v7.3.0 (10 Des 2026)
 

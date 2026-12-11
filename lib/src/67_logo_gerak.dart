@@ -1,42 +1,87 @@
 part of '../main.dart';
 
 // =============================================================================
-// LOGO BERGERAK (v6.1)
-// Satu painter dipakai oleh animasi pembuka, panduan pertama kali, dan halaman
-// Bantuan. Gambarnya sama dengan ikon app (lihat tool/make_logo.py).
-// Garis waktu ada di LogoMotion supaya bisa diuji tanpa menggambar apa pun.
+// LOGO BERGERAK (v6.1; sejak v7.4.0 gambarnya toples koin untuk nama Kept)
+// Satu painter dipakai oleh animasi pembuka, panduan pertama kali, Bantuan,
+// rekap cerita, dan foto profil bawaan di Beranda. Gambarnya sama dengan ikon
+// app (lihat tool/make_logo.py). Garis waktu ada di LogoMotion supaya bisa
+// diuji tanpa menggambar apa pun.
 // =============================================================================
 
-const Color kSplashCream = Color(0xFFFFF3CC);
-const Color kSplashInk = Color(0xFF1F1B3A);
+/// Latar splash mode terang. Sama dengan @color/ic_bg di android_overlay.
+const Color kSplashCream = Color(0xFFFFF6E2);
+
+/// Latar splash mode gelap. Sama dengan @color/ic_bg di values-night dan
+/// latar ikon app.
+const Color kSplashDark = Color(0xFF121316);
+const Color kSplashInk = Color(0xFF1C1C1C);
 
 /// Lama animasi pembuka. Versi singkat dipakai untuk mode "Tiap buka".
 const int kSplashMs = 2000;
 const int kSplashQuickMs = 1100;
 
-/// Lama gerak koin saat logo diketuk.
-const int kLogoTapMs = 700;
+/// Lama gerak saat logo diketuk.
+const int kLogoTapMs = 800;
 
-/// Warna animasi pembuka menurut tema (paket gaya dihapus di v7.2.0).
+/// Warna splash bawaan Android sebelum Flutter siap. Mengikuti mode gelap HP
+/// (values-night), bukan pilihan tema di app.
+Color systemSplashBg(BuildContext context) =>
+    MediaQuery.platformBrightnessOf(context) == Brightness.dark
+        ? kSplashDark
+        : kSplashCream;
+
+/// Warna animasi pembuka menurut tema app.
 class SplashLook {
-  const SplashLook(this.bg, this.text, {this.discRing, this.discRingWidth = 5});
+  const SplashLook(this.bg, this.text, {required this.dark});
   final Color bg;
   final Color text;
 
-  /// Tidak null: logo diletakkan di atas cakram krem berbingkai warna ini,
-  /// supaya garis tinta logo tetap terbaca di latar gelap atau kuning.
-  final Color? discRing;
-  final double discRingWidth;
-
-  bool get hasDisc => discRing != null;
+  /// Toples digambar dengan garis terang (untuk latar gelap).
+  final bool dark;
 }
 
-SplashLook splashLook({required bool dark}) {
-  if (dark) {
-    return const SplashLook(Color(0xFF121316), Color(0xFFECEDEF),
-        discRing: Color(0xFF2E3137));
-  }
-  return const SplashLook(kSplashCream, kSplashInk);
+SplashLook splashLook({required bool dark}) => dark
+    ? const SplashLook(kSplashDark, Color(0xFFECEDEF), dark: true)
+    : const SplashLook(kSplashCream, kSplashInk, dark: false);
+
+/// Warna toples per latar. Koin selalu emas.
+class KeptPalette {
+  const KeptPalette(
+      {required this.ink,
+      required this.glass,
+      required this.lid,
+      required this.lidLine});
+  final Color ink;
+  final Color glass;
+  final Color lid;
+  final Color lidLine;
+
+  static const light = KeptPalette(
+      ink: Color(0xFF1C1C1C),
+      glass: Color(0xB3FFFFFF),
+      lid: Color(0xFF1E9E33),
+      lidLine: Color(0xFF12805C));
+  static const dark = KeptPalette(
+      ink: Color(0xFFECEDEF),
+      glass: Color(0x1FFFFFFF),
+      lid: Color(0xFF22A845),
+      lidLine: Color(0xFF12805C));
+}
+
+/// Ukuran logo pada kanvas 256x256 (sama dengan tool/make_logo.py).
+class KeptLogoShape {
+  static const double coinR = 21;
+
+  /// Koin kiri bawah, kanan bawah, lalu atas: urutan jatuhnya juga.
+  static const List<Offset> coins = [
+    Offset(104, 180),
+    Offset(152, 180),
+    Offset(128, 146),
+  ];
+  static const Rect jar = Rect.fromLTRB(70, 92, 186, 210);
+  static const double jarRadius = 30;
+  static const double jarLine = 9;
+  static const Rect lid = Rect.fromLTRB(84, 62, 172, 92);
 }
 
 double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
@@ -49,119 +94,112 @@ double _outBack(double x) {
   return 1 + (c + 1) * y * y * y + c * y * y;
 }
 
-/// Satu bingkai gerak logo, pada kanvas 256x256.
+/// Satu bingkai gerak logo. Semua geseran dalam satuan kanvas 256x256;
+/// nilai negatif berarti di atas posisi diamnya.
 class LogoMotion {
   const LogoMotion({
     required this.bgMix,
-    required this.disc,
-    required this.draw,
-    required this.coin,
-    required this.coinA,
+    required this.jar,
+    required this.lidY,
+    required this.lidA,
     required this.coinY,
+    required this.coinA,
     required this.coinSX,
     required this.coinSY,
-    required this.coinAngle,
-    required this.shadow,
-    required this.pulse,
-    required this.ripple,
+    required this.coinSpin,
     required this.shine,
-    required this.sparks,
   });
 
-  /// 0 = latar krem (splash bawaan Android), 1 = latar paket gaya.
+  /// 0 = warna splash bawaan Android, 1 = warna tema app.
   final double bgMix;
 
-  /// Skala cakram krem (0 sampai 1, boleh sedikit melampaui saat membal).
-  final double disc;
+  /// Skala toples dari dasarnya (0 sampai 1, boleh sedikit lewat saat membal).
+  final double jar;
 
-  /// Bagian pita yang sudah tergambar, 0 sampai 1.
-  final double draw;
-  final bool coin;
-  final double coinA;
-  final double coinY;
-  final double coinSX;
-  final double coinSY;
+  /// Geseran tutup dari posisi tertutup (0 = tertutup).
+  final double lidY;
+  final double lidA;
 
-  /// Putaran koin; kosinusnya menentukan sisi depan atau belakang.
-  final double coinAngle;
-  final double shadow;
-  final double pulse;
-  final double ripple;
+  /// Per koin, urutan sama dengan [KeptLogoShape.coins].
+  final List<double> coinY;
+  final List<double> coinA;
+  final List<double> coinSX;
+  final List<double> coinSY;
+
+  /// Putaran koin; kosinusnya menentukan sisi depan (Rp) atau belakang.
+  final List<double> coinSpin;
+
+  /// Kilau yang menyapu kaca, 0 sampai 1 (di luar itu tidak tampil).
   final double shine;
 
-  /// Skala tiga bintang kecil.
-  final List<double> sparks;
+  /// Saat koin mulai jatuh di animasi pembuka.
+  static const List<double> coinStart = [0.22, 0.36, 0.50];
+  static const double fallLen = 0.13;
 
-  static const List<(double, double, double, double)> sparkSpots = [
-    (214, 78, 8, 0.58),
-    (52, 190, 5, 0.66),
-    (232, 160, 3.5, 0.74),
-  ];
+  /// Koin jatuh dari setinggi ini di atas tempatnya.
+  static const double dropFrom = 200;
 
-  /// Animasi pembuka. [t] dari 0 sampai 1.
+  /// Tutup mulai jatuh setelah koin terakhir mendarat dan diam.
+  static const double lidStart = 0.66;
+  static const double lidLand = 0.78;
+
+  /// Animasi pembuka: toples muncul tanpa tutup, tiga koin jatuh satu per
+  /// satu ke dalamnya, lalu tutup jatuh dan menutup. [t] dari 0 sampai 1.
   static LogoMotion intro(double t) {
-    final fall = _seg(t, 0.30, 0.54);
-    var y = 128.0, sx = 1.0, sy = 1.0, h = 0.0;
-    var angle = 0.0;
-    if (fall < 1) {
-      y = -60 + 188 * _inPow(fall);
-      angle = 2 * math.pi * fall;
-    } else {
-      h = 26 * _hop(_seg(t, 0.54, 0.74)) + 8 * _hop(_seg(t, 0.74, 0.86));
-      y = 128 - h;
-      angle = 2 * math.pi;
-      final s = math.sin(math.pi * _seg(t, 0.54, 0.60)) * 0.2 +
-          math.sin(math.pi * _seg(t, 0.74, 0.78)) * 0.08;
-      sy = 1 - s;
-      sx = 1 + s * 0.7;
+    final ys = <double>[], alphas = <double>[];
+    final sxs = <double>[], sys = <double>[];
+    final spins = <double>[];
+    for (final s in coinStart) {
+      final f = _seg(t, s, s + fallLen);
+      final land = s + fallLen;
+      var y = 0.0;
+      if (f < 1) {
+        y = -dropFrom * (1 - _inPow(f));
+      } else {
+        y = -8 * _hop(_seg(t, land + 0.05, land + 0.12));
+      }
+      final sq = math.sin(math.pi * _seg(t, land, land + 0.05)) * 0.18;
+      ys.add(y);
+      alphas.add(f > 0 ? (f * 6).clamp(0.0, 1.0) : 0.0);
+      sxs.add(1 + sq * 0.7);
+      sys.add(1 - sq);
+      spins.add(2 * math.pi * f);
     }
+    final lf = _seg(t, lidStart, lidLand);
+    final lidY = lf < 1
+        ? -110 * (1 - _inPow(lf))
+        : -6 * _hop(_seg(t, lidLand, lidLand + 0.08));
     return LogoMotion(
       bgMix: _seg(t, 0, 0.12),
-      disc: _outBack(_seg(t, 0, 0.16)),
-      draw: Curves.easeInOut.transform(_seg(t, 0, 0.40)),
-      coin: fall > 0,
-      coinA: (fall * 5).clamp(0.0, 1.0),
-      coinY: y,
-      coinSX: sx,
-      coinSY: sy,
-      coinAngle: angle,
-      shadow: _inPow(fall) * (1 - (h / 60).clamp(0.0, 1.0)),
-      pulse: 1 + 0.03 * math.sin(math.pi * _seg(t, 0.54, 0.72)),
-      ripple: _seg(t, 0.54, 0.80),
-      shine: _seg(t, 0.84, 0.97),
-      sparks: [
-        for (final s in sparkSpots)
-          _outBack(_seg(t, s.$4, s.$4 + 0.14)) *
-              ((t > s.$4 + 0.14 && t < 0.97)
-                  ? 1 + 0.14 * math.sin((t - s.$4) * 34)
-                  : 1.0),
-      ],
+      jar: _outBack(_seg(t, 0, 0.22)),
+      lidY: lidY,
+      lidA: lf > 0 ? (lf * 5).clamp(0.0, 1.0) : 0.0,
+      coinY: ys,
+      coinA: alphas,
+      coinSX: sxs,
+      coinSY: sys,
+      coinSpin: spins,
+      shine: _seg(t, 0.86, 0.98),
     );
   }
 
-  /// Gerak saat logo diketuk: koin melompat, berputar sekali, mendarat.
+  /// Gerak saat logo diketuk: tutup terangkat, koin atas melompat dan
+  /// berputar sekali, lalu semuanya kembali diam.
   static LogoMotion tap(double tt) {
-    final u = _seg(tt, 0, 0.5);
-    final h = 34 * _hop(u) + 7 * _hop(_seg(tt, 0.64, 0.82));
-    final s = math.sin(math.pi * _seg(tt, 0.5, 0.64)) * 0.18;
+    final up = _seg(tt, 0.06, 0.62);
+    final land = math.sin(math.pi * _seg(tt, 0.62, 0.72)) * 0.16;
+    final jiggle = -4 * _hop(_seg(tt, 0.62, 0.74));
     return LogoMotion(
       bgMix: 1,
-      disc: 1,
-      draw: 1,
-      coin: true,
-      coinA: 1,
-      coinY: 128 - h,
-      coinSX: 1 + s * 0.7,
-      coinSY: 1 - s,
-      coinAngle: 2 * math.pi * Curves.easeInOut.transform(u),
-      shadow: 1 - (h / 45).clamp(0.0, 1.0),
-      pulse: 1 + 0.03 * math.sin(math.pi * _seg(tt, 0.5, 0.7)),
-      ripple: _seg(tt, 0.5, 0.95),
-      shine: _seg(tt, 0.6, 0.95),
-      sparks: [
-        for (final _ in sparkSpots)
-          1 + 0.35 * math.sin(math.pi * _seg(tt, 0.45, 0.9)),
-      ],
+      jar: 1,
+      lidY: -22 * _hop(_seg(tt, 0, 0.55)),
+      lidA: 1,
+      coinY: [jiggle, jiggle, -46 * _hop(up)],
+      coinA: const [1, 1, 1],
+      coinSX: [1, 1, 1 + land * 0.7],
+      coinSY: [1, 1, 1 - land],
+      coinSpin: [0, 0, 2 * math.pi * Curves.easeInOut.transform(up)],
+      shine: _seg(tt, 0.66, 0.98),
     );
   }
 
@@ -169,69 +207,13 @@ class LogoMotion {
   static LogoMotion rest() => tap(0);
 }
 
-/// Logo pita ∞ + koin Rp pada kanvas 256x256.
+/// Logo toples koin pada kanvas 256x256.
 class LogoPainter extends CustomPainter {
-  LogoPainter(this.m, {this.look});
+  LogoPainter(this.m, {this.dark = false});
   final LogoMotion m;
 
-  /// Kalau punya cakram, cakram digambar di belakang logo.
-  final SplashLook? look;
-
-  static const ink = kSplashInk;
-
-  static Path _ribbonPath() => Path()
-    ..moveTo(60, 128)
-    ..cubicTo(60, 72, 104, 72, 128, 128)
-    ..cubicTo(152, 184, 196, 184, 196, 128)
-    ..cubicTo(196, 72, 152, 72, 128, 128)
-    ..cubicTo(104, 184, 60, 184, 60, 128)
-    ..close();
-
-  // Dua potongan yang digambar ulang di atas titik silang (efek anyaman).
-  static Path _weavePath() => Path()
-    ..moveTo(151.46, 94.13)
-    ..cubicTo(143.01, 101.03, 134.72, 112.32, 128, 128)
-    ..cubicTo(121.28, 143.68, 112.99, 154.97, 104.54, 161.87);
-
-  void _stroke(Canvas canvas, Path path, Paint base, double w, Shader? shader,
-      Color color, StrokeCap cap) {
-    canvas.drawPath(
-        path,
-        base
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w
-          ..strokeCap = cap
-          ..strokeJoin = StrokeJoin.round
-          ..shader = shader
-          ..color = color);
-  }
-
-  void _spark(Canvas canvas, double x, double y, double r, double line) {
-    final q = r * 0.26;
-    final p = Path()
-      ..moveTo(x, y - r)
-      ..lineTo(x + q, y - q)
-      ..lineTo(x + r, y)
-      ..lineTo(x + q, y + q)
-      ..lineTo(x, y + r)
-      ..lineTo(x - q, y + q)
-      ..lineTo(x - r, y)
-      ..lineTo(x - q, y - q)
-      ..close();
-    canvas.drawPath(
-        p,
-        Paint()
-          ..isAntiAlias = true
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = line
-          ..strokeJoin = StrokeJoin.round
-          ..color = ink);
-    canvas.drawPath(
-        p,
-        Paint()
-          ..isAntiAlias = true
-          ..color = Colors.white);
-  }
+  /// Garis terang untuk latar gelap.
+  final bool dark;
 
   void _label(Canvas canvas, String text, double size, double cx, double cy) {
     final tp = TextPainter(
@@ -239,203 +221,150 @@ class LogoPainter extends CustomPainter {
           text: text,
           style: TextStyle(
               fontSize: size,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF9A5B05))),
+              fontWeight: FontWeight.w900,
+              height: 1,
+              color: const Color(0xFF8A5A06))),
       textDirection: ui.TextDirection.ltr,
     )..layout();
     tp.paint(canvas, Offset(cx - tp.width / 2, cy - tp.height / 2));
   }
 
-  void _coin(Canvas canvas) {
-    const cx = 196.0, r = 33.0;
-    final cy = m.coinY;
-    final faded = m.coinA < 1;
+  void _coin(Canvas canvas, int i) {
+    final a = m.coinA[i];
+    if (a <= 0.001) return;
+    const r = KeptLogoShape.coinR;
+    final cx = KeptLogoShape.coins[i].dx;
+    final cy = KeptLogoShape.coins[i].dy + m.coinY[i];
+    final o = Offset(cx, cy);
+    final faded = a < 1;
     if (faded) {
-      canvas.saveLayer(
-          Rect.fromLTWH(cx - 60, cy - 60, 120, 140),
-          Paint()..color = Color.fromRGBO(0, 0, 0, m.coinA));
+      canvas.saveLayer(Rect.fromCircle(center: o, radius: r + 4),
+          Paint()..color = Color.fromRGBO(0, 0, 0, a));
     }
     canvas.save();
-    // Gepeng saat mendarat: bagian bawah koin tetap menempel.
+    // Gepeng saat mendarat: dasar koin tetap menempel.
     canvas.translate(cx, cy + r);
-    canvas.scale(m.coinSX, m.coinSY);
+    canvas.scale(m.coinSX[i], m.coinSY[i]);
     canvas.translate(-cx, -(cy + r));
-    // Berputar: lebar mengecil mengikuti kosinus, sisi belakang tampil ∞.
-    final c = math.cos(m.coinAngle);
-    final front = c >= 0;
+    // Berputar: lebar mengikuti kosinus.
+    final c = math.cos(m.coinSpin[i]);
     canvas.translate(cx, cy);
-    canvas.scale(math.max(c.abs(), 0.05), 1);
+    canvas.scale(math.max(c.abs(), 0.06), 1);
     canvas.translate(-cx, -cy);
-
     canvas.drawCircle(
-        Offset(cx, cy + 6),
-        r,
-        Paint()
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5)
-          ..color = ink.withValues(alpha: 0.22 * m.shadow));
-    canvas.drawCircle(
-        Offset(cx, cy),
+        o,
         r,
         Paint()
           ..isAntiAlias = true
-          ..style = PaintingStyle.fill
           ..shader = const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFFFE766), Color(0xFFF5A81C)],
-          ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: r)));
+            colors: [Color(0xFFFFE27A), Color(0xFFE9A21B)],
+          ).createShader(Rect.fromCircle(center: o, radius: r)));
     canvas.drawCircle(
-        Offset(cx, cy),
+        o,
         r,
         Paint()
           ..isAntiAlias = true
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 6
-          ..color = ink);
+          ..strokeWidth = r * 0.16
+          ..color = const Color(0xFFB9770E));
     canvas.drawCircle(
-        Offset(cx, cy),
-        r * 0.72,
+        o,
+        r * 0.7,
         Paint()
           ..isAntiAlias = true
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.6
-          ..color = const Color(0xFFE39A10));
-    if (front) {
-      _label(canvas, 'Rp', r * 0.82, cx, cy);
-      canvas.drawPath(
-          Path()
-            ..moveTo(cx - r * 0.55, cy - r * 0.28)
-            ..quadraticBezierTo(
-                cx - r * 0.43, cy - r * 0.78, cx + r * 0.07, cy - r * 0.74),
-          Paint()
-            ..isAntiAlias = true
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round
-            ..strokeWidth = 5
-            ..color = Colors.white.withValues(alpha: 0.85));
-    } else {
-      _label(canvas, '∞', r * 1.05, cx, cy);
-    }
-    if (front && m.shine > 0 && m.shine < 1) {
-      canvas.save();
-      canvas.clipPath(Path()
-        ..addOval(Rect.fromCircle(center: Offset(cx, cy), radius: r - 3)));
-      canvas.translate(cx, cy);
-      canvas.rotate(-0.6);
-      final x0 = -r * 2 + r * 4 * m.shine;
-      canvas.drawRect(
-          Rect.fromLTWH(x0 - r * 0.3, -r * 2, r * 0.6, r * 4),
-          Paint()
-            ..shader = LinearGradient(
-              colors: [
-                Colors.white.withValues(alpha: 0),
-                Colors.white.withValues(alpha: 0.8),
-                Colors.white.withValues(alpha: 0),
-              ],
-            ).createShader(
-                Rect.fromLTWH(x0 - r * 0.3, 0, r * 0.6, 1)));
-      canvas.restore();
-    }
+          ..strokeWidth = 2.5
+          ..color = const Color(0xCCFFF1B8));
+    if (c >= 0) _label(canvas, 'Rp', r * 0.74, cx, cy);
     canvas.restore();
     if (faded) canvas.restore();
   }
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (m.jar <= 0.001) return;
+    final p = dark ? KeptPalette.dark : KeptPalette.light;
+    final jar = RRect.fromRectAndRadius(
+        KeptLogoShape.jar, const Radius.circular(KeptLogoShape.jarRadius));
     canvas.save();
     canvas.scale(size.width / 256);
+    // Toples muncul membesar dari dasarnya.
+    canvas.translate(128, KeptLogoShape.jar.bottom);
+    canvas.scale(m.jar);
+    canvas.translate(-128, -KeptLogoShape.jar.bottom);
 
-    final lk = look;
-    if (lk != null && lk.hasDisc && m.disc > 0) {
-      final a = (m.disc * 1.5).clamp(0.0, 1.0);
-      final rad = 118 * m.disc;
-      canvas.drawCircle(const Offset(128, 128), rad,
-          Paint()..color = kSplashCream.withValues(alpha: a));
-      canvas.drawCircle(
-          const Offset(128, 128),
-          rad,
+    canvas.drawRRect(jar, Paint()..color = p.glass);
+    // Koin digambar sebelum garis toples, jadi saat jatuh terlihat masuk ke
+    // balik bibir toples.
+    for (var i = 0; i < KeptLogoShape.coins.length; i++) {
+      _coin(canvas, i);
+    }
+    if (m.shine > 0 && m.shine < 1) {
+      canvas.save();
+      canvas.clipRRect(jar.deflate(KeptLogoShape.jarLine / 2));
+      canvas.translate(128, 151);
+      canvas.rotate(-0.6);
+      final x0 = -150 + 300 * m.shine;
+      final band = Rect.fromLTWH(x0 - 14, -150, 28, 300);
+      canvas.drawRect(
+          band,
+          Paint()
+            ..shader = LinearGradient(colors: [
+              Colors.white.withValues(alpha: 0),
+              Colors.white.withValues(alpha: 0.5),
+              Colors.white.withValues(alpha: 0),
+            ]).createShader(band));
+      canvas.restore();
+    }
+    canvas.drawRRect(
+        jar,
+        Paint()
+          ..isAntiAlias = true
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = KeptLogoShape.jarLine
+          ..color = p.ink);
+
+    if (m.lidA > 0.001) {
+      final lid = RRect.fromRectAndRadius(
+          KeptLogoShape.lid.shift(Offset(0, m.lidY)), const Radius.circular(9));
+      final faded = m.lidA < 1;
+      if (faded) {
+        canvas.saveLayer(lid.outerRect.inflate(4),
+            Paint()..color = Color.fromRGBO(0, 0, 0, m.lidA));
+      }
+      canvas.drawRRect(lid, Paint()..color = p.lid);
+      canvas.drawRRect(
+          lid,
           Paint()
             ..isAntiAlias = true
             ..style = PaintingStyle.stroke
-            ..strokeWidth = lk.discRingWidth
-            ..color = lk.discRing!.withValues(alpha: a));
-    }
-
-    final grad = const LinearGradient(
-      colors: [Color(0xFF0FB5A6), Color(0xFF4CC96A), Color(0xFF9BDB2D)],
-      stops: [0, 0.55, 1],
-    ).createShader(const Rect.fromLTRB(60, 0, 196, 1));
-
-    // Pita: tergambar mengikuti garis, lalu utuh dengan anyaman di silangan.
-    if (m.draw > 0.002) {
-      canvas.save();
-      canvas.translate(128, 128);
-      canvas.scale(m.pulse);
-      canvas.translate(-128, -128);
-      final full = _ribbonPath();
-      var part = full;
-      if (m.draw < 1) {
-        part = Path();
-        for (final mt in full.computeMetrics()) {
-          part.addPath(mt.extractPath(0, mt.length * m.draw), Offset.zero);
-        }
-      }
-      final cap = m.draw < 1 ? StrokeCap.round : StrokeCap.butt;
-      canvas.save();
-      canvas.translate(0, 6);
-      _stroke(
-          canvas,
-          part,
-          Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-          33,
-          null,
-          ink.withValues(alpha: 0.22),
-          StrokeCap.round);
-      canvas.restore();
-      _stroke(canvas, part, Paint()..isAntiAlias = true, 33, null, ink,
-          StrokeCap.round);
-      _stroke(canvas, part, Paint()..isAntiAlias = true, 23, grad, ink, cap);
-      if (m.draw >= 1) {
-        final w = _weavePath();
-        _stroke(canvas, w, Paint()..isAntiAlias = true, 33, null, ink,
-            StrokeCap.butt);
-        _stroke(canvas, w, Paint()..isAntiAlias = true, 23, grad, ink,
-            StrokeCap.butt);
-      }
-      canvas.restore();
-    }
-
-    // Riak tipis dari tempat koin mendarat.
-    if (m.ripple > 0 && m.ripple < 1) {
-      final ru = m.ripple;
-      canvas.drawCircle(
-          const Offset(196, 128),
-          33 + ru * 36,
-          Paint()
-            ..isAntiAlias = true
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1 + 3.5 * (1 - ru)
-            ..color = const Color(0xFF0FB5A6)
-                .withValues(alpha: 0.55 * (1 - ru)));
-    }
-
-    if (m.coin) _coin(canvas);
-
-    for (var i = 0; i < LogoMotion.sparkSpots.length; i++) {
-      final s = LogoMotion.sparkSpots[i];
-      final p = m.sparks[i];
-      if (p <= 0.01) continue;
-      _spark(canvas, s.$1, s.$2, s.$3 * p, i == 2 ? 2 : 3);
+            ..strokeWidth = 5
+            ..color = p.lidLine);
+      if (faded) canvas.restore();
     }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(LogoPainter old) => old.m != m || old.look != look;
+  bool shouldRepaint(LogoPainter old) => old.m != m || old.dark != dark;
 }
 
-/// Animasi pembuka: pita tergambar, koin jatuh dan memantul, huruf naik satu
-/// per satu. Warna latar mengikuti paket gaya.
+/// Logo diam, misalnya di foto profil bawaan Beranda (latar putih).
+class KeptLogo extends StatelessWidget {
+  const KeptLogo({super.key, this.size = 40, this.dark = false});
+  final double size;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+      size: Size(size, size),
+      painter: LogoPainter(LogoMotion.rest(), dark: dark));
+}
+
+/// Animasi pembuka: toples muncul, koin jatuh satu per satu, tutup menutup,
+/// huruf naik satu per satu. Warna latar mengikuti tema app.
 class AnimatedSplash extends StatefulWidget {
   const AnimatedSplash(
       {super.key,
@@ -455,7 +384,7 @@ class AnimatedSplash extends StatefulWidget {
 class _AnimatedSplashState extends State<AnimatedSplash>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c;
-  static const _word = 'Infinity';
+  static const _word = 'Kept';
 
   @override
   void initState() {
@@ -487,15 +416,16 @@ class _AnimatedSplashState extends State<AnimatedSplash>
   @override
   Widget build(BuildContext context) {
     final look = widget.look;
+    final start = systemSplashBg(context);
     return AnimatedBuilder(
       animation: _c,
       builder: (context, _) {
         final t = _c.value;
         final m = LogoMotion.intro(t);
         return Scaffold(
-          // Mulai dari krem yang sama dengan splash Android, lalu bergeser
-          // ke warna paket supaya tidak ada kedipan.
-          backgroundColor: Color.lerp(kSplashCream, look.bg, m.bgMix),
+          // Mulai dari warna splash Android, lalu bergeser ke warna tema app
+          // supaya tidak ada kedipan.
+          backgroundColor: Color.lerp(start, look.bg, m.bgMix),
           body: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -503,7 +433,7 @@ class _AnimatedSplashState extends State<AnimatedSplash>
                 SizedBox(
                   width: 220,
                   height: 220,
-                  child: CustomPaint(painter: LogoPainter(m, look: look)),
+                  child: CustomPaint(painter: LogoPainter(m, dark: look.dark)),
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -522,9 +452,9 @@ class _AnimatedSplashState extends State<AnimatedSplash>
   }
 
   Widget _letter(int i, double t, Color color) {
-    final a = 0.66 + 0.03 * i;
-    final pr = _outBack(_seg(t, a, a + 0.16));
-    final al = _outCubic(_seg(t, a, a + 0.12));
+    final a = 0.70 + 0.04 * i;
+    final pr = _outBack(_seg(t, a, a + 0.14));
+    final al = _outCubic(_seg(t, a, a + 0.10));
     return Opacity(
       opacity: al,
       child: Transform.translate(
@@ -532,7 +462,7 @@ class _AnimatedSplashState extends State<AnimatedSplash>
         child: m.Text(_word[i],
             style: TextStyle(
                 color: color,
-                fontSize: 28,
+                fontSize: 30,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 0.5)),
       ),
@@ -540,17 +470,18 @@ class _AnimatedSplashState extends State<AnimatedSplash>
   }
 }
 
-/// Logo yang bisa diketuk: koin melompat, berputar sekali, lalu mendarat.
-/// Main sekali saat tampil, kecuali "Kurangi animasi" di HP menyala.
-class AnimatedInfinityLogo extends StatefulWidget {
-  const AnimatedInfinityLogo({super.key, this.size = 104});
+/// Logo yang bisa diketuk: tutup terangkat, koin atas melompat dan berputar,
+/// lalu kembali diam. Main sekali saat tampil, kecuali "Kurangi animasi" di
+/// HP menyala.
+class AnimatedKeptLogo extends StatefulWidget {
+  const AnimatedKeptLogo({super.key, this.size = 104});
   final double size;
 
   @override
-  State<AnimatedInfinityLogo> createState() => _AnimatedInfinityLogoState();
+  State<AnimatedKeptLogo> createState() => _AnimatedKeptLogoState();
 }
 
-class _AnimatedInfinityLogoState extends State<AnimatedInfinityLogo>
+class _AnimatedKeptLogoState extends State<AnimatedKeptLogo>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
       vsync: this, duration: const Duration(milliseconds: kLogoTapMs));
@@ -576,7 +507,6 @@ class _AnimatedInfinityLogoState extends State<AnimatedInfinityLogo>
 
   @override
   Widget build(BuildContext context) {
-    final look = splashLook(dark: C.isDark);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _play,
@@ -586,7 +516,8 @@ class _AnimatedInfinityLogoState extends State<AnimatedInfinityLogo>
         child: AnimatedBuilder(
           animation: _c,
           builder: (context, _) => CustomPaint(
-              painter: LogoPainter(LogoMotion.tap(_c.value), look: look)),
+              painter:
+                  LogoPainter(LogoMotion.tap(_c.value), dark: C.isDark)),
         ),
       ),
     );

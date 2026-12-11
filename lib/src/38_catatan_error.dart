@@ -39,7 +39,7 @@ class ErrorLog {
     } catch (_) {
       os = 'web';
     }
-    return '--- ${DateTime.now().toIso8601String()} · Infinity v$appVersion · $source · $os\n'
+    return '--- ${DateTime.now().toIso8601String()} · Kept v$appVersion · $source · $os\n'
         '$error\n$lines\n\n';
   }
 
@@ -134,7 +134,7 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
                         fontWeight: FontWeight.w800, fontSize: 15)),
                 const SizedBox(height: 6),
                 Text(
-                    'Catatan ini hanya ada di HP ini dan tidak dikirim ke mana pun. Isinya teknis (bagian kode yang error), bukan data transaksimu. Kalau ada yang aneh di app, simpan lalu kirim filenya ke yang merawat Infinity.',
+                    'Catatan ini hanya ada di HP ini dan tidak dikirim ke mana pun. Isinya teknis (bagian kode yang error), bukan data transaksimu. Kalau ada yang aneh di app, simpan lalu kirim filenya ke yang merawat Kept.',
                     style: TextStyle(fontSize: 12.5, color: C.muted)),
                 if (n > 0) ...[
                   const SizedBox(height: 12),

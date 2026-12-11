@@ -4,7 +4,7 @@ Android 15+ dengan halaman memori 16 KB), dan APK harus punya tanda tangan
 v1 (JAR) selain v2, karena installer beberapa HP (mis. Vivo) menolak APK
 yang hanya bertanda tangan v2. Keluar dengan kode 1 kalau gagal.
 
-    python3 tool/check_apk.py Infinity-v3.0.apk
+    python3 tool/check_apk.py Kept-v7.4.0.apk
 """
 import struct
 import sys

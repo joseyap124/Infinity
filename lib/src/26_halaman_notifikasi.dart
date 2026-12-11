@@ -186,7 +186,7 @@ class NotificationsPage extends StatelessWidget {
                 onPressed: on
                     ? () {
                         unawaited(Notifier.instance.showNow(3,
-                            '🔔 Notifikasi Infinity aktif',
+                            '🔔 Notifikasi Kept aktif',
                             'Pengingat tagihan dan transaksi berulang akan muncul di sini.'));
                         snack(context,
                             'Notifikasi tes dikirim. Kalau tidak muncul, cek izin notifikasi di pengaturan HP.');
@@ -195,7 +195,7 @@ class NotificationsPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                  'Catatan: pengingat dijadwalkan ke sistem Android, jadi tetap muncul walau aplikasi ditutup. Beberapa HP (Xiaomi, Oppo, Vivo) membatasi aplikasi di latar belakang. Kalau pengingat tidak muncul, matikan penghemat baterai untuk Infinity.',
+                  'Catatan: pengingat dijadwalkan ke sistem Android, jadi tetap muncul walau aplikasi ditutup. Beberapa HP (Xiaomi, Oppo, Vivo) membatasi aplikasi di latar belakang. Kalau pengingat tidak muncul, matikan penghemat baterai untuk Kept.',
                   style: TextStyle(fontSize: 12.5, color: C.muted)),
             ],
           );

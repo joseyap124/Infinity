@@ -30,7 +30,7 @@ class Biometric {
   static Future<bool> authenticate() async {
     try {
       return await _auth.authenticate(
-          localizedReason: 'Buka Infinity', biometricOnly: true);
+          localizedReason: 'Buka Kept', biometricOnly: true);
     } catch (_) {
       return false;
     }

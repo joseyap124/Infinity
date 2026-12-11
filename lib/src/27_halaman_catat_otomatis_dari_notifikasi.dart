@@ -34,7 +34,7 @@ extension CaptureNativeConfig on AppStore {
         'ignore': tr('Abaikan'),
         'doneOut': tr('Pengeluaran'),
         'doneIn': tr('Pemasukan'),
-        'doneNote': tr('Dicatat saat Infinity dibuka.'),
+        'doneNote': tr('Dicatat saat Kept dibuka.'),
       });
 
   /// Baca pilihan tombol dan notifikasi baru dari native, simpan, lalu
@@ -198,7 +198,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
           if (!conn) ...[
             const SizedBox(height: 6),
             Text(
-                'Kalau tetap belum tersambung: matikan lalu nyalakan lagi akses notifikasi Infinity di pengaturan Android.',
+                'Kalau tetap belum tersambung: matikan lalu nyalakan lagi akses notifikasi Kept di pengaturan Android.',
                 style: TextStyle(fontSize: 12, color: C.muted)),
           ],
           const SizedBox(height: 10),
@@ -285,7 +285,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                               style: const TextStyle(
                                   fontWeight: FontWeight.w900, fontSize: 15)),
                           Text(
-                              'Infinity hanya mengambil notifikasi yang berisi nominal "Rp". Semua diproses di HP ini.',
+                              'Kept hanya mengambil notifikasi yang berisi nominal "Rp". Semua diproses di HP ini.',
                               style: TextStyle(fontSize: 12.5, color: C.muted)),
                         ],
                       ),
@@ -306,11 +306,11 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                       const SectionTitle('Cara mengaktifkan'),
                       const SizedBox(height: 8),
                       _step('1',
-                          'Tekan "Buka pengaturan" di bawah, cari Infinity, lalu aktifkan.'),
+                          'Tekan "Buka pengaturan" di bawah, cari Kept, lalu aktifkan.'),
                       _step('2',
-                          'Kalau muncul "Setelan terbatas" (Android 13+, karena app di-install dari APK): buka Info aplikasi Infinity, tekan menu ⋮ di kanan atas, pilih "Izinkan setelan terbatas", lalu ulangi langkah 1.'),
+                          'Kalau muncul "Setelan terbatas" (Android 13+, karena app di-install dari APK): buka Info aplikasi Kept, tekan menu ⋮ di kanan atas, pilih "Izinkan setelan terbatas", lalu ulangi langkah 1.'),
                       _step('3',
-                          'Di Xiaomi/Oppo/Vivo: atur Baterai Infinity ke "Tanpa batasan" supaya tidak dimatikan sistem.'),
+                          'Di Xiaomi/Oppo/Vivo: atur Baterai Kept ke "Tanpa batasan" supaya tidak dimatikan sistem.'),
                       const SizedBox(height: 12),
                       PrimaryButton(
                         label: 'Buka pengaturan akses notifikasi',
@@ -324,7 +324,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                             minimumSize: const Size.fromHeight(48),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20))),
-                        child: const Text('Buka Info aplikasi Infinity'),
+                        child: const Text('Buka Info aplikasi Kept'),
                       ),
                     ],
                   ),
@@ -370,7 +370,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                         style: TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 14)),
                     subtitle: Text(
-                        'Saat notifikasi bank atau e-wallet terdeteksi, Infinity memunculkan notifikasi dengan tombol Keluar, Masuk, dan Abaikan. Pilihanmu dicatat begitu Infinity dibuka berikutnya.',
+                        'Saat notifikasi bank atau e-wallet terdeteksi, Kept memunculkan notifikasi dengan tombol Keluar, Masuk, dan Abaikan. Pilihanmu dicatat begitu Kept dibuka berikutnya.',
                         style: TextStyle(fontSize: 12.5, color: C.muted)),
                   ),
                 ),

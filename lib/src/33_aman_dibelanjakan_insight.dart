@@ -523,7 +523,7 @@ extension InsightStore on AppStore {
         kind: InsightKind.balance,
         title: tr('Saldo {0} beda {1}', [acc.name, money(m.diff.abs(), acc.currency)]),
         body: 'Menurut notifikasi (${tf.format(m.at)}) ${money(m.reported, acc.currency)}, '
-            'di Infinity ${money(m.app, acc.currency)}. Ada transaksi yang belum dicatat?',
+            'di Kept ${money(m.app, acc.currency)}. Ada transaksi yang belum dicatat?',
         icon: Icons.account_balance_wallet_rounded,
         color: C.amberDark,
         action: 'Samakan',
@@ -963,7 +963,7 @@ class InsightStrip extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: Text(tr('Samakan saldo {0}?', [acc.name])),
         content: Text(
-            'Infinity akan mencatat penyesuaian ${m.diff > 0 ? '+' : '-'}${money(m.diff.abs(), acc.currency)} '
+            'Kept akan mencatat penyesuaian ${m.diff > 0 ? '+' : '-'}${money(m.diff.abs(), acc.currency)} '
             'pada waktu notifikasi, supaya saldo saat itu jadi ${money(m.reported, acc.currency)}. '
             'Kalau selisihnya karena transaksi yang lupa dicatat, lebih baik catat transaksinya saja.'),
         actions: [

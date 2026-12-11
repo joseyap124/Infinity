@@ -164,7 +164,7 @@ t('Tempel data backup dulu.','Paste the backup data first.','请先粘贴备份�
 t('Pulihkan backup?','Restore backup?','恢复备份？')
 t('Pulihkan','Restore','恢复')
 t('Data berhasil dipulihkan ✅','Data restored ✅','数据已恢复 ✅')
-t('Gagal memulihkan: pastikan yang ditempel adalah backup Infinity yang utuh. ({0})','Could not restore: make sure what you pasted is a complete Infinity backup. ({0})','恢复失败：请确认粘贴的是完整的 Infinity 备份。（{0}）')
+t('Gagal memulihkan: pastikan yang ditempel adalah backup Kept yang utuh. ({0})','Could not restore: make sure what you pasted is a complete Kept backup. ({0})','恢复失败：请确认粘贴的是完整的 Kept 备份。（{0}）')
 t('Kata sandi backup','Backup password','备份密码')
 t('Kata sandi','Password','密码')
 t('Ulangi kata sandi','Repeat password','再次输入密码')

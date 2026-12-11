@@ -15,7 +15,7 @@
     <!-- allowBackup=false: data terenkripsi tidak ikut backup Google
          (disarankan flutter_secure_storage, mencegah error kunci). -->
     <application
-        android:label="Infinity"
+        android:label="Kept"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
@@ -51,7 +51,7 @@
         <!-- Catat otomatis: membaca notifikasi bank/e-wallet -->
         <service
             android:name=".NotificationCaptureService"
-            android:label="Infinity: catat otomatis"
+            android:label="Kept: catat otomatis"
             android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
@@ -78,7 +78,7 @@
         <!-- Widget layar utama -->
         <receiver
             android:name=".InfinityWidgetProvider"
-            android:label="Infinity"
+            android:label="Kept"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
@@ -91,7 +91,7 @@
         <!-- Widget kecil 2x1 -->
         <receiver
             android:name=".InfinityQuickWidgetProvider"
-            android:label="Infinity (kecil)"
+            android:label="Kept (kecil)"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
@@ -104,7 +104,7 @@
         <!-- Widget 2x2 (v5.0) -->
         <receiver
             android:name=".InfinityMiniWidgetProvider"
-            android:label="Infinity (2x2)"
+            android:label="Kept (2x2)"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>

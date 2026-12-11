@@ -1,4 +1,4 @@
-# Infinity: rencana dan status
+# Kept (dulu Infinity): rencana dan status
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 

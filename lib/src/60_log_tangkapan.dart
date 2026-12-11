@@ -125,7 +125,7 @@ class CaptureLogPage extends StatelessWidget {
             padding: pagePad(context, 32),
             children: [
               Text(
-                  tr('Hasil tiap notifikasi uang yang sampai ke Infinity ({0} terakhir). Notifikasi tanpa nominal "Rp" tidak sampai ke sini, dan notifikasi yang sama dalam 3 menit hanya dihitung sekali.',
+                  tr('Hasil tiap notifikasi uang yang sampai ke Kept ({0} terakhir). Notifikasi tanpa nominal "Rp" tidak sampai ke sini, dan notifikasi yang sama dalam 3 menit hanya dihitung sekali.',
                       [kCaptureLogMax]),
                   style: TextStyle(fontSize: 12.5, color: C.muted)),
               const SizedBox(height: 12),

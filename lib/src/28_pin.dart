@@ -206,7 +206,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
               children: [
                 PinPad(
                   title: 'Masukkan PIN',
-                  subtitle: 'Infinity terkunci',
+                  subtitle: 'Kept terkunci',
                   onComplete: _check,
                 ),
                 if (_bioAvailable) ...[

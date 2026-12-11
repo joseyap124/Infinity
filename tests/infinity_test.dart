@@ -1,10 +1,11 @@
-// Tes otomatis untuk logika uang Infinity. Dijalankan CI sebelum build APK.
+// Tes otomatis untuk logika uang Kept (dulu Infinity). Dijalankan CI sebelum build APK.
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:io' show zlib;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart' show Color, DateTimeRange;
+import 'package:flutter/material.dart' show Color, DateTimeRange, Rect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:infinity/main.dart';
@@ -2319,9 +2320,9 @@ void main() {
       expect(s.suggestedCategory(TxType.expense, now: now), 'cafe');
     });
 
-    test('logo tersedia sebagai gambar', () {
-      expect(artBytes('logo'), isNotNull);
-      expect(kExtraArtKeys, contains('logo'));
+    test('logo digambar langsung, tidak lagi gambar tertanam (v7.4.0)', () {
+      expect(artBytes('logo'), isNull);
+      expect(kExtraArtKeys, isNot(contains('logo')));
     });
   });
 
@@ -3435,7 +3436,7 @@ void main() {
     });
   });
 
-  group('Gerak logo (v6.1)', () {
+  group('Logo toples Kept (v7.4.0)', () {
     double ratio(Color a, Color b) {
       final x = a.computeLuminance(), y = b.computeLuminance();
       final hi = x > y ? x : y, lo = x > y ? y : x;
@@ -3444,78 +3445,113 @@ void main() {
 
     test('animasi pembuka mulai kosong dan berakhir utuh', () {
       final a = LogoMotion.intro(0);
-      expect(a.draw, 0);
-      expect(a.coin, false);
+      expect(a.jar, closeTo(0, 1e-9));
       expect(a.bgMix, 0);
-      for (final s in a.sparks) {
-        expect(s, closeTo(0, 1e-9));
+      expect(a.lidA, 0);
+      for (final v in a.coinA) {
+        expect(v, 0);
       }
       final z = LogoMotion.intro(1);
-      expect(z.draw, 1);
-      expect(z.coin, true);
+      expect(z.jar, closeTo(1, 1e-9));
       expect(z.bgMix, 1);
-      expect(z.coinY, closeTo(128, 1e-9));
-      expect(z.coinSX, closeTo(1, 1e-9));
-      expect(z.coinSY, closeTo(1, 1e-9));
-      expect(z.pulse, closeTo(1, 1e-9));
-      for (final s in z.sparks) {
-        expect(s, closeTo(1, 1e-9));
+      expect(z.lidA, 1);
+      expect(z.lidY, closeTo(0, 1e-9));
+      for (var k = 0; k < 3; k++) {
+        expect(z.coinA[k], 1);
+        expect(z.coinY[k], closeTo(0, 1e-9));
+        expect(z.coinSX[k], closeTo(1, 1e-9));
+        expect(z.coinSY[k], closeTo(1, 1e-9));
+        expect(math.cos(z.coinSpin[k]), closeTo(1, 1e-9));
       }
     });
 
-    test('pita tergambar tanpa mundur dan koin mendarat tepat di pita', () {
-      var last = -1.0;
-      for (var i = 0; i <= 100; i++) {
-        final d = LogoMotion.intro(i / 100).draw;
-        expect(d, greaterThanOrEqualTo(last));
-        last = d;
+    test('koin jatuh satu per satu, mendarat tepat, dan tidak tembus dasar', () {
+      const s = LogoMotion.coinStart;
+      const f = LogoMotion.fallLen;
+      // toples sudah utuh sebelum koin pertama jatuh
+      expect(LogoMotion.intro(s.first).jar, closeTo(1, 1e-9));
+      for (var k = 1; k < 3; k++) {
+        expect(s[k], greaterThanOrEqualTo(s[k - 1] + f - 1e-9));
       }
-      expect(LogoMotion.intro(0.54).coinY, closeTo(128, 1e-9));
-      expect(LogoMotion.intro(0.40).coinY, lessThan(128));
-      expect(LogoMotion.intro(0.64).coinY, closeTo(102, 1e-9));
+      for (var k = 0; k < 3; k++) {
+        expect(LogoMotion.intro(s[k] + f).coinY[k], closeTo(0, 1e-9));
+        expect(LogoMotion.intro(s[k] + f / 2).coinY[k], lessThan(-20));
+        expect(LogoMotion.intro(s[k] - 0.01).coinA[k], 0);
+      }
+      for (var i = 0; i <= 400; i++) {
+        final m = LogoMotion.intro(i / 400);
+        for (var k = 0; k < 3; k++) {
+          expect(m.coinY[k], lessThanOrEqualTo(1e-9), reason: 'i=$i k=$k');
+          expect(m.coinSX[k], inInclusiveRange(1, 1.15), reason: 'i=$i k=$k');
+          expect(m.coinSY[k], inInclusiveRange(0.8, 1), reason: 'i=$i k=$k');
+        }
+        expect(m.lidY, lessThanOrEqualTo(1e-9), reason: 'i=$i');
+      }
     });
 
-    test('koin tidak pernah masuk ke bawah pita dan tidak melebar', () {
-      for (var i = 0; i <= 200; i++) {
-        final m = LogoMotion.intro(i / 200);
-        expect(m.coinY, lessThanOrEqualTo(128 + 1e-9), reason: 'i=$i');
-        expect(m.coinSX, inInclusiveRange(1, 1.2), reason: 'i=$i');
-        expect(m.coinSY, inInclusiveRange(0.78, 1), reason: 'i=$i');
+    test('tutup baru muncul setelah koin terakhir mendarat', () {
+      const s = LogoMotion.coinStart;
+      expect(LogoMotion.lidStart,
+          greaterThanOrEqualTo(s.last + LogoMotion.fallLen));
+      expect(LogoMotion.intro(LogoMotion.lidStart).lidA, 0);
+      expect(LogoMotion.intro(LogoMotion.lidLand).lidY, closeTo(0, 1e-9));
+    });
+
+    test('koin muat di dalam toples', () {
+      final inner = KeptLogoShape.jar.deflate(KeptLogoShape.jarLine / 2);
+      for (final c in KeptLogoShape.coins) {
+        final box = Rect.fromCircle(
+            center: c, radius: KeptLogoShape.coinR * 1.08);
+        expect(inner.left, lessThan(box.left));
+        expect(inner.right, greaterThan(box.right));
+        expect(inner.top, lessThan(box.top));
+        expect(inner.bottom, greaterThan(box.bottom));
       }
+      // tutup duduk tepat di bibir toples
+      expect(KeptLogoShape.lid.bottom, KeptLogoShape.jar.top);
     });
 
     test('logo diam sama dengan awal dan akhir gerak ketukan', () {
       for (final m in [LogoMotion.rest(), LogoMotion.tap(1)]) {
-        expect(m.coinY, closeTo(128, 1e-9));
-        expect(m.coinSX, closeTo(1, 1e-9));
-        expect(m.coinSY, closeTo(1, 1e-9));
-        expect(m.pulse, closeTo(1, 1e-9));
-        expect(m.draw, 1);
-        for (final s in m.sparks) {
-          expect(s, closeTo(1, 1e-9));
+        expect(m.jar, 1);
+        expect(m.lidY, closeTo(0, 1e-9));
+        for (var k = 0; k < 3; k++) {
+          expect(m.coinA[k], 1);
+          expect(m.coinY[k], closeTo(0, 1e-9));
+          expect(m.coinSX[k], closeTo(1, 1e-9));
+          expect(m.coinSY[k], closeTo(1, 1e-9));
+          expect(math.cos(m.coinSpin[k]), closeTo(1, 1e-9));
         }
+        // kilau hanya tampil di antara 0 dan 1
+        expect(m.shine == 0 || m.shine == 1, isTrue);
       }
-      final mid = LogoMotion.tap(0.25);
-      expect(mid.coinY, lessThan(128));
+      final mid = LogoMotion.tap(0.34);
+      expect(mid.coinY[2], lessThan(-30));
+      expect(mid.lidY, lessThan(0));
     });
 
-    test('warna animasi pembuka per tema', () {
+    test('koin yang melompat saat diketuk tidak menabrak tutup', () {
+      for (var i = 0; i <= 400; i++) {
+        final m = LogoMotion.tap(i / 400);
+        final coinTop =
+            KeptLogoShape.coins[2].dy + m.coinY[2] - KeptLogoShape.coinR;
+        final lidBottom = KeptLogoShape.lid.bottom + m.lidY;
+        expect(coinTop, greaterThan(lidBottom + 4), reason: 'i=$i');
+      }
+    });
+
+    test('warna splash per tema, tulisan Kept dan garis toples terbaca', () {
       final light = splashLook(dark: false);
       expect(light.bg, kSplashCream);
-      expect(light.hasDisc, false);
+      expect(light.dark, isFalse);
       final dark = splashLook(dark: true);
-      expect(dark.hasDisc, true);
-      expect(dark.bg, const Color(0xFF121316));
-    });
-
-    test('tulisan Infinity terbaca di semua latar splash', () {
-      final looks = [
-        splashLook(dark: false),
-        splashLook(dark: true),
-      ];
-      for (final l in looks) {
+      expect(dark.bg, kSplashDark);
+      expect(dark.dark, isTrue);
+      for (final l in [light, dark]) {
         expect(ratio(l.bg, l.text), greaterThan(7), reason: '${l.bg}');
       }
+      expect(ratio(kSplashCream, KeptPalette.light.ink), greaterThan(7));
+      expect(ratio(kSplashDark, KeptPalette.dark.ink), greaterThan(7));
     });
 
     test('durasi versi singkat lebih pendek dan tetap di bawah 1,5 detik', () {
@@ -4025,6 +4061,44 @@ void main() {
       expect(j.containsKey('features'), false);
       expect(j.containsKey('notifDebt'), false);
       expect(kFeatureList.map((f) => f.$1).toList(), ['cicilan', 'target', 'nominal']);
+    });
+  });
+
+  group('Nama Kept (v7.4.0)', () {
+    test('nama tampilan bawaan jadi Kept, termasuk data lama bertulisan Infinity', () {
+      expect(AppSettings().displayName, 'Kept');
+      expect(kDefaultDisplayName, 'Kept');
+      final j = AppSettings().toJson();
+      j['displayName'] = 'Infinity';
+      expect(AppSettings.fromJson(j).displayName, 'Kept');
+      j['displayName'] = 'Jose';
+      expect(AppSettings.fromJson(j).displayName, 'Jose');
+      j['displayName'] = '  ';
+      expect(AppSettings.fromJson(j).displayName, 'Kept');
+      j.remove('displayName');
+      expect(AppSettings.fromJson(j).displayName, 'Kept');
+    });
+
+    test('terjemahan tidak lagi menyebut Infinity, kecuali folder Download/Infinity', () {
+      final re = RegExp(r'(?<!Download/)\bInfinity\b');
+      for (final e in kEnStrings.entries) {
+        // Satu-satunya yang boleh: jawaban Bantuan yang menjelaskan nama lama.
+        if (e.key.startsWith('Infinity berganti nama jadi Kept')) continue;
+        expect(re.hasMatch(e.key), isFalse, reason: e.key);
+        expect(re.hasMatch(e.value), isFalse, reason: e.value);
+        expect(re.hasMatch(kZhStrings[e.key]!), isFalse, reason: e.key);
+      }
+      // folder backup sengaja tetap, supaya backup lama tetap ditemukan
+      expect(kEnStrings.keys.any((k) => k.contains('Download/Infinity')), isTrue);
+    });
+
+    test('penanda di file backup tetap sama, jadi backup lama dan baru saling terbaca', () {
+      final st = AppStore()..clearAll();
+      final j = jsonDecode(st.exportJson()) as Map;
+      expect(j['app'], 'Infinity');
+      final back = AppStore()..clearAll();
+      back.importJson(st.exportJson());
+      expect(back.accounts.length, st.accounts.length);
     });
   });
 }

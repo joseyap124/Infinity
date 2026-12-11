@@ -78,7 +78,7 @@ class MonthShareCard extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF6EE7B7))),
                 const SizedBox(width: 6),
-                const Text('Infinity',
+                const Text('Kept',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -189,7 +189,7 @@ class MonthShareCard extends StatelessWidget {
                 ),
             ],
             const SizedBox(height: 16),
-            Text(tr('Dibuat di HP dengan Infinity. Tidak ada yang diunggah.'),
+            Text(tr('Dibuat di HP dengan Kept. Tidak ada yang diunggah.'),
                 style: TextStyle(fontSize: 10.5, color: soft)),
           ],
         ),
@@ -265,7 +265,7 @@ class _MonthShareSheetState extends State<MonthShareSheet> {
           const Text('Bagikan ringkasan bulan',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
-          Text('Gambar dibuat di HP ini dan dikirim lewat menu bagikan Android. Tidak ada yang diunggah oleh Infinity.',
+          Text('Gambar dibuat di HP ini dan dikirim lewat menu bagikan Android. Tidak ada yang diunggah oleh Kept.',
               style: TextStyle(fontSize: 12.5, color: C.muted)),
           const SizedBox(height: 12),
           Center(

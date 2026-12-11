@@ -38,7 +38,7 @@ class Notifier {
   static const fln.NotificationDetails _details = fln.NotificationDetails(
     android: fln.AndroidNotificationDetails(
       'infinity_reminder',
-      'Pengingat Infinity',
+      'Pengingat Kept',
       channelDescription:
           'Pengingat tagihan, transaksi berulang, anggaran, dan catatan harian',
       importance: fln.Importance.high,
@@ -96,12 +96,12 @@ class Notifier {
     try {
       await _plugin.show(
         id: quickBarId,
-        title: 'Infinity',
+        title: 'Kept',
         body: 'Ketik "25rb kopi" di ＋ Pengeluaran, langsung tercatat',
         notificationDetails: const fln.NotificationDetails(
           android: fln.AndroidNotificationDetails(
             'infinity_quickbar',
-            'Pintasan Infinity',
+            'Pintasan Kept',
             channelDescription: 'Tombol catat cepat di panel notifikasi',
             importance: fln.Importance.low,
             priority: fln.Priority.low,

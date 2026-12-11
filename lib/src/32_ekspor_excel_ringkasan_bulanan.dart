@@ -175,7 +175,7 @@ extension ExportSummaryStore on AppStore {
   }
 
   Future<bool> exportExcel(DateTimeRange? range, String label) async {
-    final bytes = buildXlsx('Infinity', exportRows(range));
+    final bytes = buildXlsx('Kept', exportRows(range));
     final stamp = DateFormat('yyyy-MM-dd_HHmm').format(DateTime.now());
     return NativeBridge.saveDownloadBytes(
         'infinity-$label-$stamp.xlsx',
@@ -345,7 +345,7 @@ class _ExportExcelCardState extends State<ExportExcelCard> {
           const SectionTitle('Ekspor ke Excel'),
           const SizedBox(height: 4),
           Text(
-              'Kolom sama seperti ekspor Money Manager, jadi bisa dibuka di Excel/Google Sheets atau diimpor ulang ke Infinity.',
+              'Kolom sama seperti ekspor Money Manager, jadi bisa dibuka di Excel/Google Sheets atau diimpor ulang ke Kept.',
               style: TextStyle(fontSize: 12.5, color: C.muted)),
           const SizedBox(height: 10),
           Segmented<String>(

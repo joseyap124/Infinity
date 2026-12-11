@@ -34,7 +34,7 @@ class InfinityQuickWidgetProvider : HomeWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.infinity_widget_small).apply {
                 setImageViewBitmap(R.id.ws_ring, WidgetArt.ring(context, mood, ring, 160, theme, skin, skinPath))
                 setTextViewText(R.id.ws_label, widgetData.getString("w_safe_label", null) ?: "Aman dibelanjakan")
-                setTextViewText(R.id.ws_safe, widgetData.getString("w_safe", null) ?: "Buka Infinity")
+                setTextViewText(R.id.ws_safe, widgetData.getString("w_safe", null) ?: "Buka Kept")
                 setInt(R.id.ws_root, "setBackgroundResource", theme.bg)
                 setTextColor(R.id.ws_label, theme.fg2)
                 setTextColor(R.id.ws_safe, theme.fg)
@@ -53,7 +53,7 @@ class InfinityQuickWidgetProvider : HomeWidgetProvider() {
         ring: Int,
     ): RemoteViews = RemoteViews(context.packageName, R.layout.infinity_widget_small_clean).apply {
         setTextViewText(R.id.cs_label, d.getString("w_safe_label", null) ?: "Aman dibelanjakan")
-        setTextViewText(R.id.cs_safe, d.getString("w_safe", null) ?: "Buka Infinity")
+        setTextViewText(R.id.cs_safe, d.getString("w_safe", null) ?: "Buka Kept")
         setOnClickPendingIntent(R.id.cs_root, launch(context, "infinity://open"))
         setOnClickPendingIntent(R.id.cs_btn, launch(context, "infinity://add?type=expense"))
     }

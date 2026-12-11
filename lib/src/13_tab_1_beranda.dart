@@ -109,7 +109,7 @@ class SecureBackup {
   static Future<(String, Map<String, List<int>>)> decrypt(
       List<int> bytes, String password) async {
     if (!looksEncrypted(bytes) || bytes.length < 5 + 16 + 12 + 16) {
-      throw const FormatException('Bukan file backup Infinity (.infb).');
+      throw const FormatException('Bukan file backup Kept (.infb).');
     }
     final salt = bytes.sublist(5, 21);
     final nonce = bytes.sublist(21, 33);
@@ -317,7 +317,7 @@ class Avatar extends StatelessWidget {
                   color: C.accentDark, size: size * 0.6))
           : Padding(
               padding: EdgeInsets.all(size * 0.06),
-              child: InfinityLogo(size: size * 0.88)),
+              child: KeptLogo(size: size * 0.88)),
     );
   }
 }
@@ -364,7 +364,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
   void initState() {
     super.initState();
     _name = TextEditingController(
-        text: _s.displayName == 'Infinity' ? '' : _s.displayName);
+        text: _s.displayName == kDefaultDisplayName ? '' : _s.displayName);
     _avatar = _s.avatarPath;
   }
 
@@ -391,7 +391,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
     if (old != _avatar) _deleteFileQuiet(old);
     final name = _name.text.trim();
     widget.store.updateSettings((x) {
-      x.displayName = name.isEmpty ? 'Infinity' : name;
+      x.displayName = name.isEmpty ? kDefaultDisplayName : name;
       x.avatarPath = _avatar;
     });
     Navigator.pop(context);
@@ -453,7 +453,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
             textCapitalization: TextCapitalization.words,
             maxLength: 30,
             decoration: fieldDeco('Nama', icon: Icons.badge_rounded)
-                .copyWith(hintText: tr('Infinity'), counterText: ''),
+                .copyWith(hintText: tr('Kept'), counterText: ''),
           ),
           const SizedBox(height: 16),
           PrimaryButton(label: 'Simpan', onPressed: _save),

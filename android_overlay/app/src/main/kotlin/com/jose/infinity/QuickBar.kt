@@ -42,7 +42,7 @@ object QuickBar {
         if (Build.VERSION.SDK_INT >= 26) {
             if (nm.getNotificationChannel(OLD_CHANNEL) != null) nm.deleteNotificationChannel(OLD_CHANNEL)
             if (nm.getNotificationChannel(CHANNEL) == null) {
-                val ch = NotificationChannel(CHANNEL, "Pintasan Infinity", NotificationManager.IMPORTANCE_DEFAULT)
+                val ch = NotificationChannel(CHANNEL, "Pintasan Kept", NotificationManager.IMPORTANCE_DEFAULT)
                 ch.description = "Ikon Riwayat, Cari, Template, Tambah di panel notifikasi"
                 ch.setShowBadge(false)
                 ch.setSound(null, null)

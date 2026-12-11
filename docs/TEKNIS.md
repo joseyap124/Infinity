@@ -1,4 +1,4 @@
-# Infinity: dokumen teknis
+# Kept (dulu Infinity): dokumen teknis
 
 Untuk siapa pun (termasuk AI) yang akan mengubah kode. Setiap klaim di sini sudah dicocokkan dengan kode pada v6.6.0. Kalau kode berubah dan dokumen ini tidak, percayai kodenya, lalu perbaiki dokumen ini.
 
@@ -60,6 +60,12 @@ Data pengguna sudah ada di HP. Perubahan model harus tetap membuka data lama:
 - Field baru ditulis ke JSON **hanya kalau bernilai bukan-bawaan**. Contoh: `Transaction.outside` ditulis sebagai `'outside': true` hanya saat true (`05_models.dart`), dan `AppSettings.specialBudget` hanya saat > 0.
 - Membaca memakai `j['x'] == true` atau nilai bawaan, tidak pernah melempar karena field hilang.
 - Setiap field baru butuh tes "data lama tanpa field ini tetap terbaca".
+
+### Nama app: Kept, bukan Infinity (v7.4.0)
+
+Yang dilihat pengguna bernama Kept: label app dan widget di manifest, teks di kode dan terjemahan, judul PDF dan Excel, nama APK rilis. Yang **sengaja tetap** Infinity karena data, backup, atau widget yang sudah terpasang bergantung padanya: id paket `com.jose.infinity`, file data, folder `Download/Infinity` dan nama file `infinity-backup-*`, penanda backup `'app': 'Infinity'`, URI `infinity://`, kanal notifikasi (id), dan nama kelas widget (`InfinityWidgetProvider` dkk.). `AppSettings.displayName` bernilai `'Infinity'` di data lama dibaca sebagai bawaan baru `'Kept'` (`kLegacyDisplayName`).
+
+Logo toples koin digambar di dua tempat yang harus sama ukurannya: `LogoPainter` di `67_logo_gerak.dart` (splash, Bantuan, rekap, foto profil bawaan) dan `tool/make_logo.py` (ikon Android dan `docs/icon.png`, dijalankan manual). Splash Android memakai `@color/ic_bg` (krem; gelap di `values-night`) dan `ic_splash_logo` versi terang/gelap (`drawable-night-nodpi`), lalu `AnimatedSplash` mulai dari warna yang sama (`systemSplashBg`).
 
 ### Model utama
 

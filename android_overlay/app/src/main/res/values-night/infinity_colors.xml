@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Latar splash mode gelap (sama dengan kSplashDark di Dart). -->
+    <color name="ic_bg">#FF121316</color>
     <color name="w_bg">#FF1E2024</color>
     <color name="w_text">#FFECEDEF</color>
     <color name="w_muted">#FFA3A9B4</color>

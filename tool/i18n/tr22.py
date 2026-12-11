@@ -11,4 +11,4 @@ t('Notifikasi berisi uang terakhir', 'Last notification with an amount', '最近
 t('Belum ada', 'None yet', '暂无')
 t('Sambungkan ulang', 'Reconnect', '重新连接')
 t('Menyambungkan...', 'Connecting...', '连接中...')
-t('Kalau tetap belum tersambung: matikan lalu nyalakan lagi akses notifikasi Infinity di pengaturan Android.', 'If it stays disconnected: turn Infinity\'s notification access off and on again in Android settings.', '如果仍未连接:请在 Android 设置中关闭后再重新开启 Infinity 的通知访问。')
+t('Kalau tetap belum tersambung: matikan lalu nyalakan lagi akses notifikasi Kept di pengaturan Android.', 'If it stays disconnected: turn Kept\'s notification access off and on again in Android settings.', '如果仍未连接:请在 Android 设置中关闭后再重新开启 Kept 的通知访问。')

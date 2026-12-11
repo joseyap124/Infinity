@@ -73,7 +73,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Kurs TIDAK update otomatis (Infinity tanpa internet). Cek kurs terbaru di app bank atau bi.go.id sebulan sekali supaya total saldo, anggaran, dan statistik akurat.',
+                  'Kurs TIDAK update otomatis (Kept tanpa internet). Cek kurs terbaru di app bank atau bi.go.id sebulan sekali supaya total saldo, anggaran, dan statistik akurat.',
                   style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,

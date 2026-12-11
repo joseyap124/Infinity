@@ -1,5 +1,5 @@
 // =============================================================================
-// INFINITY - Personal Finance Manager (Flutter, Android, offline)
+// KEPT (dulu INFINITY) - Personal Finance Manager (Flutter, Android, offline)
 // -----------------------------------------------------------------------------
 // Satu library Dart yang dipecah per bagian: setiap `part 'src/NN_*.dart'` di
 // bawah ini masuk ke library ini, jadi semua bagian saling akses.

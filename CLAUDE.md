@@ -1,6 +1,6 @@
 # Aturan kerja untuk AI di repo Infinity
 
-Infinity adalah aplikasi catatan keuangan Android (Flutter) yang berjalan offline. Tampilan dalam Bahasa Indonesia, dengan English dan 中文. Pemilik proyek: Jose.
+Kept (sampai v7.3.0 bernama Infinity) adalah aplikasi catatan keuangan Android (Flutter) yang berjalan offline. Tampilan dalam Bahasa Indonesia, dengan English dan 中文. Pemilik proyek: Jose. Nama repo, id paket `com.jose.infinity`, file data, folder `Download/Infinity`, penanda backup `'app': 'Infinity'`, URI `infinity://`, dan nama kelas widget sengaja tetap: mengubahnya membuat data, backup, atau widget yang sudah terpasang tidak terbaca.
 
 Baca dulu sesuai kebutuhan, jangan semuanya:
 - [docs/PRODUK.md](docs/PRODUK.md): apa yang dibuat dan apa yang sengaja tidak.

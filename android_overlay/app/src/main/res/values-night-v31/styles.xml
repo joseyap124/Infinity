@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+: splash sistem memakai ikon app di atas latar krem. -->
+    <!-- Android 12+: splash sistem memakai toples koin di atas @color/ic_bg
+         (krem, atau gelap di mode gelap HP). -->
     <style name="LaunchTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/ic_bg</item>

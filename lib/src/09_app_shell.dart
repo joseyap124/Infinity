@@ -128,7 +128,7 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Infinity',
+      title: 'Kept',
       debugShowCheckedModeBanner: false,
       theme: _theme(),
       builder: (context, child) => ValueListenableBuilder<double>(
@@ -468,9 +468,10 @@ class _RootPageState extends State<RootPage> with WidgetsBindingObserver {
         if (store.dataLocked) {
           return DataLockedScreen(onRetry: _retryLoad, onFresh: _freshStart);
         }
-        // Data belum terbaca: layar polos krem, senada splash bawaan Android.
+        // Data belum terbaca: layar polos senada splash bawaan Android
+        // (krem, atau gelap kalau HP memakai mode gelap).
         if (!store.loaded) {
-          return const ColoredBox(color: kSplashCream);
+          return ColoredBox(color: systemSplashBg(context));
         }
         // Animasi pembuka sesuai pilihan: sekali saja (bawaan), tiap buka, atau mati.
         final sm = store.settings.splashMode;

@@ -30,7 +30,7 @@ String _pdfAscii(String s) {
 
 /// PDF 1.4 satu gambar penuh per halaman. [pageW] x [pageH] dalam poin.
 Uint8List buildImagePdf(List<PdfPageImage> pages,
-    {String title = 'Infinity', double pageW = 595, double pageH = 842}) {
+    {String title = 'Kept', double pageW = 595, double pageH = 842}) {
   final out = BytesBuilder();
   final n = pages.length;
   final total = 3 + 3 * n; // katalog, daftar halaman, 3 per halaman, info
@@ -65,7 +65,7 @@ Uint8List buildImagePdf(List<PdfPageImage> pages,
   }
   final info = total;
   begin(info);
-  s('<< /Title (${_pdfAscii(title)}) /Producer (Infinity) >>\nendobj\n');
+  s('<< /Title (${_pdfAscii(title)}) /Producer (Kept) >>\nendobj\n');
   final xref = out.length;
   s('xref\n0 ${total + 1}\n0000000000 65535 f \n');
   for (var id = 1; id <= total; id++) {
@@ -247,7 +247,7 @@ Future<Uint8List> buildMonthReportPdf(MonthReportData d,
     {bool withTransactions = true}) async {
   final store = d.store;
   final label = DateFormat('MMMM yyyy', gDateLoc).format(d.month);
-  final pg = _ReportPager('Infinity · $label');
+  final pg = _ReportPager('Kept · $label');
   const mx = _ReportPager.mx;
   const cw = _ReportPager.w - mx * 2;
   String dmy(DateTime x) => DateFormat('d MMM yyyy', gDateLoc).format(x);
@@ -405,7 +405,7 @@ Future<Uint8List> buildMonthReportPdf(MonthReportData d,
 
   final pages = await pg.finish();
   return buildImagePdf(pages,
-      title: 'Infinity laporan ${DateFormat('yyyy-MM').format(d.month)}');
+      title: 'Kept laporan ${DateFormat('yyyy-MM').format(d.month)}');
 }
 
 Future<void> showMonthPdfSheet(

@@ -488,7 +488,7 @@ class _InstallmentsPageState extends State<InstallmentsPage> {
               ],
               const SizedBox(height: 8),
               Text(
-                  'Infinity tidak mengambil data dari Shopee atau aplikasi lain. Kamu yang mengisi, dan app mengingatkan tiap jatuh tempo. "Tandai dibayar" mencatat pengeluaran dari akun yang kamu pilih.',
+                  'Kept tidak mengambil data dari Shopee atau aplikasi lain. Kamu yang mengisi, dan app mengingatkan tiap jatuh tempo. "Tandai dibayar" mencatat pengeluaran dari akun yang kamu pilih.',
                   style: TextStyle(fontSize: 12, color: C.muted)),
             ],
           ),
@@ -998,7 +998,7 @@ class _InstallmentEditorSheetState extends State<InstallmentEditorSheet> {
                     : tr('Tagihan pertama {0}, lunas {1}.', [_instDate(d.dueOf(0)), _instDate(d.lastDue)]),
                 style: TextStyle(fontSize: 12.5, height: 1.4, color: C.muted)),
           Text(
-              'Infinity tidak mengambil data dari Shopee. Kamu yang mengisi, dan app mengingatkan tiap jatuh tempo.',
+              'Kept tidak mengambil data dari Shopee. Kamu yang mengisi, dan app mengingatkan tiap jatuh tempo.',
               style: TextStyle(fontSize: 12.5, height: 1.4, color: C.muted)),
           if (_error != null) ...[
             const SizedBox(height: 8),

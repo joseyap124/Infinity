@@ -65,7 +65,7 @@ class _DataLockedScreenState extends State<DataLockedScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(tr('Mulai dari awal?')),
         content: Text(tr(
-            'Infinity akan mulai kosong. File data yang tidak bisa dibuka disimpan terpisah di HP ini, tidak dihapus. Setelah itu pulihkan dari file backup lewat Beranda, gerigi, Backup & pindah HP, Pulihkan.')),
+            'Kept akan mulai kosong. File data yang tidak bisa dibuka disimpan terpisah di HP ini, tidak dihapus. Setelah itu pulihkan dari file backup lewat Beranda, gerigi, Backup & pindah HP, Pulihkan.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -96,7 +96,7 @@ class _DataLockedScreenState extends State<DataLockedScreen> {
                     const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
             Text(
-                tr('Infinity gagal membaca kunci data di HP ini. Datamu belum diubah dan masih tersimpan. Coba lagi dulu, kegagalan seperti ini sering hanya sesaat.'),
+                tr('Kept gagal membaca kunci data di HP ini. Datamu belum diubah dan masih tersimpan. Coba lagi dulu, kegagalan seperti ini sering hanya sesaat.'),
                 style: TextStyle(fontSize: 15, height: 1.4, color: C.muted)),
             const SizedBox(height: 10),
             Text(

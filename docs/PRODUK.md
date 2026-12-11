@@ -1,4 +1,4 @@
-# Infinity: dokumen produk
+# Kept (dulu Infinity): dokumen produk
 
 Dokumen ini menjawab "apa yang dibuat, untuk siapa, dan apa yang sengaja tidak dibuat". Isinya diambil dari README, CHANGELOG, dan keputusan yang sudah dibuat di percakapan pengembangan. Daftar fitur lengkap ada di [README](../README.md), jadi tidak diulang di sini.
 

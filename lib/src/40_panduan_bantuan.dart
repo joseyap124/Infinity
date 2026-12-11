@@ -51,7 +51,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (logo)
-            const AnimatedInfinityLogo(size: 104)
+            const AnimatedKeptLogo(size: 104)
           else
             CatIcon(icon: icon, color: color, size: 96),
           const SizedBox(height: 20),
@@ -104,7 +104,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     logo: true,
                     icon: Icons.savings_rounded,
                     color: C.accentDark,
-                    title: 'Selamat datang di Infinity',
+                    title: 'Selamat datang di Kept',
                     body:
                         'Catatan keuangan yang sepenuhnya offline: data hanya ada di HP ini, terenkripsi, dan app tidak punya izin internet.\n\n'
                         'Catat pemasukan, pengeluaran, dan transfer antar akun. Beranda langsung menunjukkan berapa yang aman dibelanjakan hari ini dan hal yang perlu perhatian.',
@@ -126,7 +126,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     color: C.amberDark,
                     title: 'Catat otomatis (opsional)',
                     body:
-                        'Infinity bisa membaca notifikasi bank & e-wallet (GoPay, BCA, SeaBank, dll.) lalu mencatat transaksinya. Notifikasi dibaca di HP ini saja.\n\n'
+                        'Kept bisa membaca notifikasi bank & e-wallet (GoPay, BCA, SeaBank, dll.) lalu mencatat transaksinya. Notifikasi dibaca di HP ini saja.\n\n'
                         'Di Android 13+, aktifkan sekali, lalu buka Info aplikasi → ⋮ → Izinkan setelan terbatas, dan aktifkan lagi. Panduannya ada di halaman Catat Otomatis.',
                     actions: [
                       _action('Buka catat otomatis', Icons.bolt_rounded,
@@ -188,8 +188,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
 /// Langkah pindah HP (dipakai di Bantuan dan Backup & Pulihkan).
 const List<String> kMoveSteps = [
   'Di HP lama: Beranda → gerigi → Backup & pindah HP. Atur kata sandi backup kalau belum, lalu tekan "Simpan backup ke Drive…" (atau "Backup sekarang" lalu kirim file .infb dari folder Download/Infinity ke HP baru).',
-  'Di HP baru: pasang APK Infinity versi terbaru dari halaman Releases.',
-  'Buka Infinity → Beranda → gerigi → Backup & pindah HP → "Pulihkan dari file", pilih file .infb, masukkan kata sandi backup.',
+  'Di HP baru: pasang APK Kept versi terbaru dari halaman Releases.',
+  'Buka Kept → Beranda → gerigi → Backup & pindah HP → "Pulihkan dari file", pilih file .infb, masukkan kata sandi backup.',
   'Atur ulang PIN, sidik jari, dan izin Catat Otomatis di HP baru (setelan keamanan sengaja tidak ikut backup).',
   'Cek saldo tiap akun. Kalau sudah cocok, data di HP lama boleh dihapus.',
 ];
@@ -201,6 +201,8 @@ class _Faq {
 }
 
 const List<_Faq> _faqs = [
+  _Faq('Kenapa namanya sekarang Kept?',
+      'Infinity berganti nama jadi Kept sejak v7.4.0, dengan logo toples koin: uang yang kamu simpan. Datamu, PIN, dan pengaturan tetap sama, dan versi baru dipasang di atas versi lama seperti biasa. Folder backup sengaja tetap Download/Infinity supaya backup lama tetap ditemukan.'),
   _Faq('Apa arti "Aman dibelanjakan hari ini"?',
       'Kalau anggaran bulanan diatur: sisa anggaran dibagi sisa hari. Kalau belum: saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, setoran target tabungan, dan tagihan berulang sampai akhir bulan keuangan, lalu dibagi sisa hari. Ketuk kartunya untuk melihat rinciannya. Akun tabungan bisa dikecualikan lewat edit akun.'),
   _Faq('Beli sesuatu yang disengaja, apa harus membuat hari itu "lewat jatah"?',
@@ -214,7 +216,7 @@ const List<_Faq> _faqs = [
   _Faq('Memilih kategori lebih cepat',
       'Di atas tombol angka ada lima kategori yang paling sering kamu pakai. Ketuk salah satunya untuk mengganti kategori, atau "Semua" untuk daftar lengkap: grup di kiri, sub-nya di kanan. Tahan kategori di deretan itu untuk menyematkannya (pin) supaya selalu muncul. Chip nominal yang biasa dipakai bisa dinyalakan di Beranda → gerigi → Preferensi → Fitur → Nominal biasa.'),
   _Faq('Kategori terisi sendiri',
-      'Kalau judul yang sama (mis. "Kopi Kenangan") sudah minimal 2 kali kamu taruh di kategori yang sama, Infinity memilih kategori itu otomatis, termasuk untuk notifikasi. Kategori yang kamu pilih sendiri tidak pernah ditimpa.'),
+      'Kalau judul yang sama (mis. "Kopi Kenangan") sudah minimal 2 kali kamu taruh di kategori yang sama, Kept memilih kategori itu otomatis, termasuk untuk notifikasi. Kategori yang kamu pilih sendiri tidak pernah ditimpa.'),
   _Faq('Cara mencari transaksi',
       'Ketik beberapa kata sekaligus (semua harus cocok): "kopi gopay". Saring nominal dengan ">50rb", "<20000", ">=1jt". Pakai pilihan di bawah kolom cari untuk jenis dan waktu. Total hasil tampil di atas daftar.'),
   _Faq('Satu belanja, beberapa kategori',
@@ -222,17 +224,17 @@ const List<_Faq> _faqs = [
   _Faq('Huruf terlalu kecil',
       'Beranda → gerigi → Preferensi → Tampilan → Ukuran huruf: Besar atau Sangat besar. Ini dikalikan dengan ukuran huruf HP, dibatasi supaya tampilan tidak berantakan.'),
   _Faq('Catat otomatis tidak jalan',
-      '1) Pastikan izin akses notifikasi aktif (Beranda → gerigi → Preferensi → Catat otomatis). Di Android 13+ perlu "Izinkan setelan terbatas" di Info aplikasi. 2) Di Xiaomi/Oppo/Vivo/Realme, atur Baterai Infinity ke "Tanpa batasan" dan izinkan Mulai otomatis. 3) Beri nama akun yang memuat nama aplikasinya ("GoPay", "BCA"). 4) Notifikasi yang tidak yakin akunnya masuk ke kartu "Dari Notifikasi" di Beranda untuk dicek.'),
+      '1) Pastikan izin akses notifikasi aktif (Beranda → gerigi → Preferensi → Catat otomatis). Di Android 13+ perlu "Izinkan setelan terbatas" di Info aplikasi. 2) Di Xiaomi/Oppo/Vivo/Realme, atur Baterai Kept ke "Tanpa batasan" dan izinkan Mulai otomatis. 3) Beri nama akun yang memuat nama aplikasinya ("GoPay", "BCA"). 4) Notifikasi yang tidak yakin akunnya masuk ke kartu "Dari Notifikasi" di Beranda untuk dicek.'),
   _Faq('Nominal dari notifikasi salah',
-      'Pembacaan notifikasi memakai pola umum dan bisa meleset untuk format bank tertentu. Koreksi transaksinya, lalu kirim contoh teks notifikasinya (tanpa nomor rekening) ke yang merawat Infinity supaya polanya diperbaiki.'),
+      'Pembacaan notifikasi memakai pola umum dan bisa meleset untuk format bank tertentu. Koreksi transaksinya, lalu kirim contoh teks notifikasinya (tanpa nomor rekening) ke yang merawat Kept supaya polanya diperbaiki.'),
   _Faq('Bagaimana backup bekerja?',
-      'Setiap hari (kalau ada perubahan) Infinity menyimpan backup ke Download/Infinity ($kKeepBackups terakhir disimpan). Dengan kata sandi backup, file berformat .infb terkunci AES-256 dan ikut menyimpan foto struk. Simpan juga salinan ke Google Drive lewat tombol "Simpan backup ke Drive…" seminggu sekali; Infinity mengingatkan kalau sudah lewat 7 hari. Tanpa kata sandi itu, backup .infb tidak bisa dibuka siapa pun.'),
+      'Setiap hari (kalau ada perubahan) Kept menyimpan backup ke Download/Infinity ($kKeepBackups terakhir disimpan). Dengan kata sandi backup, file berformat .infb terkunci AES-256 dan ikut menyimpan foto struk. Simpan juga salinan ke Google Drive lewat tombol "Simpan backup ke Drive…" seminggu sekali; Kept mengingatkan kalau sudah lewat 7 hari. Tanpa kata sandi itu, backup .infb tidak bisa dibuka siapa pun.'),
   _Faq('Update app tanpa kehilangan data',
       'Pasang APK versi baru langsung di atas versi lama. Jangan uninstall dulu: uninstall menghapus semua data di HP.'),
   _Faq('Lupa PIN',
       'Kalau sidik jari/wajah aktif, pakai itu lalu ganti PIN di Keamanan. Kalau tidak, PIN tidak bisa dibuka; satu-satunya jalan adalah hapus data app (Info aplikasi → Penyimpanan → Hapus data) lalu pulihkan dari backup. Karena itu backup rutin penting.'),
   _Faq('Kurs mata uang asing',
-      'Kurs tidak update otomatis karena Infinity tidak memakai internet. Cek kurs di app bank atau bi.go.id sebulan sekali, lalu ubah di Beranda → gerigi → Preferensi → Mata uang & kurs. Kalau kurs sudah lebih dari 30 hari, muncul pengingat di Beranda.'),
+      'Kurs tidak update otomatis karena Kept tidak memakai internet. Cek kurs di app bank atau bi.go.id sebulan sekali, lalu ubah di Beranda → gerigi → Preferensi → Mata uang & kurs. Kalau kurs sudah lebih dari 30 hari, muncul pengingat di Beranda.'),
   _Faq('Kenapa tidak ada sinkron cloud atau login bank?',
       'Supaya data keuangan tidak pernah keluar dari HP. Untuk cadangan, pakai backup terkunci ke Google Drive.'),
   _Faq('Ada yang aneh atau error',
@@ -250,7 +252,7 @@ class HelpPage extends StatelessWidget {
       body: ListView(
         padding: pagePad(context, 32),
         children: [
-          const Center(child: AnimatedInfinityLogo(size: 88)),
+          const Center(child: AnimatedKeptLogo(size: 88)),
           const SizedBox(height: 12),
           AppCard(
             child: Column(

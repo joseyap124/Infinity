@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ikon status bar: pita ∞ dengan koin di ujung kanan (hanya bentuk, satu warna). -->
+<!-- Ikon status bar: toples koin Kept (hanya bentuk, satu warna). Nama file tetap. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="256" android:viewportHeight="256">
     <path
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="28"
-        android:strokeLineJoin="round"
-        android:strokeLineCap="round"
+        android:strokeWidth="16"
         android:fillColor="#00000000"
-        android:pathData="M60,128 C60,72 104,72 128,128 C152,184 196,184 196,128 C196,72 152,72 128,128 C104,184 60,184 60,128 Z" />
+        android:pathData="M100,94 H156 A30,30 0 0 1 186,124 V188 A30,30 0 0 1 156,218 H100 A30,30 0 0 1 70,188 V124 A30,30 0 0 1 100,94 Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M166,128 a30,30 0 1,0 60,0 a30,30 0 1,0 -60,0 z" />
+        android:pathData="M93,48 H163 A9,9 0 0 1 172,57 V71 A9,9 0 0 1 163,80 H93 A9,9 0 0 1 84,71 V57 A9,9 0 0 1 93,48 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M86,182 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0 z M134,182 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0 z M110,146 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0 z" />
 </vector>

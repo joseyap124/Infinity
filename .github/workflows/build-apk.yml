@@ -106,16 +106,16 @@ jobs:
       - name: Ganti nama APK
         run: |
           V=${{ steps.ver.outputs.version }}
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "Infinity-v$V.apk"
-          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "Infinity-v$V-hp-lama-32bit.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "Kept-v$V.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "Kept-v$V-hp-lama-32bit.apk"
 
       - name: Pastikan APK tanpa izin internet + library rata 16 KB
         shell: bash
         run: |
           set -o pipefail
-          python3 tool/check_apk.py Infinity*.apk | tee -a "$RUNNER_TEMP/build.txt"
+          python3 tool/check_apk.py Kept*.apk | tee -a "$RUNNER_TEMP/build.txt"
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-          for f in Infinity*.apk; do
+          for f in Kept*.apk; do
             "$AAPT" dump permissions "$f" | tee -a "$RUNNER_TEMP/build.txt"
             if "$AAPT" dump permissions "$f" | grep -q "android.permission.INTERNET"; then
               echo "GAGAL: $f punya izin INTERNET" | tee -a "$RUNNER_TEMP/build.txt"
@@ -126,17 +126,17 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: infinity-apk
-          path: Infinity*.apk
+          path: Kept*.apk
 
       - name: Terbitkan APK di halaman Releases
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: v${{ steps.ver.outputs.version }}
-          name: Infinity v${{ steps.ver.outputs.version }}
+          name: Kept v${{ steps.ver.outputs.version }}
           body_path: ${{ runner.temp }}/notes.md
           files: |
-            Infinity-v${{ steps.ver.outputs.version }}.apk
-            Infinity-v${{ steps.ver.outputs.version }}-hp-lama-32bit.apk
+            Kept-v${{ steps.ver.outputs.version }}.apk
+            Kept-v${{ steps.ver.outputs.version }}-hp-lama-32bit.apk
 
       # Kalau gagal, simpan log ke branch ci-logs supaya bisa dibaca lewat git.
       - name: Simpan log kegagalan

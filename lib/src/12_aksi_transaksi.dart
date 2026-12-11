@@ -101,7 +101,7 @@ Transaction _commitNewTx(BuildContext context, AppStore store, FormResult r,
         2,
         'Anggaran ${st.budgetPeriod.current}: ${status.message}',
         st.notifHideAmounts
-            ? 'Buka Infinity untuk lihat sisa anggaran.'
+            ? 'Buka Kept untuk lihat sisa anggaran.'
             : 'Sisa ${money(st.globalBudget - spent)} dari ${money(st.globalBudget)}.'));
   }
   // Catat cepat langsung simpan: beri kesempatan membatalkan.
