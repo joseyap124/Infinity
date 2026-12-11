@@ -36,11 +36,18 @@ def literals(src):
         else: merged.append((a,b,t))
     return [t for _,_,t in merged]
 import glob
-used=set()
+used=set();corpus=[]
 for f in glob.glob(os.path.join(ROOT,'lib','**','*.dart'),recursive=True)+glob.glob(os.path.join(ROOT,'tests','*.dart')):
     if re.search(r'4[89]_terjemahan',f): continue
-    used.update(literals(open(f,encoding='utf-8').read()))
-drop=[k for k in T if k not in used]
+    src=open(f,encoding='utf-8').read()
+    used.update(literals(src));corpus.append(src)
+corpus='\n'.join(corpus)
+def in_source(k):
+    # Teks di dalam interpolasi ('${tr('...')}') tidak terbaca oleh literals();
+    # cari bentuk tertulisnya langsung di kode.
+    e=k.replace('\\','\\\\').replace('\n','\\n').replace('$','\\$')
+    return ("'"+e.replace("'","\\'")+"'") in corpus or ('"'+e.replace('"','\\"')+'"') in corpus
+drop=[k for k in T if k not in used and not in_source(k)]
 if len(drop)>len(T)*0.4:
     sys.exit(f'BERHENTI: {len(drop)} dari {len(T)} kunci tidak ditemukan di kode; cek dulu')
 for k in drop: del T[k]

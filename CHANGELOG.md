@@ -19,7 +19,7 @@ Tulisan di seluruh app dirapikan mengikuti panduan baru [docs/TULISAN.md](docs/T
 - **Teks yang belum pernah diterjemahkan** sekarang punya English dan 中文: seluruh halaman Catat otomatis, panduan pertama kali, beberapa jawaban Bantuan, langkah impor Money Manager, Jejak penyimpanan, dan judul bagian laporan PDF.
 
 ### Dihapus
-- 483 entri terjemahan yang tidak lagi dipakai (sisa fitur yang dihapus dan teks yang sudah diganti). `tool/i18n/gen.py` sekarang membuangnya sendiri.
+- 466 entri terjemahan yang tidak lagi dipakai (sisa fitur yang dihapus dan teks yang sudah diganti). `tool/i18n/gen.py` sekarang membuangnya sendiri.
 
 ### Belum terbukti
 - Belum dilihat di HP. Sudah dipotret dari versi web (lihat halaman sebelum-sesudah). Yang perlu dicek di HP: teks yang lebih panjang atau lebih pendek tidak terpotong di kartu utama dan di daftar Pengaturan, terutama dalam English dan 中文; notifikasi pengingat tanpa emoji; nama di widget.
