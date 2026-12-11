@@ -116,6 +116,7 @@ part 'src/62_laporan_pdf.dart';
 part 'src/64_kalender_kalau.dart';
 part 'src/66_tinjauan_mingguan.dart';
 part 'src/67_logo_gerak.dart';
+part 'src/68_pratinjau_web.dart';
 // WIDGET-IMPORTS-END
 
 void main() {

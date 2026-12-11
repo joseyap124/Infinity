@@ -4101,4 +4101,36 @@ void main() {
       expect(back.accounts.length, st.accounts.length);
     });
   });
+
+  group('Pratinjau web (v7.4.1)', () {
+    test('contoh mengisi data hanya kalau belum ada transaksi', () {
+      final s = AppStore()..clearAll();
+      expect(applyWebPreview(s, const {}), isFalse);
+      expect(s.transactions, isEmpty);
+      expect(applyWebPreview(s, const {'contoh': ''}), isTrue);
+      expect(s.transactions, isNotEmpty);
+      expect(s.settings.onboarded, isTrue);
+      final n = s.transactions.length;
+      // data yang sudah ada tidak pernah ditimpa
+      expect(applyWebPreview(s, const {'contoh': ''}), isFalse);
+      expect(s.transactions.length, n);
+    });
+
+    test('tema dan bahasa dari alamat, nilai asing diabaikan', () {
+      final s = AppStore()..clearAll();
+      expect(applyWebPreview(s, const {'tema': 'gelap', 'bahasa': 'en'}), isTrue);
+      expect(s.settings.themeMode, 'dark');
+      expect(s.settings.lang, 'en');
+      expect(applyWebPreview(s, const {'tema': 'ungu', 'bahasa': 'fr'}), isFalse);
+      expect(s.settings.themeMode, 'dark');
+      expect(s.settings.lang, 'en');
+      applyWebPreview(s, const {'tema': 'terang', 'bahasa': 'zh'});
+      expect(s.settings.themeMode, 'light');
+      expect(s.settings.lang, 'zh');
+    });
+
+    test('penanda penulis jejak di HP tetap berbentuk p<pid>', () {
+      expect(DataFile.who, startsWith('p'));
+    });
+  });
 }

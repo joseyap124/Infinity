@@ -637,7 +637,7 @@ class DataFile {
   /// dua proses; kalau sama, dua objek di app yang sama (lihat penanda
   /// salinan di baris simpan).
   static final String who =
-      'p$pid.${math.Random().nextInt(0xFFFF).toRadixString(36)}';
+      '${kIsWeb ? 'web' : 'p$pid'}.${math.Random().nextInt(0xFFFF).toRadixString(36)}';
 
   static void jot(String msg) {
     final t = DateTime.now();

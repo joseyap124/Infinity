@@ -193,6 +193,7 @@ class _RootPageState extends State<RootPage> with WidgetsBindingObserver {
   Future<void> _init() async {
     await store.load();
     if (store.dataLocked) return;
+    if (kIsWeb) applyWebPreview(store, Uri.base.queryParameters);
     await _afterLoad();
   }
 
