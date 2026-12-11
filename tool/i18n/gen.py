@@ -41,7 +41,7 @@ for f in glob.glob(os.path.join(ROOT,'lib','**','*.dart'),recursive=True)+glob.g
     if re.search(r'4[89]_terjemahan',f): continue
     src=open(f,encoding='utf-8').read()
     used.update(literals(src));corpus.append(src)
-corpus='\n'.join(corpus)
+corpus='\n'.join(l for c in corpus for l in c.split('\n') if not l.lstrip().startswith('//'))
 def in_source(k):
     # Teks di dalam interpolasi ('${tr('...')}') tidak terbaca oleh literals();
     # cari bentuk tertulisnya langsung di kode.
