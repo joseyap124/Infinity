@@ -38,7 +38,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:contentDescription="Template"
+        android:contentDescription="Catat cepat"
         android:padding="12dp"
         android:src="@drawable/qb_template" />
 

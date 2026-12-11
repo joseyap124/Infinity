@@ -350,7 +350,8 @@ extension MonthRecapStore on AppStore {
           AdviceLevel.info,
           Icons.track_changes_rounded,
           tr('Belum ada anggaran bulanan'),
-          tr('Dari {0} bulan terakhir, anggaran yang realistis sekitar {1}. Pasang di Anggaran supaya "Aman dibelanjakan" ikut menjaga.', [n, money(niceRound(avgExp))])));
+          tr('Dari {0} bulan terakhir, anggaran yang realistis sekitar {1}. Pasang di '
+             'Anggaran supaya jatah harian ikut menjaga.', [n, money(niceRound(avgExp))])));
     }
   }
 

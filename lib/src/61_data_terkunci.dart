@@ -117,7 +117,7 @@ class _DataLockedScreenState extends State<DataLockedScreen> {
             ],
             const SizedBox(height: 24),
             PrimaryButton(
-              label: _busy ? 'Memeriksa...' : 'Coba lagi',
+              label: _busy ? 'Memeriksa…' : 'Coba lagi',
               icon: Icons.refresh_rounded,
               onPressed: _busy ? null : _retry,
             ),

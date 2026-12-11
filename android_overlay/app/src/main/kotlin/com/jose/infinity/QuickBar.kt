@@ -43,7 +43,7 @@ object QuickBar {
             if (nm.getNotificationChannel(OLD_CHANNEL) != null) nm.deleteNotificationChannel(OLD_CHANNEL)
             if (nm.getNotificationChannel(CHANNEL) == null) {
                 val ch = NotificationChannel(CHANNEL, "Pintasan Kept", NotificationManager.IMPORTANCE_DEFAULT)
-                ch.description = "Ikon Riwayat, Cari, Template, Tambah di panel notifikasi"
+                ch.description = "Ikon Riwayat, Cari, Catat cepat, Tambah di panel notifikasi"
                 ch.setShowBadge(false)
                 ch.setSound(null, null)
                 ch.enableVibration(false)

@@ -382,7 +382,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
     if (amount == null) {
       setState(() {
         _info = null;
-        _error = 'Tidak ketemu nominal (Rp ...) di teks yang disalin.';
+        _error = 'Tidak ketemu nominal (Rp …) di teks yang disalin.';
       });
       return;
     }
@@ -451,7 +451,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
     double? toAmount;
 
     if (amount <= 0) {
-      err = 'Nominal harus lebih dari 0 ya 🙏';
+      err = 'Nominal harus lebih dari 0.';
     } else if (_type == TxType.transfer && _fromId == _toId) {
       err = 'Akun asal dan tujuan tidak boleh sama. Tambah akun lain dulu kalau baru punya satu.';
     } else if (_type != TxType.transfer && _categoryId == null) {
@@ -566,7 +566,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
       case FormMode.recurring:
         return widget.isEditing ? 'Edit transaksi berulang' : 'Transaksi berulang';
       case FormMode.template:
-        return widget.isEditing ? 'Edit template' : 'Template baru';
+        return widget.isEditing ? 'Edit catat cepat' : 'Catat cepat baru';
     }
   }
 
@@ -1850,7 +1850,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                     ),
                     if (store.templates.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text('Pakai template',
+                      Text('Pakai catat cepat',
                           style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -1883,7 +1883,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       },
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
-                      title: const Text('Simpan juga sebagai template catat cepat',
+                      title: const Text('Simpan juga ke Catat cepat',
                           style: TextStyle(fontSize: 13.5)),
                     ),
                   ],
@@ -3134,7 +3134,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 onChanged: (v) => setState(() => _saveTemplate = v ?? false),
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
-                title: const Text('Simpan juga sebagai template catat cepat',
+                title: const Text('Simpan juga ke Catat cepat',
                     style: TextStyle(fontSize: 13.5)),
               ),
             if (_error != null) ...[

@@ -116,11 +116,13 @@ Future<void> confirmResetAll(BuildContext context, AppStore store) async {
   final ok = await typedConfirmDialog(context,
       title: 'Reset semua data?',
       message:
-          'Semua transaksi, akun tambahan, template, budget, dan jadwal berulang akan dihapus permanen. Akun dasar dibuat ulang dengan saldo 0. PIN dan pengaturan keamanan tetap.\n\nSalin backup dulu kalau masih perlu.',
+          'Semua transaksi, akun tambahan, catat cepat, anggaran, dan transaksi '
+          'berulang akan dihapus permanen. Akun dasar dibuat ulang dengan saldo 0. '
+          'PIN dan pengaturan keamanan tetap.\n\nBuat backup dulu kalau masih perlu.',
       confirmLabel: 'Reset');
   if (!ok || !context.mounted) return;
   store.clearAll();
-  snack(context, 'Semua data dihapus. Mulai dari nol 🌱');
+  snack(context, 'Semua data dihapus. Mulai dari nol.');
 }
 
 /// Padding isi halaman. Android 15+ menggambar app sampai ke balik tombol

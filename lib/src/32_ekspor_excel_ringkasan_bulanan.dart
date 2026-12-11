@@ -333,7 +333,7 @@ class _ExportExcelCardState extends State<ExportExcelCard> {
     if (!mounted) return;
     setState(() => _busy = false);
     snack(context,
-        ok ? 'Excel tersimpan di Download/Infinity 📊' : 'Gagal menyimpan file Excel.');
+        ok ? 'Excel tersimpan di Download/Infinity ✅' : 'Gagal menyimpan file Excel.');
   }
 
   @override
@@ -363,7 +363,7 @@ class _ExportExcelCardState extends State<ExportExcelCard> {
           OutlinedButton.icon(
             onPressed: _busy ? null : _export,
             icon: const Icon(Icons.table_view_rounded),
-            label: Text(_busy ? 'Menyimpan...' : 'Ekspor .xlsx'),
+            label: Text(_busy ? 'Menyimpan…' : 'Ekspor .xlsx'),
             style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(

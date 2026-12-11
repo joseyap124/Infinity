@@ -112,6 +112,8 @@ Gambar maskot dan paket gaya dihapus di v7.2.0 (`63_gaya_ikon.dart`, `65_motif_i
 - Membuat ulang: `cd tool/i18n && python3 gen.py $(ls tr*.py | sed 's/\.py//' | sort -V | tr '\n' ' ')`. Ini menimpa `48_terjemahan_en.dart` dan `49_terjemahan_zh.dart`.
 - `missing.py` tidak bisa dipercaya sepenuhnya (kadang menampilkan teks yang sudah diterjemahkan). Cara memeriksa yang lebih aman: cari teks barunya langsung di `tr*.py`.
 - Teks tanpa terjemahan tampil dalam bahasa Indonesia, jadi kekurangan terjemahan tidak merusak layar.
+- Sejak v7.5.0 `gen.py` hanya menulis kunci yang muncul sebagai teks literal di `lib/` (selain file terjemahan) atau `tests/`. Kunci teks yang sudah diganti terbuang sendiri; kalau lebih dari 40% kunci akan terbuang, `gen.py` berhenti supaya dicek dulu. Teks yang dirakit saat berjalan (bukan literal) tidak bisa punya terjemahan, jadi selalu tulis `tr('... {0} ...', [x])`.
+- Istilah dan gaya tulisan: [TULISAN](TULISAN.md).
 
 ## Tes dan CI
 

@@ -459,14 +459,15 @@ class _MoneyManagerImportPageState extends State<MoneyManagerImportPage> {
                 const SectionTitle('Cara ekspor dari Money Manager'),
                 const SizedBox(height: 6),
                 Text(
-                    '1. Buka Money Manager > Lainnya > Backup > Ekspor ke Excel.\n'
-                    '2. Pilih rentang tanggal, simpan file .xlsx.\n'
-                    '3. Kembali ke sini, tekan Pilih file.\n\n'
-                    'Akun dan kategori dicocokkan otomatis berdasarkan nama. Yang belum ada akan dibuat. Import file yang sama dua kali aman: transaksi yang sudah ada dilewati.',
+                    '1. Buka Money Manager > Lainnya > Backup > Ekspor ke Excel.\n2. Pilih '
+                    'rentang tanggal, simpan file .xlsx.\n3. Kembali ke sini, ketuk Pilih '
+                    'file.\n\nAkun dan kategori dicocokkan otomatis berdasarkan nama. Yang '
+                    'belum ada akan dibuat. Import file yang sama dua kali aman: transaksi '
+                    'yang sudah ada dilewati.',
                     style: TextStyle(fontSize: 13, color: C.muted, height: 1.4)),
                 const SizedBox(height: 12),
                 PrimaryButton(
-                  label: _busy ? 'Membaca file...' : 'Pilih file Excel',
+                  label: _busy ? 'Membaca file…' : 'Pilih file Excel',
                   icon: Icons.upload_file_rounded,
                   onPressed: _busy ? null : _pick,
                 ),

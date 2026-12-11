@@ -81,7 +81,7 @@ class AccountsPage extends StatelessWidget {
                 onPressed: () {
                   store.updateSettings((x) => x.defaultAccountId = a.id);
                   snack(context,
-                      tr('{0} jadi akun utama untuk transaksi baru ⭐', [a.name]));
+                      tr('{0} jadi akun utama untuk transaksi baru ✅', [a.name]));
                 },
                 icon: Icon(
                     store.defaultAccountId == a.id
@@ -373,7 +373,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
       if (txCount > 0)
         '$txCount transaksi di akun ini (termasuk transfer) ikut terhapus.',
       if (inUse && txCount == 0)
-        'Transaksi berulang/template yang memakai akun ini ikut terhapus.',
+        'Transaksi berulang dan catat cepat yang memakai akun ini ikut terhapus.',
     ];
     final ok = await confirmDialog(context,
         title: tr('Hapus akun "{0}"?', [a.name]),
@@ -538,7 +538,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
               contentPadding: EdgeInsets.zero,
               value: _excludeSafe,
               onChanged: (v) => setState(() => _excludeSafe = v),
-              title: const Text('Jangan hitung di "Aman dibelanjakan"',
+              title: const Text('Jangan hitung di jatah harian',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
               subtitle: Text(
                   'Untuk tabungan atau dana darurat. Transfer ke akun ini dari akun harian juga dihitung sebagai Tabungan di statistik.',
@@ -570,7 +570,9 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
           if (_type.isSavingsType) ...[
             const SizedBox(height: 6),
             Text(
-                'Akun tabungan, dana darurat, dan investasi otomatis dihitung sebagai tabungan: transfer ke sini dari akun harian masuk golongan Tabungan di statistik, dan saldonya tidak ikut "Aman dibelanjakan".',
+                'Akun tabungan, dana darurat, dan investasi otomatis dihitung sebagai '
+                'tabungan: transfer ke sini dari akun harian masuk golongan Tabungan di '
+                'statistik, dan saldonya tidak ikut dihitung di jatah harian.',
                 style: TextStyle(fontSize: 12, color: C.muted)),
           ],
           const SizedBox(height: 14),

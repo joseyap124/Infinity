@@ -314,7 +314,7 @@ class SecurityPage extends StatelessWidget {
         .push<String>(MaterialPageRoute(builder: (_) => const PinSetupPage()));
     if (p == null || !context.mounted) return;
     store.setPin(p);
-    snack(context, 'PIN aktif 🔒');
+    snack(context, 'PIN aktif ✅');
   }
 
   Future<void> _removePin(BuildContext context) async {
@@ -401,7 +401,7 @@ class SecurityPage extends StatelessWidget {
                           style: TextStyle(
                               fontWeight: FontWeight.w800, fontSize: 14)),
                       subtitle: Text(
-                          'Isi app disembunyikan di daftar aplikasi terbaru dan screenshot diblokir',
+                          'Isi aplikasi disembunyikan di daftar aplikasi terbaru dan screenshot diblokir',
                           style: TextStyle(fontSize: 12.5, color: C.muted)),
                       onChanged: (v) =>
                           store.updateSettings((x) => x.secureScreen = v),

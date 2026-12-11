@@ -11,13 +11,13 @@ class TemplatesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: pageBar('Template catat cepat'),
+      appBar: pageBar('Catat cepat'),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => openTemplateForm(context, store),
         backgroundColor: C.accentDark,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Template baru'),
+        label: const Text('Catat cepat baru'),
       ),
       body: ListenableBuilder(
         listenable: store,
@@ -25,13 +25,15 @@ class TemplatesPage extends StatelessWidget {
           padding: pagePad(context, 100),
           children: [
             Text(
-                'Untuk pengeluaran yang sering diulang. Ketuk template untuk mencatat (nominal, tanggal, dan jam masih bisa diubah sebelum simpan). Ketuk ⋮ untuk mengubah atau menghapus template.',
+                'Untuk pengeluaran yang sering diulang. Ketuk salah satunya untuk '
+                'mencatat (nominal, tanggal, dan jam masih bisa diubah sebelum simpan). '
+                'Ketuk ⋮ untuk mengubah atau menghapusnya.',
                 style: TextStyle(color: C.muted, fontSize: 13)),
             const SizedBox(height: 12),
             if (store.templates.isEmpty)
               const AppCard(
                   child: EmptyState(
-                      icon: Icons.bolt_rounded, title: 'Belum ada template'))
+                      icon: Icons.bolt_rounded, title: 'Belum ada catat cepat'))
             else
               for (final t in store.templates)
                 Padding(
@@ -81,8 +83,8 @@ class TemplatesPage extends StatelessWidget {
                               openTemplateForm(context, store, existing: t);
                             } else if (v == 'hapus') {
                               final ok = await confirmDialog(context,
-                                  title: 'Hapus template?',
-                                  message: tr('Template "{0}" akan dihapus. Transaksi yang sudah dicatat tidak ikut terhapus.', [t.title]),
+                                  title: 'Hapus catat cepat ini?',
+                                  message: tr('Catat cepat "{0}" akan dihapus. Transaksi yang sudah dicatat tidak ikut terhapus.', [t.title]),
                                   confirmLabel: 'Hapus',
                                   destructive: true);
                               if (ok) store.deleteTemplate(t.id);

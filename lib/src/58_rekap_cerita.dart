@@ -270,7 +270,7 @@ class _MonthStoryPageState extends State<MonthStoryPage> {
               ),
             const SizedBox(height: 6),
             PrimaryButton(
-              label: _busy ? 'Menyiapkan...' : 'Bagikan sebagai gambar',
+              label: _busy ? 'Menyiapkan…' : 'Bagikan sebagai gambar',
               icon: Icons.ios_share_rounded,
               onPressed: _busy ? null : _share,
             ),

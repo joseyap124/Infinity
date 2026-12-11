@@ -811,7 +811,7 @@ class DashboardTab extends StatelessWidget {
                                     ? 'Melewati jatah hari ini'
                                     : usedWhenZero != null
                                         ? 'Jatah hari ini'
-                                        : 'Aman dibelanjakan hari ini',
+                                        : 'Sisa jatah hari ini',
                                 style:
                                     TextStyle(fontSize: 12.5, color: C.muted)),
                           ),
@@ -1177,7 +1177,7 @@ class DashboardTab extends StatelessWidget {
                             label: tr('Urungkan'),
                             onPressed: () => store.allowCaptureApp(pkg)));
                   },
-                  child: const Text('Jangan tangkap app ini'),
+                  child: const Text('Jangan tangkap aplikasi ini'),
                 ),
               TextButton(
                 onPressed: () => store.dismissCapture(c.id),
@@ -1238,7 +1238,7 @@ class DashboardTab extends StatelessWidget {
                               Text(
                                 debt > 0
                                     ? tr('Jatuh tempo {0} · {1}', [DateFormat('d MMM', gDateLoc).format(due), days == 0 ? tr('hari ini') : tr('{0} hari lagi', [days])])
-                                    : 'Tidak ada tagihan 🎉',
+                                    : 'Tidak ada tagihan',
                                 style: TextStyle(
                                     fontSize: 12,
                                     color: debt > 0 && days <= 3
@@ -1354,7 +1354,7 @@ class DashboardTab extends StatelessWidget {
           const SizedBox(height: 12),
           if (status == null)
             Text(
-                'Belum ada batas anggaran. Ketuk kartu ini untuk pasang rem 🛑',
+                'Belum ada batas anggaran. Ketuk kartu ini untuk pasang rem.',
                 style: TextStyle(color: C.muted, fontSize: 13))
           else ...[
             Row(

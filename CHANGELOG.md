@@ -3,6 +3,27 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.5.0)
+
+Tulisan di seluruh app dirapikan mengikuti panduan baru [docs/TULISAN.md](docs/TULISAN.md) (empat keputusan Jose 11 Des: "Sisa jatah", "aplikasi", "Catat cepat", emoji dikurangi). Hitungan uang tidak berubah.
+
+### Diubah
+- **"Aman dibelanjakan hari ini" jadi "Sisa jatah hari ini"** di kartu utama Beranda, rinciannya, widget ("Sisa jatah · tanggal"), pengaturan akun ("Jangan hitung di jatah harian"), cicilan, dan Bantuan. Sebelumnya angka yang sama punya dua nama.
+- **Template jadi "Catat cepat"** di Pengaturan, halaman, form, konfirmasi, dan pesan hapus.
+- Istilah seragam: aplikasi (bukan app), anggaran (bukan budget), ketuk (bukan tekan), perbarui dan unggah, "aplikasi dihapus" (bukan di-uninstall), huruf kapital hanya di awal kalimat ("Mata uang & kurs", "Catat otomatis"), dan titik tiga "…".
+- **Emoji dikurangi**: pesan berhasil memakai ✅; emoji dihapus dari judul notifikasi pengingat, peringatan, status, dan keadaan kosong. Sapaan Beranda, pujian di rekap bulanan, dan nama kategori bawaan tetap.
+- Notifikasi anggaran lebih tenang: "Mulai menipis" dan "Sudah lewat batas" (dulu "Mulai Seret, Hati-hati! ⚠️" dan "Waduh, Rem Dulu, Jebol! 🚨").
+- Penjelasan yang terlalu panjang dipersingkat: backup otomatis, salinan harian, simpan ke Drive, catatan pengingat, Laporan error, dan panduan pertama kali.
+
+### Diperbaiki
+- **Teks yang belum pernah diterjemahkan** sekarang punya English dan 中文: seluruh halaman Catat otomatis, panduan pertama kali, beberapa jawaban Bantuan, langkah impor Money Manager, Jejak penyimpanan, dan judul bagian laporan PDF.
+
+### Dihapus
+- 483 entri terjemahan yang tidak lagi dipakai (sisa fitur yang dihapus dan teks yang sudah diganti). `tool/i18n/gen.py` sekarang membuangnya sendiri.
+
+### Belum terbukti
+- Belum dilihat di HP. Sudah dipotret dari versi web (lihat halaman sebelum-sesudah). Yang perlu dicek di HP: teks yang lebih panjang atau lebih pendek tidak terpotong di kartu utama dan di daftar Pengaturan, terutama dalam English dan 中文; notifikasi pengingat tanpa emoji; nama di widget.
+
 ## v7.4.1 (11 Des 2026)
 
 Perbaikan prototipe web, supaya tampilan bisa dibuka dan dipotret di browser sebelum rilis. Tidak ada perubahan yang terlihat di HP.

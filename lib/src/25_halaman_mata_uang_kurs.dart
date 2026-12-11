@@ -41,7 +41,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
     }
     widget.store.setRates(rates);
     Navigator.of(context).pop();
-    snack(context, 'Kurs disimpan 💱');
+    snack(context, 'Kurs disimpan ✅');
   }
 
   void _fillDefaults() {
@@ -50,7 +50,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
         e.value.text = rateToInput(kDefaultRates[e.key] ?? 1);
       }
     });
-    snack(context, tr('Diisi kurs BI {0}. Tekan Simpan Kurs.', [DateFormat('d MMM yyyy', gDateLoc).format(kDefaultRatesDate)]));
+    snack(context, tr('Diisi kurs BI {0}. Ketuk Simpan kurs.', [DateFormat('d MMM yyyy', gDateLoc).format(kDefaultRatesDate)]));
   }
 
   @override
@@ -59,7 +59,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
     final at = widget.store.settings.ratesUpdatedAt;
     final days = at == null ? null : DateTime.now().difference(at).inDays;
     return Scaffold(
-      appBar: pageBar('Mata Uang & Kurs'),
+      appBar: pageBar('Mata uang & kurs'),
       body: ListView(
         padding: pagePad(context, 32),
         children: [
@@ -73,7 +73,9 @@ class _CurrencyPageState extends State<CurrencyPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Kurs TIDAK update otomatis (Kept tanpa internet). Cek kurs terbaru di app bank atau bi.go.id sebulan sekali supaya total saldo, anggaran, dan statistik akurat.',
+                  'Kurs TIDAK diperbarui otomatis (Kept tanpa internet). Cek kurs terbaru '
+                  'di aplikasi bank atau bi.go.id sebulan sekali supaya total saldo, '
+                  'anggaran, dan statistik akurat.',
                   style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,

@@ -31,7 +31,7 @@ enum TxType {
 enum AccountType {
   ewallet('E-Wallet', Icons.account_balance_wallet_rounded),
   cash('Tunai', Icons.payments_rounded),
-  bank('Rekening Bank', Icons.account_balance_rounded),
+  bank('Rekening bank', Icons.account_balance_rounded),
   savings('Tabungan', Icons.savings_rounded),
   emergency('Dana Darurat', Icons.health_and_safety_rounded),
   credit('Kartu kredit', Icons.credit_card_rounded),
@@ -93,9 +93,9 @@ enum BudgetPeriod {
 enum FormMode { transaction, recurring, template }
 
 enum BudgetStatus {
-  safe('Aman Abis, Jajan Terus! 👌'),
-  tight('Mulai Seret, Hati-hati! ⚠️'),
-  broke('Waduh, Rem Dulu, Jebol! 🚨');
+  safe('Masih aman'),
+  tight('Mulai menipis'),
+  broke('Sudah lewat batas');
 
   const BudgetStatus(this.message);
   final String message;

@@ -111,7 +111,7 @@ extension DataHealth on AppStore {
         last == null
             ? 'Belum pernah backup'
             : 'Backup terakhir ${now.difference(last).inDays} hari lalu',
-        'Buka Backup & Pulihkan lalu tekan Backup sekarang. Simpan juga salinannya ke Google Drive.',
+        'Buka Backup & Pulihkan lalu ketuk Backup sekarang. Simpan juga salinannya ke Google Drive.',
       ));
     }
     // 7. Salinan di luar HP (Google Drive dll).
@@ -132,7 +132,7 @@ extension DataHealth on AppStore {
       out.add(HealthIssue(
         HealthLevel.warn,
         '${settings.droppedCaptures} notifikasi lama terbuang',
-        'Antrean "Perlu dicek" sempat penuh ($kMaxPendingCaptures). Cocokkan saldo dengan app bank kalau ada yang terlewat.',
+        'Antrean "Perlu dicek" sempat penuh ($kMaxPendingCaptures). Cocokkan saldo dengan aplikasi bank kalau ada yang terlewat.',
         fixLabel: 'Sudah dicek',
         fix: () => updateSettings((x) => x.droppedCaptures = 0),
       ));
@@ -149,7 +149,7 @@ extension DataHealth on AppStore {
       out.add(const HealthIssue(
         HealthLevel.warn,
         'Perubahan terakhir gagal disimpan',
-        'Buat backup sekarang dan kirim isi Laporan error. Jangan hapus app.',
+        'Buat backup sekarang dan kirim isi Laporan error. Jangan hapus aplikasi.',
       ));
     }
     return out;
@@ -217,7 +217,7 @@ class DataHealthPage extends StatelessWidget {
                         children: [
                           Text(
                               issues.isEmpty
-                                  ? 'Data sehat 👍'
+                                  ? 'Data sehat'
                                   : tr('{0} hal perlu dicek', [issues.length]),
                               style: const TextStyle(
                                   fontWeight: FontWeight.w900, fontSize: 16)),

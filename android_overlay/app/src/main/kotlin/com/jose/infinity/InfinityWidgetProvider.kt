@@ -35,7 +35,7 @@ class InfinityWidgetProvider : HomeWidgetProvider() {
             }
             val views = RemoteViews(context.packageName, R.layout.infinity_widget).apply {
                 setImageViewBitmap(R.id.w_ring, WidgetArt.ring(context, mood, ring, 256, theme, skin, skinPath))
-                setTextViewText(R.id.w_safe_label, widgetData.getString("w_safe_label", null) ?: "Aman dibelanjakan")
+                setTextViewText(R.id.w_safe_label, widgetData.getString("w_safe_label", null) ?: "Sisa jatah")
                 setTextViewText(R.id.w_safe, widgetData.getString("w_safe", null) ?: "Buka Kept")
                 setTextViewText(R.id.w_perday, widgetData.getString("w_perday", null) ?: "")
                 setTextViewText(R.id.w_balance, widgetData.getString("w_balance", null) ?: "")
@@ -66,7 +66,7 @@ class InfinityWidgetProvider : HomeWidgetProvider() {
         mood: String,
         ring: Int,
     ): RemoteViews = RemoteViews(context.packageName, R.layout.infinity_widget_clean).apply {
-        setTextViewText(R.id.c_label, d.getString("w_safe_label", null) ?: "Aman dibelanjakan")
+        setTextViewText(R.id.c_label, d.getString("w_safe_label", null) ?: "Sisa jatah")
         setTextViewText(R.id.c_safe, d.getString("w_safe", null) ?: "Buka Kept")
         setTextViewText(R.id.c_perday, d.getString("w_perday", null) ?: "")
         setTextViewText(R.id.c_balance, d.getString("w_balance", null) ?: "")

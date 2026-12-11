@@ -181,7 +181,7 @@ Future<void> editTx(BuildContext context, AppStore store, Transaction t) async {
   if (r == null || !context.mounted) return;
   store.upsertTransaction(
       r.draft.toTransaction(t.id, recurringId: t.recurringId));
-  snack(context, 'Transaksi diperbarui ✏️');
+  snack(context, 'Transaksi diperbarui ✅');
 }
 
 String _txAmountText(AppStore store, Transaction t) {
@@ -347,7 +347,7 @@ Future<void> openTxDetail(
           prefill: TxDraft.fromTransaction(t)..photos = []);
     case _DetailAction.copy:
       await Clipboard.setData(ClipboardData(text: txShareText(store, t)));
-      if (context.mounted) snack(context, 'Teks transaksi disalin 📋');
+      if (context.mounted) snack(context, 'Teks transaksi disalin ✅');
     case _DetailAction.delete:
       if (await confirmDeleteTx(context, store, t) && context.mounted) {
         deleteWithUndo(context, store, t);
@@ -398,7 +398,7 @@ Future<void> openRecurringForm(BuildContext context, AppStore store,
       context,
       created > 0
           ? tr('Tersimpan. {0} transaksi yang sudah jatuh tempo langsung dicatat.', [created])
-          : 'Transaksi berulang tersimpan 🔁');
+          : 'Transaksi berulang tersimpan ✅');
 }
 
 /// Template baru, atau edit template [existing] tanpa membuat yang baru.
@@ -413,10 +413,10 @@ Future<void> openTemplateForm(BuildContext context, AppStore store,
   if (r == null || !context.mounted) return;
   if (existing != null) {
     store.updateTemplate(r.draft.toTemplate(existing.id));
-    snack(context, 'Template diperbarui ⚡');
+    snack(context, 'Catat cepat diperbarui ✅');
   } else {
     store.addTemplate(r.draft.toTemplate(store.newId()));
-    snack(context, 'Template tersimpan ⚡');
+    snack(context, 'Catat cepat tersimpan ✅');
   }
 }
 

@@ -106,8 +106,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     color: C.accentDark,
                     title: 'Selamat datang di Kept',
                     body:
-                        'Catatan keuangan yang sepenuhnya offline: data hanya ada di HP ini, terenkripsi, dan app tidak punya izin internet.\n\n'
-                        'Catat pemasukan, pengeluaran, dan transfer antar akun. Beranda langsung menunjukkan berapa yang aman dibelanjakan hari ini dan hal yang perlu perhatian.',
+                        'Catatan keuangan yang sepenuhnya offline: data hanya ada di HP ini, '
+                        'terenkripsi, dan aplikasi tidak punya izin internet.\n\nCatat pemasukan, '
+                        'pengeluaran, dan transfer. Beranda menunjukkan sisa jatah hari ini dan '
+                        'hal yang perlu perhatian.',
                   ),
                   _page(
                     icon: Icons.account_balance_wallet_rounded,
@@ -126,8 +128,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     color: C.amberDark,
                     title: 'Catat otomatis (opsional)',
                     body:
-                        'Kept bisa membaca notifikasi bank & e-wallet (GoPay, BCA, SeaBank, dll.) lalu mencatat transaksinya. Notifikasi dibaca di HP ini saja.\n\n'
-                        'Di Android 13+, aktifkan sekali, lalu buka Info aplikasi → ⋮ → Izinkan setelan terbatas, dan aktifkan lagi. Panduannya ada di halaman Catat Otomatis.',
+                        'Kept bisa membaca notifikasi bank & e-wallet (GoPay, BCA, SeaBank, '
+                        'dll.) lalu mencatat transaksinya. Notifikasi dibaca di HP ini saja.\n\nDi '
+                        'Android 13+, aktifkan sekali, lalu buka Info aplikasi → ⋮ → Izinkan '
+                        'setelan terbatas, dan aktifkan lagi. Panduannya ada di halaman Catat '
+                        'otomatis.',
                     actions: [
                       _action('Buka catat otomatis', Icons.bolt_rounded,
                           () => _push(AutoCapturePage(store: store))),
@@ -138,8 +143,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     color: C.income,
                     title: 'Amankan & backup',
                     body:
-                        'Pasang PIN (bisa pakai sidik jari). Atur kata sandi backup supaya backup harian di folder Download terkunci, lalu simpan salinannya ke Google Drive seminggu sekali.\n\n'
-                        'Kalau app di-uninstall atau HP rusak, data hanya bisa kembali dari backup.',
+                        'Pasang PIN (bisa pakai sidik jari). Atur kata sandi backup supaya '
+                        'backup harian di folder Download terkunci, lalu simpan salinannya ke '
+                        'Google Drive seminggu sekali.\n\nKalau aplikasi dihapus atau HP rusak, '
+                        'data hanya bisa kembali dari backup.',
                     actions: [
                       _action('Pasang PIN', Icons.pin_rounded,
                           () => _push(SecurityPage(store: store))),
@@ -187,10 +194,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
 /// Langkah pindah HP (dipakai di Bantuan dan Backup & Pulihkan).
 const List<String> kMoveSteps = [
-  'Di HP lama: Beranda → gerigi → Backup & pindah HP. Atur kata sandi backup kalau belum, lalu tekan "Simpan backup ke Drive…" (atau "Backup sekarang" lalu kirim file .infb dari folder Download/Infinity ke HP baru).',
+  'Di HP lama: Beranda → gerigi → Backup & pindah HP. Atur kata sandi '
+  'backup kalau belum, lalu ketuk "Simpan backup ke Drive…" (atau "Backup '
+  'sekarang" lalu kirim file .infb dari folder Download/Infinity ke HP '
+  'baru).',
   'Di HP baru: pasang APK Kept versi terbaru dari halaman Releases.',
   'Buka Kept → Beranda → gerigi → Backup & pindah HP → "Pulihkan dari file", pilih file .infb, masukkan kata sandi backup.',
-  'Atur ulang PIN, sidik jari, dan izin Catat Otomatis di HP baru (setelan keamanan sengaja tidak ikut backup).',
+  'Atur ulang PIN, sidik jari, dan izin Catat otomatis di HP baru (setelan '
+  'keamanan sengaja tidak ikut backup).',
   'Cek saldo tiap akun. Kalau sudah cocok, data di HP lama boleh dihapus.',
 ];
 
@@ -203,7 +214,7 @@ class _Faq {
 const List<_Faq> _faqs = [
   _Faq('Kenapa namanya sekarang Kept?',
       'Infinity berganti nama jadi Kept sejak v7.4.0, dengan logo toples koin: uang yang kamu simpan. Datamu, PIN, dan pengaturan tetap sama, dan versi baru dipasang di atas versi lama seperti biasa. Folder backup sengaja tetap Download/Infinity supaya backup lama tetap ditemukan.'),
-  _Faq('Apa arti "Aman dibelanjakan hari ini"?',
+  _Faq('Apa arti "Sisa jatah hari ini"?',
       'Kalau anggaran bulanan diatur: sisa anggaran dibagi sisa hari. Kalau belum: saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, setoran target tabungan, dan tagihan berulang sampai akhir bulan keuangan, lalu dibagi sisa hari. Ketuk kartunya untuk melihat rinciannya. Akun tabungan bisa dikecualikan lewat edit akun.'),
   _Faq('Beli sesuatu yang disengaja, apa harus membuat hari itu "lewat jatah"?',
       'Tidak. Di form Catat pengeluaran, ketuk baris Detail lalu nyalakan "Di luar jatah harian". Transaksinya tetap tercatat dan tetap mengurangi sisa anggaran, tapi tidak dihitung ke jatah hari itu, jadi hari itu tidak berstatus lewat jatah. Karena uangnya memang keluar, jatah hari-hari berikutnya turun sedikit, dibagi ke sisa hari.'),
@@ -212,7 +223,11 @@ const List<_Faq> _faqs = [
   _Faq('Bisa mencatat untuk tanggal ke depan?',
       'Bisa, sampai 60 hari ke depan: pilih tanggalnya di form Catat. Transaksinya langsung menambah atau mengurangi saldo, tapi baru masuk statistik dan anggaran periode tanggalnya. Cocok untuk gaji yang cair tanggal 1 tapi sudah mau dicatat tanggal 31.'),
   _Faq('Bulan mulai tanggal gajian',
-      'Beranda → gerigi → Preferensi → Awal bulan keuangan (atau Rencana → Anggaran → Atur). Misalnya gajian tanggal 25: "Oktober" dihitung 25 Sep sampai 24 Okt. Berlaku untuk anggaran, Aman dibelanjakan, Statistik bulanan, rekap & saran, dan filter "Bulan ini". Kalender di Riwayat tetap bulan kalender.'),
+      'Beranda → gerigi → Preferensi → Awal bulan keuangan (atau Rencana → '
+      'Anggaran → Atur). Misalnya gajian tanggal 25: "Oktober" dihitung 25 Sep '
+      'sampai 24 Okt. Berlaku untuk anggaran, jatah harian, Statistik bulanan, '
+      'rekap & saran, dan filter "Bulan ini". Kalender di Riwayat tetap bulan '
+      'kalender.'),
   _Faq('Memilih kategori lebih cepat',
       'Di atas tombol angka ada lima kategori yang paling sering kamu pakai. Ketuk salah satunya untuk mengganti kategori, atau "Semua" untuk daftar lengkap: grup di kiri, sub-nya di kanan. Tahan kategori di deretan itu untuk menyematkannya (pin) supaya selalu muncul. Chip nominal yang biasa dipakai bisa dinyalakan di Beranda → gerigi → Preferensi → Fitur → Nominal biasa.'),
   _Faq('Kategori terisi sendiri',
@@ -229,12 +244,18 @@ const List<_Faq> _faqs = [
       'Pembacaan notifikasi memakai pola umum dan bisa meleset untuk format bank tertentu. Koreksi transaksinya, lalu kirim contoh teks notifikasinya (tanpa nomor rekening) ke yang merawat Kept supaya polanya diperbaiki.'),
   _Faq('Bagaimana backup bekerja?',
       'Setiap hari (kalau ada perubahan) Kept menyimpan backup ke Download/Infinity ($kKeepBackups terakhir disimpan). Dengan kata sandi backup, file berformat .infb terkunci AES-256 dan ikut menyimpan foto struk. Simpan juga salinan ke Google Drive lewat tombol "Simpan backup ke Drive…" seminggu sekali; Kept mengingatkan kalau sudah lewat 7 hari. Tanpa kata sandi itu, backup .infb tidak bisa dibuka siapa pun.'),
-  _Faq('Update app tanpa kehilangan data',
+  _Faq('Perbarui aplikasi tanpa kehilangan data',
       'Pasang APK versi baru langsung di atas versi lama. Jangan uninstall dulu: uninstall menghapus semua data di HP.'),
   _Faq('Lupa PIN',
-      'Kalau sidik jari/wajah aktif, pakai itu lalu ganti PIN di Keamanan. Kalau tidak, PIN tidak bisa dibuka; satu-satunya jalan adalah hapus data app (Info aplikasi → Penyimpanan → Hapus data) lalu pulihkan dari backup. Karena itu backup rutin penting.'),
+      'Kalau sidik jari/wajah aktif, pakai itu lalu ganti PIN di Keamanan. '
+      'Kalau tidak, PIN tidak bisa dibuka; satu-satunya jalan adalah hapus '
+      'data aplikasi (Info aplikasi → Penyimpanan → Hapus data) lalu pulihkan '
+      'dari backup. Karena itu backup rutin penting.'),
   _Faq('Kurs mata uang asing',
-      'Kurs tidak update otomatis karena Kept tidak memakai internet. Cek kurs di app bank atau bi.go.id sebulan sekali, lalu ubah di Beranda → gerigi → Preferensi → Mata uang & kurs. Kalau kurs sudah lebih dari 30 hari, muncul pengingat di Beranda.'),
+      'Kurs tidak diperbarui otomatis karena Kept tidak memakai internet. Cek '
+      'kurs di aplikasi bank atau bi.go.id sebulan sekali, lalu ubah di '
+      'Beranda → gerigi → Preferensi → Mata uang & kurs. Kalau kurs sudah '
+      'lebih dari 30 hari, muncul pengingat di Beranda.'),
   _Faq('Kenapa tidak ada sinkron cloud atau login bank?',
       'Supaya data keuangan tidak pernah keluar dari HP. Untuk cadangan, pakai backup terkunci ke Google Drive.'),
   _Faq('Ada yang aneh atau error',

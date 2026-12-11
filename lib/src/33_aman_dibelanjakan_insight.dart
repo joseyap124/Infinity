@@ -497,7 +497,7 @@ extension InsightStore on AppStore {
         id: 'save_fail',
         kind: InsightKind.backup,
         title: 'Perubahan terakhir gagal disimpan',
-        body: 'Jangan tutup app dulu. Buat backup sekarang, lalu cek Laporan error.',
+        body: 'Jangan tutup aplikasi dulu. Buat backup sekarang, lalu cek Laporan error.',
         icon: Icons.error_rounded,
         color: C.redDark,
         action: 'Backup',
@@ -740,7 +740,7 @@ class SafeSpendCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(over ? 'Lewat jatah hari ini' : 'Aman dibelanjakan hari ini',
+                  Text(over ? 'Lewat jatah hari ini' : 'Sisa jatah hari ini',
                       style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
@@ -938,7 +938,7 @@ class InsightStrip extends StatelessWidget {
         final s = i.payload;
         if (s is SubSuggestion) {
           store.acceptSubscription(s, DateTime.now());
-          snack(context, tr('{0} dijadikan transaksi berulang 🔁', [s.title]));
+          snack(context, tr('{0} dijadikan transaksi berulang ✅', [s.title]));
         }
       case InsightKind.goal:
         Navigator.of(context).push(

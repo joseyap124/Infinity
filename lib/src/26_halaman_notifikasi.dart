@@ -117,7 +117,7 @@ class NotificationsPage extends StatelessWidget {
                     _switch(
                       title: 'Pintasan di panel notifikasi',
                       subtitle:
-                          'Ikon Riwayat, Cari, Template, dan Tambah yang selalu ada di panel notifikasi',
+                          'Ikon Riwayat, Cari, Catat cepat, dan Tambah yang selalu ada di panel notifikasi',
                       value: s.quickBar,
                       onChanged: (v) =>
                           store.updateSettings((x) => x.quickBar = v),
@@ -186,7 +186,7 @@ class NotificationsPage extends StatelessWidget {
                 onPressed: on
                     ? () {
                         unawaited(Notifier.instance.showNow(3,
-                            '🔔 Notifikasi Kept aktif',
+                            'Notifikasi Kept aktif',
                             'Pengingat tagihan dan transaksi berulang akan muncul di sini.'));
                         snack(context,
                             'Notifikasi tes dikirim. Kalau tidak muncul, cek izin notifikasi di pengaturan HP.');
@@ -195,7 +195,9 @@ class NotificationsPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                  'Catatan: pengingat dijadwalkan ke sistem Android, jadi tetap muncul walau aplikasi ditutup. Beberapa HP (Xiaomi, Oppo, Vivo) membatasi aplikasi di latar belakang. Kalau pengingat tidak muncul, matikan penghemat baterai untuk Kept.',
+                  'Pengingat tetap muncul walau aplikasi ditutup. Kalau tidak muncul '
+                  '(sering terjadi di Xiaomi, Oppo, Vivo), matikan penghemat baterai untuk '
+                  'Kept.',
                   style: TextStyle(fontSize: 12.5, color: C.muted)),
             ],
           );

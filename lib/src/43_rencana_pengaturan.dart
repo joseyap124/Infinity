@@ -7,7 +7,7 @@ part of '../main.dart';
 /// Kartu yang bisa dipilih untuk Beranda: id -> (judul, keterangan).
 const Map<String, (String, String)> kHomeCards = {
   'week': ('Tinjauan mingguan', 'Ringkasan minggu lalu, Senin sampai Rabu'),
-  'quick': ('Catat cepat', 'Tombol template sekali ketuk'),
+  'quick': ('Catat cepat', 'Tombol catat sekali ketuk'),
   'upcoming': ('Tagihan & langganan', '3 yang paling dekat'),
   'budget': ('Anggaran', 'Sisa anggaran bulan ini'),
   'credit': ('Kartu kredit', 'Tagihan dan sisa limit'),

@@ -202,7 +202,9 @@ class _CategoryEditorSheetState extends State<CategoryEditorSheet> {
     final ok = await confirmDialog(context,
         title: 'Gabungkan kategori?',
         message: tr(
-            'Semua transaksi, template, dan transaksi berulang di "{0}" pindah ke "{1}", lalu "{0}" dihapus. Backup harian di HP tetap ada kalau perlu memulihkan.',
+            'Semua transaksi, catat cepat, dan transaksi berulang di "{0}" pindah ke '
+            '"{1}", lalu "{0}" dihapus. Backup harian di HP tetap ada kalau perlu '
+            'memulihkan.',
             [from.name, to.name]),
         confirmLabel: 'Gabungkan',
         destructive: true);
@@ -338,7 +340,7 @@ class _CategoryEditorSheetState extends State<CategoryEditorSheet> {
             TextButton.icon(
               onPressed: _merge,
               icon: const Icon(Icons.merge_type_rounded),
-              label: const Text('Gabungkan ke...'),
+              label: const Text('Gabungkan ke…'),
             ),
             TextButton.icon(
               onPressed: _delete,

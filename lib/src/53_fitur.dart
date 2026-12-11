@@ -62,7 +62,9 @@ class FeaturesPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                  'Nominal biasa mati bawaannya, kamu yang memilih memakainya. Yang mati juga berhenti dihitung, misalnya cicilan tidak lagi mengurangi "Aman dibelanjakan".',
+                  'Nominal biasa mati bawaannya, kamu yang memilih memakainya. Yang mati '
+                  'juga berhenti dihitung, misalnya cicilan tidak lagi mengurangi jatah '
+                  'harian.',
                   style: TextStyle(fontSize: 12.5, color: C.muted, height: 1.4)),
             ],
           ),

@@ -56,7 +56,7 @@ class _BudgetPageState extends State<BudgetPage> {
     store.setBudget(_period, parseAmount(_globalCtrl.text), per,
         special: parseAmount(_specialCtrl.text));
     Navigator.of(context).pop();
-    snack(context, tr('Anggaran {0} disimpan 🎯', [tr(_period.label).toLowerCase()]));
+    snack(context, tr('Anggaran {0} disimpan ✅', [tr(_period.label).toLowerCase()]));
   }
 
   @override
@@ -69,7 +69,8 @@ class _BudgetPageState extends State<BudgetPage> {
         padding: pagePad(context, 32),
         children: [
           Text(
-              'Semua batas dalam Rupiah. Transaksi mata uang lain dikonversi pakai kurs di menu Mata Uang & Kurs. Kosongkan kolom untuk menonaktifkan.',
+              'Semua batas dalam Rupiah. Transaksi mata uang lain dikonversi pakai '
+              'kurs di menu Mata uang & kurs. Kosongkan kolom untuk menonaktifkan.',
               style: TextStyle(color: C.muted, fontSize: 13)),
           const SizedBox(height: 14),
           const SmallLabel('Periode anggaran'),
@@ -155,7 +156,7 @@ class _BudgetPageState extends State<BudgetPage> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                tr('Total per kategori ({0}) melebihi batas total ({1}). Boleh disimpan, tapi cek lagi ya ⚠️', [money(_sumCats), money(global)]),
+                tr('Total per kategori ({0}) melebihi batas total ({1}). Boleh disimpan, tapi cek lagi.', [money(_sumCats), money(global)]),
                 style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
@@ -193,7 +194,9 @@ class PeriodStartTile extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
               const SizedBox(height: 4),
               Text(
-                  'Pilih tanggal gajian. Anggaran, Statistik bulanan, Aman dibelanjakan, dan rekap dihitung dari tanggal ini sampai sehari sebelum tanggal yang sama bulan berikutnya.',
+                  'Pilih tanggal gajian. Anggaran, Statistik bulanan, jatah harian, dan '
+                  'rekap dihitung dari tanggal ini sampai sehari sebelum tanggal yang sama '
+                  'bulan berikutnya.',
                   style: TextStyle(fontSize: 12.5, color: C.muted)),
               const SizedBox(height: 12),
               Wrap(
@@ -225,8 +228,8 @@ class PeriodStartTile extends StatelessWidget {
     snack(
         context,
         picked == 1
-            ? 'Bulan keuangan kembali ke bulan kalender 📅'
-            : tr('Bulan ini: {0} ({1}) 📅', [DateFormat('MMMM', gDateLoc).format(l), periodSpanText(l)]));
+            ? 'Bulan keuangan kembali ke bulan kalender ✅'
+            : tr('Bulan ini: {0} ({1}) ✅', [DateFormat('MMMM', gDateLoc).format(l), periodSpanText(l)]));
   }
 
   @override

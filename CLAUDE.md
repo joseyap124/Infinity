@@ -6,6 +6,7 @@ Baca dulu sesuai kebutuhan, jangan semuanya:
 - [docs/PRODUK.md](docs/PRODUK.md): apa yang dibuat dan apa yang sengaja tidak.
 - [docs/TEKNIS.md](docs/TEKNIS.md): peta kode, data, rumus jatah harian, CI, alur rilis.
 - [docs/RENCANA.md](docs/RENCANA.md): status, masalah terbuka, yang ditunda.
+- [docs/TULISAN.md](docs/TULISAN.md): istilah dan gaya tulisan di app. Wajib diikuti untuk teks baru.
 
 ## Cara bicara dengan Jose
 

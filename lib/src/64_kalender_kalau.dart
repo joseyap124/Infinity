@@ -507,9 +507,9 @@ class _WhatIfPageState extends State<WhatIfPage> {
         : (baseMonths == null && newMonths != null ? -1 : 0);
 
     final question = switch (tab) {
-      0 => tr('Kalau jajan dan makan di luar turun...'),
-      1 => tr('Kalau tiap bulan kamu sisihkan tambahan...'),
-      _ => tr('Kalau cicilan kamu bayar lebih...'),
+      0 => tr('Kalau jajan dan makan di luar turun…'),
+      1 => tr('Kalau tiap bulan kamu sisihkan tambahan…'),
+      _ => tr('Kalau cicilan kamu bayar lebih…'),
     };
     final unit = switch (tab) {
       0 => tr('turun per hari'),

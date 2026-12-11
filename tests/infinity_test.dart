@@ -1757,7 +1757,7 @@ void main() {
       final s = splitStore();
       final w = s.widgetData();
       expect(w['w_safe_label'],
-          anyOf(startsWith('Aman dibelanjakan · '), startsWith('Lewat jatah · ')));
+          anyOf(startsWith('Sisa jatah · '), startsWith('Lewat jatah · ')));
       expect(w['w_safe'], startsWith('Rp '));
       expect(w['w_safe'], isNot(contains('•')));
       expect(w['w_balance'], contains('aldo'));
@@ -4132,5 +4132,64 @@ void main() {
     test('penanda penulis jejak di HP tetap berbentuk p<pid>', () {
       expect(DataFile.who, startsWith('p'));
     });
+  });
+
+  group('Tulisan rapi (v7.5.0)', () {
+    test('istilah seragam di semua teks (lihat docs/TULISAN.md)', () {
+      final banned = <String, RegExp>{
+        'pakai "jatah harian" atau "Sisa jatah"': RegExp(r'Aman dibelanjakan'),
+        'pakai "aplikasi"': RegExp(r'\b[Aa]pp\b'),
+        'pakai "catat cepat"': RegExp(r'\b[Tt]emplate\b'),
+        'pakai "anggaran"': RegExp(r'\bbudget\b'),
+        'pakai "perbarui" atau "unggah"': RegExp(r'\b([Uu]pdate|[Uu]pload)\b'),
+        'pakai "ketuk"': RegExp(r'\b[Tt]ekan\b'),
+        'pakai "…"': RegExp(r'\.\.\.'),
+        'pakai "dihapus" atau "dipasang"': RegExp(r'di-uninstall|di-install'),
+      };
+      for (final k in kEnStrings.keys) {
+        for (final e in banned.entries) {
+          expect(e.value.hasMatch(k), isFalse, reason: '${e.key}: $k');
+        }
+      }
+    });
+
+    test('tidak ada teks yang dibuka dengan emoji', () {
+      final emoji = RegExp(r'^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}]', unicode: true);
+      for (final k in kEnStrings.keys) {
+        expect(emoji.hasMatch(k), isFalse, reason: k);
+      }
+    });
+
+    test('status anggaran di notifikasi tenang dan tanpa emoji', () {
+      expect(BudgetStatus.safe.message, 'Masih aman');
+      expect(BudgetStatus.tight.message, 'Mulai menipis');
+      expect(BudgetStatus.broke.message, 'Sudah lewat batas');
+      for (final b in BudgetStatus.values) {
+        expect(b.message, isNot(contains('!')));
+      }
+    });
+
+    test('teks yang dulu belum diterjemahkan sekarang punya terjemahan', () {
+      for (final k in [
+        'Mode pencatatan',
+        'Cara mengaktifkan',
+        'Akses notifikasi aktif',
+        'Jejak penyimpanan',
+        'Pengeluaran per kategori',
+        'Daftar transaksi',
+        'Sisa jatah · {0}',
+        'Kenapa namanya sekarang Kept?',
+      ]) {
+        expect(kEnStrings[k], isNotNull, reason: k);
+        expect(kZhStrings[k], isNotNull, reason: k);
+      }
+      addTearDown(() => gLang.value = AppLang.id);
+      gLang.value = AppLang.en;
+      expect(tr('Sisa jatah hari ini'), 'Allowance left today');
+      expect(tr('Catat cepat'), 'Quick add');
+      gLang.value = AppLang.zh;
+      expect(tr('Sisa jatah hari ini'), '今日剩余额度');
+    });
+
   });
 }

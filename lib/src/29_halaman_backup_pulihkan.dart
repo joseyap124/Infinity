@@ -62,7 +62,9 @@ class _BackupPageState extends State<BackupPage> {
                 const SectionTitle('Versi harian di HP'),
                 const SizedBox(height: 6),
                 Text(
-                    tr('Kept menyimpan salinan terkunci sekali sehari di dalam app ({0} hari terakhir). Dipakai kalau data tiba-tiba kembali ke kondisi lama. Salinan ikut hilang kalau app di-uninstall; untuk itu pakai backup di Download.',
+                    tr('Salinan terkunci di dalam aplikasi, sekali sehari ({0} hari terakhir). '
+                       'Pakai kalau data tiba-tiba kembali ke kondisi lama. Ikut hilang kalau '
+                       'aplikasi dihapus.',
                         [DataFile.kKeepSnapshots]),
                     style: TextStyle(fontSize: 12.5, color: C.muted, height: 1.35)),
                 const SizedBox(height: 8),
@@ -311,7 +313,7 @@ class _BackupPageState extends State<BackupPage> {
     if (pw == null || !mounted) return;
     await store.setBackupPassword(pw);
     if (mounted) {
-      snack(context, 'Kata sandi backup disimpan. Backup berikutnya terenkripsi 🔒');
+      snack(context, 'Kata sandi backup disimpan. Backup berikutnya terenkripsi ✅');
     }
   }
 
@@ -451,7 +453,9 @@ class _BackupPageState extends State<BackupPage> {
                   ),
                 ),
                 Text(
-                    tr('Disimpan di Download/Infinity dan tetap ada walau app di-uninstall. Otomatis setiap hari kalau ada perubahan. Disimpan {0} backup terakhir; yang lebih lama dihapus otomatis. Setiap backup dicek dulu bisa dibuka sebelum disimpan. Pulihkan lewat tombol "Pulihkan dari file" di bawah.', [kKeepBackups]),
+                    tr('Otomatis tiap hari kalau ada perubahan, ke Download/Infinity. File ini '
+                       'tetap ada walau aplikasi dihapus. Disimpan {0} backup terakhir, dan '
+                       'tiap backup dicek bisa dibuka.', [kKeepBackups]),
                     style: TextStyle(fontSize: 12.5, color: C.muted)),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
@@ -482,7 +486,9 @@ class _BackupPageState extends State<BackupPage> {
                 const SectionTitle('Simpan ke Google Drive'),
                 const SizedBox(height: 6),
                 Text(
-                    'Di layar simpan, pilih Google Drive (atau tempat lain). Upload dikerjakan app Drive, Kept tetap tanpa internet. Yang dikirim selalu backup terkunci kata sandi (.infb), jadi Google tidak bisa membaca isinya. Untuk memulihkan, pakai "Pulihkan dari file" lalu pilih dari Drive.',
+                    'Di layar simpan, pilih Google Drive. Unggahnya dikerjakan aplikasi '
+                    'Drive, Kept tetap tanpa internet. Yang dikirim selalu backup berkata '
+                    'sandi (.infb), jadi Google tidak bisa membaca isinya.',
                     style: TextStyle(fontSize: 12.5, color: C.muted)),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(

@@ -355,7 +355,7 @@ class _RootPageState extends State<RootPage> with WidgetsBindingObserver {
     if (r.buttons > 0) {
       snack(context, tr('{0} transaksi dicatat dari tombol notifikasi ✅', [r.buttons]));
     } else if (r.auto > 0) {
-      snack(context, tr('{0} transaksi tercatat otomatis dari notifikasi 🤖', [r.auto]));
+      snack(context, tr('{0} transaksi tercatat otomatis dari notifikasi ✅', [r.auto]));
     } else if (r.waiting > 0) {
       snack(context,
           tr('{0} transaksi dari notifikasi menunggu dicek di Beranda', [r.waiting]));

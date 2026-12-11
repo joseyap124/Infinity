@@ -447,11 +447,11 @@ class _MonthPdfSheetState extends State<MonthPdfSheet> {
       try {
         if (pick) {
           final saved = await NativeBridge.saveAs(_name, bytes, 'application/pdf');
-          msg = saved == null ? '' : 'PDF tersimpan 📄';
+          msg = saved == null ? '' : 'PDF tersimpan ✅';
         } else {
           final ok =
               await NativeBridge.saveDownloadBytes(_name, bytes, 'application/pdf');
-          msg = ok ? 'PDF tersimpan di Download/Infinity 📄' : 'Gagal menyimpan PDF.';
+          msg = ok ? 'PDF tersimpan di Download/Infinity ✅' : 'Gagal menyimpan PDF.';
         }
       } catch (_) {
         msg = 'Gagal menyimpan PDF.';
@@ -490,7 +490,7 @@ class _MonthPdfSheetState extends State<MonthPdfSheet> {
           ),
           const SizedBox(height: 8),
           PrimaryButton(
-            label: _busy ? 'Membuat PDF...' : 'Simpan ke Download',
+            label: _busy ? 'Membuat PDF…' : 'Simpan ke Download',
             icon: Icons.picture_as_pdf_rounded,
             onPressed: _busy ? null : () => _save(pick: false),
           ),
@@ -501,7 +501,7 @@ class _MonthPdfSheetState extends State<MonthPdfSheet> {
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20))),
-            child: const Text('Simpan sebagai... (mis. Google Drive)'),
+            child: const Text('Simpan sebagai… (mis. Google Drive)'),
           ),
         ],
       ),

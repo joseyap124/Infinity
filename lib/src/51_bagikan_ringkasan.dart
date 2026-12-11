@@ -251,7 +251,7 @@ class _MonthShareSheetState extends State<MonthShareSheet> {
     if (!mounted) return;
     setState(() => _busy = false);
     snack(context,
-        ok ? 'Gambar tersimpan di Download/Infinity 🖼️' : 'Gagal menyimpan gambar.');
+        ok ? 'Gambar tersimpan di Download/Infinity ✅' : 'Gagal menyimpan gambar.');
   }
 
   @override
@@ -290,7 +290,7 @@ class _MonthShareSheetState extends State<MonthShareSheet> {
           ),
           const SizedBox(height: 8),
           PrimaryButton(
-            label: _busy ? 'Menyiapkan...' : 'Bagikan gambar',
+            label: _busy ? 'Menyiapkan…' : 'Bagikan gambar',
             icon: Icons.ios_share_rounded,
             onPressed: _busy ? null : _share,
           ),

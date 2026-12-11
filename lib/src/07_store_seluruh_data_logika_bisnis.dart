@@ -1106,7 +1106,8 @@ class AppStore extends ChangeNotifier {
   String? deleteAccount(String id) {
     if (accounts.length <= 1) return tr('Minimal harus ada satu akun.');
     if (accountInUse(id)) {
-      return tr('Akun ini masih dipakai transaksi, transaksi berulang, atau template. Hapus atau pindahkan dulu.');
+      return tr('Akun ini masih dipakai transaksi, transaksi berulang, atau catat cepat. '
+                'Hapus atau pindahkan dulu.');
     }
     accounts.removeWhere((a) => a.id == id);
     _commit();
@@ -1136,7 +1137,7 @@ class AppStore extends ChangeNotifier {
     if (used > 0) return tr('Kategori masih dipakai {0} transaksi.', [used]);
     if (recurring.any((r) => r.categoryId == id) ||
         templates.any((t) => t.categoryId == id)) {
-      return tr('Kategori masih dipakai transaksi berulang atau template.');
+      return tr('Kategori masih dipakai transaksi berulang atau catat cepat.');
     }
     final cat = categoryById(id);
     if (cat != null &&
@@ -1400,7 +1401,7 @@ class AppStore extends ChangeNotifier {
         final due = x.dueOf(k);
         final amount = money(x.amountOf(k));
         add(DateTime(due.year, due.month, due.day, 8),
-            tr('💳 Cicilan {0} jatuh tempo hari ini', [x.name]),
+            tr('Cicilan {0} jatuh tempo hari ini', [x.name]),
             hide
                 ? tr('Buka Kept untuk menandainya dibayar.')
                 : tr('{0} dari {1}. Buka Kept untuk menandainya dibayar.', [amount, accountName(x.accountId)]));
@@ -1418,7 +1419,7 @@ class AppStore extends ChangeNotifier {
           final due = occurrence(r.start, r.frequency, r.generated + k);
           add(
               due,
-              tr('🔁 {0} jatuh tempo hari ini', [r.title]),
+              tr('{0} jatuh tempo hari ini', [r.title]),
               hide
                   ? tr('Buka Kept supaya langsung tercatat.')
                   : tr('{0} {1} · {2}. Buka Kept supaya langsung tercatat.', [tr(r.type.label), amount, accountName(r.accountId)]));
@@ -1441,12 +1442,12 @@ class AppStore extends ChangeNotifier {
         final due = nextDueDate(a.dueDay, now);
         final debt = money(-bal, a.currency);
         add(DateTime(due.year, due.month, due.day - 3, 9),
-            tr('💳 Tagihan {0} 3 hari lagi', [a.name]),
+            tr('Tagihan {0} 3 hari lagi', [a.name]),
             hide
                 ? tr('Jatuh tempo {0}. Cek nominalnya di Kept.', [DateFormat('d MMM', gDateLoc).format(due)])
                 : tr('Tagihan {0} jatuh tempo {1}.', [debt, DateFormat('d MMM', gDateLoc).format(due)]));
         add(DateTime(due.year, due.month, due.day, 8),
-            tr('💳 Hari ini jatuh tempo {0}', [a.name]),
+            tr('Hari ini jatuh tempo {0}', [a.name]),
             hide
                 ? tr('Bayar tagihan hari ini supaya tidak kena denda.')
                 : tr('Bayar tagihan {0} hari ini supaya tidak kena denda.', [debt]));
@@ -1463,8 +1464,8 @@ class AppStore extends ChangeNotifier {
       out.add(PlannedNotification(
           id: 1,
           when: t,
-          title: tr('✍️ Sudah catat pengeluaran hari ini?'),
-          body: tr('Catat sekarang biar saldo dan budget tetap akurat.'),
+          title: tr('Sudah catat pengeluaran hari ini?'),
+          body: tr('Catat sekarang biar saldo dan anggaran tetap akurat.'),
           daily: true));
     }
     return out;
@@ -2301,7 +2302,7 @@ class AppStore extends ChangeNotifier {
       'w_pack': 'classic',
       'w_skin': 'classic',
       'w_skin_path': '',
-      'w_safe_label': over ? tr('Lewat jatah · {0}', [day]) : tr('Aman dibelanjakan · {0}', [day]),
+      'w_safe_label': over ? tr('Lewat jatah · {0}', [day]) : tr('Sisa jatah · {0}', [day]),
       // Ringkas (mis. "Rp 7,5 jt") supaya muat di widget.
       'w_safe': hide ? tr('Rp ••••') : tr('Rp {0}', [compactMoney(over ? -left : left)]),
       'w_perday': hide
@@ -2372,7 +2373,7 @@ class BackupInfo {
         tr('{0} target', [goals]),
         tr('{0} utang/piutang', [debts]),
         tr('{0} berulang', [recurring]),
-        tr('{0} template', [templates]),
+        tr('{0} catat cepat', [templates]),
         tr('{0} acara', [events]),
         if (installments > 0) tr('{0} cicilan', [installments]),
       ].join(', ');

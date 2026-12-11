@@ -79,7 +79,7 @@ String captureReasonText(CaptureLogEntry e) {
     case 'noamount':
       return tr('Nominal tidak terbaca dari teks notifikasi');
     case 'ignoredapp':
-      return tr('App ini sudah kamu abaikan (Atur di Catat Otomatis)');
+      return tr('Aplikasi ini sudah kamu abaikan (Atur di Catat otomatis)');
   }
   return e.code;
 }

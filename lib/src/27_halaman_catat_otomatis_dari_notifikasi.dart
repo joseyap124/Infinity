@@ -208,7 +208,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                 minimumSize: const Size.fromHeight(46),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20))),
-            child: Text(_rebinding ? 'Menyambungkan...' : 'Sambungkan ulang'),
+            child: Text(_rebinding ? 'Menyambungkan…' : 'Sambungkan ulang'),
           ),
         ],
       ),
@@ -278,7 +278,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                         children: [
                           Text(
                               enabled == null
-                                  ? 'Mengecek izin...'
+                                  ? 'Mengecek izin…'
                                   : (enabled
                                       ? 'Akses notifikasi aktif'
                                       : 'Akses notifikasi belum diizinkan'),
@@ -306,9 +306,11 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                       const SectionTitle('Cara mengaktifkan'),
                       const SizedBox(height: 8),
                       _step('1',
-                          'Tekan "Buka pengaturan" di bawah, cari Kept, lalu aktifkan.'),
+                          'Ketuk "Buka pengaturan" di bawah, cari Kept, lalu aktifkan.'),
                       _step('2',
-                          'Kalau muncul "Setelan terbatas" (Android 13+, karena app di-install dari APK): buka Info aplikasi Kept, tekan menu ⋮ di kanan atas, pilih "Izinkan setelan terbatas", lalu ulangi langkah 1.'),
+                          'Kalau muncul "Setelan terbatas" (Android 13+, karena aplikasi dipasang '
+                          'dari APK): buka Info aplikasi Kept, ketuk menu ⋮ di kanan atas, pilih '
+                          '"Izinkan setelan terbatas", lalu ulangi langkah 1.'),
                       _step('3',
                           'Di Xiaomi/Oppo/Vivo: atur Baterai Kept ke "Tanpa batasan" supaya tidak dimatikan sistem.'),
                       const SizedBox(height: 12),
@@ -349,7 +351,8 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                   switch (mode) {
                     'off' => 'Notifikasi bank/e-wallet diabaikan.',
                     'ask' =>
-                      'Setiap notifikasi masuk ke kartu "Dari Notifikasi" di Beranda. Kamu tinggal tekan Catat atau Abaikan.',
+                      'Setiap notifikasi masuk ke kartu "Dari Notifikasi" di Beranda. Kamu '
+                      'tinggal ketuk Catat atau Abaikan.',
                     _ =>
                       'Langsung dicatat kalau akun bisa ditebak. Kalau akun tidak jelas atau sepertinya sudah kamu catat manual (nominal & akun sama dalam 10 menit), masuk ke "Dari Notifikasi" dulu.',
                   },
@@ -387,7 +390,9 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                         style: TextStyle(fontSize: 13)),
                     const SizedBox(height: 8),
                     Text(
-                        'Supaya akun tertebak, beri nama akun yang memuat nama aplikasinya, misalnya "GoPay", "BCA", atau "Bank Jago". Notifikasi promo (diskon, voucher, cashback hingga...) diabaikan.',
+                        'Supaya akun tertebak, beri nama akun yang memuat nama aplikasinya, '
+                        'misalnya "GoPay", "BCA", atau "Bank Jago". Notifikasi promo (diskon, '
+                        'voucher, cashback hingga…) diabaikan.',
                         style: TextStyle(fontSize: 12.5, color: C.muted)),
                   ],
                 ),
@@ -398,10 +403,10 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SectionTitle('App yang diabaikan'),
+                      const SectionTitle('Aplikasi yang diabaikan'),
                       const SizedBox(height: 6),
                       Text(
-                          'Notifikasi dari app ini tidak ditangkap lagi. Ketuk Tangkap lagi kalau salah.',
+                          'Notifikasi dari aplikasi ini tidak ditangkap lagi. Ketuk Tangkap lagi kalau salah.',
                           style: TextStyle(fontSize: 12.5, color: C.muted)),
                       for (final pkg in store.settings.ignoredCapturePkgs)
                         Padding(

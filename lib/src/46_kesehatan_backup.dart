@@ -238,7 +238,7 @@ class _BackupHealthCardState extends State<BackupHealthCard> {
                             borderRadius: BorderRadius.circular(18))),
                     child: Text(
                         _busy
-                            ? 'Menyimpan...'
+                            ? 'Menyimpan…'
                             : stale
                                 ? 'Simpan sekarang'
                                 : 'Simpan ke Drive',

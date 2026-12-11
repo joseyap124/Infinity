@@ -463,7 +463,7 @@ class _InstallmentsPageState extends State<InstallmentsPage> {
                           child: Text(
                               tr('Jatuh tempo {0}, {1}.', [_instDateShort(first), _daysText(first.difference(today).inDays)]) +
                                   (reserved > 0 && !hide
-                                      ? ' ${tr('{0} sudah dicadangkan di "Aman dibelanjakan".', [money(reserved)])}'
+                                      ? ' ${tr('{0} sudah dicadangkan dari jatah harian.', [money(reserved)])}'
                                       : ''),
                               style: TextStyle(
                                   fontSize: 13.5, height: 1.35, color: C.carbon)),
@@ -488,7 +488,9 @@ class _InstallmentsPageState extends State<InstallmentsPage> {
               ],
               const SizedBox(height: 8),
               Text(
-                  'Kept tidak mengambil data dari Shopee atau aplikasi lain. Kamu yang mengisi, dan app mengingatkan tiap jatuh tempo. "Tandai dibayar" mencatat pengeluaran dari akun yang kamu pilih.',
+                  'Kept tidak mengambil data dari Shopee atau aplikasi lain. Kamu yang '
+                  'mengisi, dan aplikasi mengingatkan tiap jatuh tempo. "Tandai dibayar" '
+                  'mencatat pengeluaran dari akun yang kamu pilih.',
                   style: TextStyle(fontSize: 12, color: C.muted)),
             ],
           ),
@@ -998,7 +1000,8 @@ class _InstallmentEditorSheetState extends State<InstallmentEditorSheet> {
                     : tr('Tagihan pertama {0}, lunas {1}.', [_instDate(d.dueOf(0)), _instDate(d.lastDue)]),
                 style: TextStyle(fontSize: 12.5, height: 1.4, color: C.muted)),
           Text(
-              'Kept tidak mengambil data dari Shopee. Kamu yang mengisi, dan app mengingatkan tiap jatuh tempo.',
+              'Kept tidak mengambil data dari Shopee. Kamu yang mengisi, dan aplikasi '
+              'mengingatkan tiap jatuh tempo.',
               style: TextStyle(fontSize: 12.5, height: 1.4, color: C.muted)),
           if (_error != null) ...[
             const SizedBox(height: 8),
