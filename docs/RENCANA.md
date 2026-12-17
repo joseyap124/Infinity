@@ -46,6 +46,8 @@ Terakhir diperbarui: v7.5.0 (11 Des 2026).
 
 ### 1. "Jatah hari ini" di Beranda tidak cocok dengan hitungan Jose
 
+**Diperbaiki di v7.5.1** (keputusan Jose 17 Des: tagihan yang sudah disisihkan tidak dipotong dua kali). Transaksi dengan `recurringId` yang tercatat hari ini dikeluarkan dari `spentToday` dan, di mode anggaran, dikurangkan dari `base`. Catatan lama di bawah disimpan sebagai riwayat.
+
 Penyebab ditemukan di v6.8.0 lewat tes (CI hijau). **Terbukti:** transaksi berulang yang jatuh tempo hari ini punya dua keadaan.
 
 - Sebelum diposting, tagihan itu dikurangkan dari `base` lewat `upcomingRecurring`, jadi jatah hari ini turun sebesar tagihan dibagi sisa hari.

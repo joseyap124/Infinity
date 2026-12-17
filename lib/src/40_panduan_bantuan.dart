@@ -215,7 +215,7 @@ const List<_Faq> _faqs = [
   _Faq('Kenapa namanya sekarang Kept?',
       'Infinity berganti nama jadi Kept sejak v7.4.0, dengan logo toples koin: uang yang kamu simpan. Datamu, PIN, dan pengaturan tetap sama, dan versi baru dipasang di atas versi lama seperti biasa. Folder backup sengaja tetap Download/Infinity supaya backup lama tetap ditemukan.'),
   _Faq('Apa arti "Sisa jatah hari ini"?',
-      'Kalau anggaran bulanan diatur: sisa anggaran dibagi sisa hari. Kalau belum: saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, setoran target tabungan, dan tagihan berulang sampai akhir bulan keuangan, lalu dibagi sisa hari. Ketuk kartunya untuk melihat rinciannya. Akun tabungan bisa dikecualikan lewat edit akun.'),
+      'Kalau anggaran bulanan diatur: sisa anggaran dibagi sisa hari. Kalau belum: saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, setoran target tabungan, dan tagihan berulang sampai akhir bulan keuangan, lalu dibagi sisa hari. Tagihan berulang sudah disisihkan sejak awal, jadi saat tercatat di hari jatuh temponya tidak memotong sisa jatah hari itu lagi. Ketuk kartunya untuk melihat rinciannya. Akun tabungan bisa dikecualikan lewat edit akun.'),
   _Faq('Beli sesuatu yang disengaja, apa harus membuat hari itu "lewat jatah"?',
       'Tidak. Di form Catat pengeluaran, ketuk baris Detail lalu nyalakan "Di luar jatah harian". Transaksinya tetap tercatat dan tetap mengurangi sisa anggaran, tapi tidak dihitung ke jatah hari itu, jadi hari itu tidak berstatus lewat jatah. Karena uangnya memang keluar, jatah hari-hari berikutnya turun sedikit, dibagi ke sisa hari.'),
   _Faq('Anggaran, target, dan tagihan pindah ke mana?',

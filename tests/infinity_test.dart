@@ -761,7 +761,7 @@ void main() {
       expect(r.leftToday, closeTo(210000, 0.01));
     });
 
-    test('v6.8.0 karakterisasi: tagihan berulang hari ini dicadangkan merata, lalu seluruhnya masuk terpakai hari ini saat diposting', () {
+    test('v7.5.1: tagihan berulang hari ini tidak membuat sisa jatah melompat saat diposting (mode anggaran)', () {
       final s = storeWith([acc('a', initial: 9000000)]);
       s.settings.globalBudget = 3000000;
       final r = RecurringRule(
@@ -791,10 +791,72 @@ void main() {
       ];
       r.generated = 1;
       final sesudah = s.safeToSpend(DateTime(2026, 10, 22, 16));
-      expect(sesudah.perDay, closeTo(300000, 0.01)); // tagihan tidak lagi dicadangkan
-      expect(sesudah.spentToday, 400000); // tapi seluruhnya terpakai hari ini
-      // Sisa hari ini melompat dari +260 ribu ke -100 ribu: selisih = tagihan x (1 - 1/10).
-      expect(sesudah.leftToday, closeTo(-100000, 0.01));
+      // Dulu (v6.8.0) sisa hari ini melompat dari +260 ribu ke -100 ribu.
+      expect(sesudah.perDay, closeTo(260000, 0.01));
+      expect(sesudah.spentToday, 0);
+      expect(sesudah.leftToday, closeTo(sebelum.leftToday, 0.01));
+      expect(sesudah.parts.any((p) => p.$1 == 'Tagihan berulang tercatat hari ini' && p.$2 == -400000), isTrue);
+      // Uang tidak hilang dari hitungan: besok tagihan masuk "sudah terpakai".
+      final besok = s.safeToSpend(DateTime(2026, 10, 23, 9));
+      expect(besok.daysLeft, 9);
+      expect(besok.perDay, closeTo(2600000 / 9, 0.01));
+    });
+
+    test('v7.5.1: tagihan berulang hari ini tidak melompat juga saat jatah dihitung dari saldo', () {
+      final s = storeWith([acc('a', initial: 3000000)]);
+      s.settings.globalBudget = 0;
+      final r = RecurringRule(
+          id: 'r1',
+          title: 'Kos',
+          amount: 400000,
+          type: TxType.expense,
+          accountId: 'a',
+          frequency: Frequency.monthly,
+          start: DateTime(2026, 10, 22, 15));
+      s.recurring = [r];
+      final sebelum = s.safeToSpend(DateTime(2026, 10, 22, 12));
+      s.transactions = [
+        Transaction(
+            id: 'rec_r1_1',
+            title: 'Kos',
+            amount: 400000,
+            type: TxType.expense,
+            accountId: 'a',
+            date: DateTime(2026, 10, 22, 15),
+            recurringId: 'r1'),
+      ];
+      r.generated = 1;
+      final sesudah = s.safeToSpend(DateTime(2026, 10, 22, 16));
+      expect(sesudah.daysLeft, sebelum.daysLeft);
+      expect(sesudah.perDay, closeTo(sebelum.perDay, 0.01));
+      expect(sesudah.leftToday, closeTo(sebelum.leftToday, 0.01));
+      expect(sesudah.spentToday, 0);
+    });
+
+    test('v7.5.1: belanja biasa hari ini tetap memotong sisa jatah, tagihan berulang tidak', () {
+      final s = storeWith([acc('a', initial: 9000000)]);
+      s.settings.globalBudget = 3000000;
+      s.transactions = [
+        Transaction(
+            id: 'rec_r1_1',
+            title: 'Kos',
+            amount: 400000,
+            type: TxType.expense,
+            accountId: 'a',
+            date: DateTime(2026, 10, 22, 8),
+            recurringId: 'r1'),
+        Transaction(
+            id: 'kopi',
+            title: 'Kopi',
+            amount: 25000,
+            type: TxType.expense,
+            accountId: 'a',
+            date: DateTime(2026, 10, 22, 9)),
+      ];
+      final m = s.safeToSpend(DateTime(2026, 10, 22, 10));
+      expect(m.spentToday, 25000);
+      expect(m.perDay, closeTo(260000, 0.01));
+      expect(m.leftToday, closeTo(235000, 0.01));
     });
 
     test('v6.8.0 jatah 0 karena anggaran habis: rasio terpakai dikembalikan untuk dijelaskan di Beranda', () {

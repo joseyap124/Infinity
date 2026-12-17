@@ -3,6 +3,15 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.5.1)
+
+### Diperbaiki
+- **"Sisa jatah hari ini" tidak lagi melompat turun saat tagihan berulang tercatat.** Tagihan berulang (kos, langganan) sudah disisihkan dan dibagi rata ke sisa hari sejak awal periode. Dulu, saat tagihan itu tercatat di hari jatuh temponya, nilainya juga memotong sisa jatah hari itu sepenuhnya, jadi angkanya turun tiba-tiba (contoh di tes: dari Rp 260.000 ke minus Rp 100.000) padahal kamu tidak membelanjakan apa pun. Sekarang tagihan itu tetap dihitung sebagai bagian yang sudah disisihkan. Uangnya tidak hilang dari hitungan: di rincian kartu muncul baris "Tagihan berulang tercatat hari ini", dan mulai besok tagihan itu masuk "Sudah terpakai". Berlaku untuk jatah dari anggaran maupun dari saldo.
+- Bantuan "Apa arti Sisa jatah hari ini?" menjelaskan hal ini.
+
+### Belum terbukti
+- Belum dilihat di HP. Tes membuktikan angkanya sama sebelum dan sesudah tagihan tercatat; yang perlu dicek di HP adalah hari jatuh tempo tagihan berulang berikutnya: angka di kartu utama tidak turun saat tagihan tercatat, dan baris barunya terlihat di rincian.
+
 ## v7.5.0 (11 Des 2026)
 
 Tulisan di seluruh app dirapikan mengikuti panduan baru [docs/TULISAN.md](docs/TULISAN.md) (empat keputusan Jose 11 Des: "Sisa jatah", "aplikasi", "Catat cepat", emoji dikurangi). Hitungan uang tidak berubah.

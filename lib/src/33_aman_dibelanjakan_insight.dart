@@ -51,6 +51,9 @@ class SafeSpend {
 
   /// Jatah per hari mulai hari ini (belum dikurangi belanja hari ini).
   final double perDay;
+
+  /// Belanja hari ini yang memotong jatah. Tidak termasuk belanja "di luar
+  /// jatah" dan tagihan berulang yang tercatat hari ini (sudah dicadangkan).
   final double spentToday;
   final int daysLeft;
 
@@ -173,7 +176,20 @@ extension InsightStore on AppStore {
     final today = dayOnly(now);
     final tomorrow = DateTime(today.year, today.month, today.day + 1);
     final todayRange = DateTimeRange(start: today, end: tomorrow);
-    final spentToday = sumIDR(TxType.expense, todayRange, outside: false);
+    // Tagihan berulang yang tercatat hari ini sudah dicadangkan merata sebelum
+    // jatuh tempo, jadi tidak dihitung lagi sebagai belanja hari ini (v7.5.1).
+    // Tanpa ini "Sisa jatah hari ini" melompat turun saat tagihan diposting.
+    var recurringToday = 0.0;
+    for (final t in transactions) {
+      if (t.type == TxType.expense &&
+          !t.outside &&
+          t.recurringId != null &&
+          inRange(t.date, todayRange)) {
+        recurringToday += amountIDR(t);
+      }
+    }
+    final spentToday =
+        sumIDR(TxType.expense, todayRange, outside: false) - recurringToday;
     final outsideToday = sumIDR(TxType.expense, todayRange, outside: true);
     final parts = <(String, double)>[];
     double base;
@@ -201,12 +217,20 @@ extension InsightStore on AppStore {
         parts.add((outsideBefore > special ? 'Anggaran khusus (terpakai melebihi)' : 'Anggaran khusus disisihkan', -held));
         parts.add(('Sudah terpakai sebelum hari ini', -normalBefore));
         base = s.globalBudget - held - normalBefore;
+        if (recurringToday > 0) {
+          parts.add(('Tagihan berulang tercatat hari ini', -recurringToday));
+          base -= recurringToday;
+        }
         specialAmount = special;
         specialUsed = sumIDR(TxType.expense, r, outside: true);
       } else {
         final spentBefore = hasBefore ? sumIDR(TxType.expense, before) : 0.0;
         parts.add(('Sudah terpakai sebelum hari ini', -spentBefore));
         base = s.globalBudget - spentBefore;
+        if (recurringToday > 0) {
+          parts.add(('Tagihan berulang tercatat hari ini', -recurringToday));
+          base -= recurringToday;
+        }
       }
     } else {
       end = currentPeriod(now).end;
