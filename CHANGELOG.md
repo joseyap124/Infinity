@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.5.1)
+## v7.5.1 (17 Des 2026)
 
 ### Diperbaiki
 - **"Sisa jatah hari ini" tidak lagi melompat turun saat tagihan berulang tercatat.** Tagihan berulang (kos, langganan) sudah disisihkan dan dibagi rata ke sisa hari sejak awal periode. Dulu, saat tagihan itu tercatat di hari jatuh temponya, nilainya juga memotong sisa jatah hari itu sepenuhnya, jadi angkanya turun tiba-tiba (contoh di tes: dari Rp 260.000 ke minus Rp 100.000) padahal kamu tidak membelanjakan apa pun. Sekarang tagihan itu tetap dihitung sebagai bagian yang sudah disisihkan. Uangnya tidak hilang dari hitungan: di rincian kartu muncul baris "Tagihan berulang tercatat hari ini", dan mulai besok tagihan itu masuk "Sudah terpakai". Berlaku untuk jatah dari anggaran maupun dari saldo.

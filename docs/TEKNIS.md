@@ -84,7 +84,7 @@ Fitur yang bisa dimatikan (`kFeatureDefaults`): cicilan dan target menyala bawaa
 
 Hasilnya `SafeSpend` dengan `perDay`, `spentToday`, `outsideToday`, `base`, `daysLeft`, `fromBudget`, `special`, `specialUsed`, dan daftar `parts` untuk rincian.
 
-- `spentToday` = pengeluaran hari ini yang **tidak** bertanda `outside`. `outsideToday` = yang bertanda.
+- `spentToday` = pengeluaran hari ini yang **tidak** bertanda `outside`, dikurangi `recurringToday` (pengeluaran hari ini yang punya `recurringId`, sejak v7.5.1). `outsideToday` = yang bertanda. Alasannya: tagihan berulang sudah disisihkan dari `base` sejak awal periode, jadi saat tercatat tidak boleh memotong sisa jatah hari itu lagi.
 - `daysLeft = max(1, periodEnd - hari ini)`, jadi hari ini ikut dihitung. `perDay = max(0, base) / daysLeft`.
 - `leftToday = perDay - spentToday`.
 
@@ -92,9 +92,10 @@ Hasilnya `SafeSpend` dengan `perDay`, `spentToday`, `outsideToday`, `base`, `day
 - Tanpa amplop: `base = anggaran - terpakai sebelum hari ini`.
 - Dengan amplop (`specialBudget > 0`): `held = max(amplop, belanja outside sebelum hari ini)`, `base = anggaran - held - belanja biasa sebelum hari ini`.
 - Dari `base` dikurangi lagi: transaksi berulang berjenis pengeluaran yang belum jatuh tempo sebelum akhir periode, dan cicilan yang jatuh tempo sampai sehari setelah periode berakhir.
+- Kalau `recurringToday > 0`, `base` dikurangi `recurringToday` dengan baris rincian "Tagihan berulang tercatat hari ini" (v7.5.1). Mulai besok tagihan itu masuk "terpakai sebelum hari ini".
 
 **Mode saldo** (anggaran kosong):
-- `base = saldo likuid + spentToday + outsideToday`. Belanja hari ini dikembalikan supaya jatah hari ini tidak mengecil oleh belanja hari ini.
+- `base = saldo likuid + spentToday + outsideToday`. Belanja hari ini dikembalikan supaya jatah hari ini tidak mengecil oleh belanja hari ini. Karena `spentToday` tidak memuat `recurringToday`, tagihan berulang yang tercatat hari ini tetap terpotong dari `base` lewat saldo likuid.
 - Akun kartu kredit dan investasi tidak dihitung. Tabungan dan dana darurat dilewati. Akun bertanda "jangan hitung" dikurangi sebesar yang ditahan.
 - Ditambah pemasukan berulang sebelum akhir periode. Dikurangi tagihan kartu kredit jatuh tempo, setoran target tabungan, tagihan berulang, dan cicilan.
 - Amplop diabaikan di mode ini.
