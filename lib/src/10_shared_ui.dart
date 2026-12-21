@@ -1070,10 +1070,11 @@ class ChoiceChipRow<T> extends StatelessWidget {
                   HapticFeedback.selectionClick();
                   onChanged(v);
                 },
+                // Tanpa `alignment`: Container beralignment melebar memenuhi
+                // baris, jadi chip harus menyusut ke isinya.
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 40),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  alignment: Alignment.center,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: on ? c.withValues(alpha: 0.14) : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),

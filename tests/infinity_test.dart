@@ -4336,6 +4336,19 @@ void main() {
       expect(kEnStrings.containsKey('Semua tagihan'), isFalse);
     });
 
+    testWidgets('chip Pengeluaran/Pemasukan menyusut ke isinya dan berdampingan', (tester) async {
+      await pumpUi(tester, (ctx) => ChoiceChipRow<TxType>(
+            values: const [TxType.expense, TxType.income],
+            selected: TxType.expense,
+            labelOf: (t) => t.label,
+            onChanged: (_) {},
+          ));
+      final a = tester.getRect(find.text('Pengeluaran'));
+      final b = tester.getRect(find.text('Pemasukan'));
+      expect(a.top, b.top);
+      expect(b.left, greaterThan(a.right));
+    });
+
     test('angka uang memakai digit selebar sama', () {
       expect(kTabular.length, 1);
       expect(kTabular.first.feature, 'tnum');
