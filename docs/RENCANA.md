@@ -2,7 +2,7 @@
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 
-Terakhir diperbarui: v7.6.0 (21 Des 2026).
+Terakhir diperbarui: v7.7.0 (21 Des 2026).
 
 ## Cara membaca status
 
@@ -29,9 +29,11 @@ Terakhir diperbarui: v7.6.0 (21 Des 2026).
 - [x] v7.5.0: tulisan dirapikan mengikuti [TULISAN](TULISAN.md) (Sisa jatah, aplikasi, Catat cepat, emoji dikurangi, teks panjang dipersingkat), 25 teks yang dulu belum diterjemahkan, 468 terjemahan usang dibuang. Beranda, Pengaturan, Catat cepat, Backup, dan Catat otomatis (EN) sudah terlihat di web.
 - [x] v7.5.1: sisa jatah hari ini tidak lagi melompat turun saat tagihan berulang tercatat di hari jatuh temponya (masalah #1). Tiga tes baru, 294 tes lolos.
 - [x] v7.6.0: tampilan dirapikan mengikuti mockup "Usulan tampilan Kept" (dari aturan skill ui-ux-pro-max, disetujui 17 Des): satu bar di kartu utama Beranda, judul bagian seragam, transaksi dalam satu kartu per kelompok, per kategori di Rencana tiga lapis, "Sisa anggaran", tombol periode dan tab bergaris bawah di Statistik, huruf lebih ringan, digit tabular. Empat layar sudah terlihat di web (terang dan gelap). 300 tes lolos.
+- [x] v7.7.0: perapian lanjutan (mockup "Perapian lanjutan Kept", disetujui 21 Des): skala ketebalan huruf yang sama di semua layar, nominal pengeluaran merah di setiap transaksi, baris "Hari ke-" di Beranda dihapus, tombol tutup Perlu perhatian 40×48, cari di Riwayat jadi ikon, ringkasan Riwayat satu kartu (pemasukan tidak lagi ikut warna aksen), menu berlatar kartu. Beranda, Riwayat, form Catat, detail, menu periode, dan Pengaturan sudah terlihat di web. 302 tes lolos.
 
 ## Perlu dicek di HP (urutkan dari yang paling mungkin meleset)
 
+- [ ] v7.7.0: ketebalan huruf baru dengan font sistem vivo (w500 dan w600 bisa tampil sama), ikon cari dan tombol kembali di Riwayat, menu periode Statistik, dan merah di detail transaksi.
 - [ ] v7.6.0: tinggi baris transaksi dan garis pemisahnya (terang dan gelap), geser untuk hapus di dalam kartu berkelompok, tombol "Bulanan" dan menunya, tab Statistik saat ukuran huruf diperbesar, dan apakah w600 tampil semibold atau bold dengan font sistem vivo.
 - [ ] v7.5.1: di hari tagihan berulang jatuh tempo, sisa jatah hari ini tetap sama setelah tagihan tercatat, dan rincian kartu menampilkan baris "Tagihan berulang tercatat hari ini".
 - [ ] v7.5.0: teks yang lebih panjang atau pendek tidak terpotong di kartu utama dan daftar Pengaturan (terutama English dan 中文), notifikasi pengingat tanpa emoji, label "Sisa jatah" di widget.

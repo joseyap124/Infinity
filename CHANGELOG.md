@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.7.0)
+## v7.7.0 (21 Des 2026)
 
 Perapian lanjutan mengikuti mockup "Perapian lanjutan Kept" (disetujui Jose 21 Des, semua usulan).
 
