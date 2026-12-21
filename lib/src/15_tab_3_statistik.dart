@@ -135,7 +135,8 @@ class _StatsTabState extends State<StatsTab> {
                 child: Text(value,
                     style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: kTabular,
                         color: color)),
               ),
             ],
@@ -154,7 +155,8 @@ class _StatsTabState extends State<StatsTab> {
             child: Text(money(expense),
                 style: TextStyle(
                     fontSize: 30,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: kTabular,
                     color: C.carbon)),
           ),
           if (pct != null) ...[
@@ -168,8 +170,8 @@ class _StatsTabState extends State<StatsTab> {
                         : tr('{0}% lebih boros dari {1}',
                             [pct.toStringAsFixed(0), prevName])),
                 style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                     color: pct.abs() < 0.5
                         ? C.muted
                         : (pct < 0 ? C.income : C.amberDark))),
@@ -378,15 +380,15 @@ class _StatsTabState extends State<StatsTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Segmented<TxType>(
+                // v7.6.0: chip kecil, karena hanya menyaring isi kartu ini.
+                ChoiceChipRow<TxType>(
                   values: const [TxType.expense, TxType.income],
                   selected: _type,
                   labelOf: (t) => t.label,
                   colorOf: (t) => t.color,
-                  dense: true,
                   onChanged: (t) => setState(() => _type = t),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 if (byCat.isEmpty)
                   EmptyState(
                       icon: Icons.donut_large_rounded,
@@ -562,20 +564,24 @@ class _StatsTabState extends State<StatsTab> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          const Text('Statistik',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 12),
-          Segmented<BudgetPeriod>(
-            values: BudgetPeriod.values,
-            selected: _mode,
-            labelOf: (p) => p.short,
-            dense: true,
-            onChanged: (p) => setState(() {
-              _mode = p;
-              _anchor = DateTime.now();
-            }),
+          // v7.6.0: periode jadi tombol "Bulanan ▾" di samping judul, supaya
+          // tidak ada tiga deret tombol pil bertumpuk.
+          Row(
+            children: [
+              const Expanded(
+                child: Text('Statistik',
+                    style:
+                        TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+              ),
+              PeriodMenuButton(
+                selected: _mode,
+                onChanged: (p) => setState(() {
+                  _mode = p;
+                  _anchor = DateTime.now();
+                }),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
           Row(
             children: [
               IconButton(
@@ -586,7 +592,7 @@ class _StatsTabState extends State<StatsTab> {
                 child: Text(_rangeLabel(),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w900, fontSize: 16)),
+                        fontWeight: FontWeight.w600, fontSize: 16)),
               ),
               IconButton(
                   tooltip: tr('Berikutnya'),
@@ -596,8 +602,9 @@ class _StatsTabState extends State<StatsTab> {
           ),
           const SizedBox(height: 4),
           _hero(income, expense, net, avgDaily),
-          const SizedBox(height: 14),
-          Segmented<_StatTab>(
+          const SizedBox(height: 8),
+          // v7.6.0: tab bergaris bawah, karena ini pindah isi halaman.
+          UnderlineTabs<_StatTab>(
             values: [
               for (final t in _StatTab.values)
                 if (t != _StatTab.kalender || _mode != BudgetPeriod.yearly) t
@@ -609,7 +616,6 @@ class _StatsTabState extends State<StatsTab> {
               _StatTab.aset => tr('Aset'),
               _StatTab.kalender => tr('Kalender'),
             },
-            dense: true,
             onChanged: (t) => setState(() => _tab = t),
           ),
           const SizedBox(height: 12),
@@ -659,8 +665,8 @@ class _StatsTabState extends State<StatsTab> {
                 icon: cat?.iconData ?? Icons.help_outline_rounded,
                 art: cat?.art,
                 color: color,
-                size: 34),
-            const SizedBox(width: 10),
+                size: 40),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -672,13 +678,17 @@ class _StatsTabState extends State<StatsTab> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 12.5, fontWeight: FontWeight.w700)),
+                                fontSize: 14, fontWeight: FontWeight.w600)),
                       ),
+                      // v7.6.0: warna teks biasa. Warna kategori yang
+                      // digelapkan masih di bawah 4,5:1 untuk oranye dan
+                      // kuning; warnanya tetap ada di ikon dan bar.
                       Text('${(pct * 100).toStringAsFixed(1)}%',
                           style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: darken(color))),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: kTabular,
+                              color: C.carbon)),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -688,7 +698,10 @@ class _StatsTabState extends State<StatsTab> {
                     children: [
                       Expanded(
                         child: Text(money(value),
-                            style: TextStyle(fontSize: 12, color: C.muted)),
+                            style: TextStyle(
+                                fontSize: 13,
+                                fontFeatures: kTabular,
+                                color: C.muted)),
                       ),
                       // Panah menandakan ada rincian; tidak perlu diulang
                       // dengan tulisan di tiap baris.

@@ -179,25 +179,6 @@ class _PlanTabState extends State<PlanTab> {
   _PlanSub _sub = _PlanSub.tagihan;
   bool _tips = false;
 
-  Widget _section(BuildContext context, String title,
-          {String? action, VoidCallback? onAction}) =>
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 18, 0, 6),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(title,
-                  style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: C.carbon)),
-            ),
-            if (action != null)
-              TextButton(onPressed: onAction, child: Text(action)),
-          ],
-        ),
-      );
-
   /// Satu tautan di bawah tab, tanpa mengulang judul yang sudah ada di tab.
   Widget _linkRow(String action, VoidCallback onAction) => Align(
         alignment: Alignment.centerRight,
@@ -274,17 +255,20 @@ class _PlanTabState extends State<PlanTab> {
     final List<Widget> body;
     switch (sub) {
       case _PlanSub.tagihan:
+        // v7.6.0: tanpa tautan "Semua tagihan" di atas kartu. "Kelola" di
+        // kartu Akan datang dan tombol Tambah di keadaan kosong sudah membuka
+        // halaman yang sama.
         body = [
-          _linkRow('Semua tagihan',
-              () => _pushPage(context, RecurringPage(store: store))),
+          const SizedBox(height: 8),
           if (soon.isEmpty)
             _empty(context, Icons.event_repeat_rounded,
                 'Belum ada tagihan atau langganan rutin 30 hari ke depan.',
                 'Tambah', () => _pushPage(context, RecurringPage(store: store)))
           else
             home._upcomingCard(context, soon.take(6).toList()),
+          // Judul "Kartu kredit" cukup sekali, di dalam kartunya (v7.6.0).
           if (credits.isNotEmpty) ...[
-            _section(context, 'Kartu kredit'),
+            const SizedBox(height: 12),
             home._creditCard(context, credits),
           ],
         ];

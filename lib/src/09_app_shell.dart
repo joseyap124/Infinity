@@ -113,6 +113,13 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
       scaffoldBackgroundColor: C.bg,
       canvasColor: C.surface,
       dividerColor: C.line,
+      // Tautan teks seragam (v7.6.0): 14, semibold, warna aksen tua.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          textStyle:
+              const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+      ),
       dialogTheme: DialogThemeData(backgroundColor: C.surface),
       bottomSheetTheme: BottomSheetThemeData(backgroundColor: C.surface),
       snackBarTheme: SnackBarThemeData(

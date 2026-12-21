@@ -319,20 +319,15 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
                 )
               else
                 for (final day in days.keys) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-                    child: Text(
-                        DateFormat(_all ? 'EEEE, d MMM yyyy' : 'EEEE, d MMM',
-                                gDateLoc)
-                            .format(day),
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                            color: C.muted)),
-                  ),
-                  for (final (t, after) in days[day]!)
-                    txTile(context, store, t,
-                        forAccount: a.id, balanceAfter: hide ? null : after),
+                  txDayHeader(DateFormat(
+                          _all ? 'EEEE, d MMM yyyy' : 'EEEE, d MMM', gDateLoc)
+                      .format(day)),
+                  TxGroup(children: [
+                    for (final (t, after) in days[day]!)
+                      txTile(context, store, t,
+                          forAccount: a.id,
+                          balanceAfter: hide ? null : after),
+                  ]),
                 ],
             ],
           ),

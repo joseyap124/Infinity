@@ -164,3 +164,98 @@ String runOutSentence(AppStore store, SafeSpend s, DateTime now) {
   return tr('Dengan kecepatan sekarang, uang habis sekitar {0}.',
       [DateFormat('d MMM', gDateLoc).format(out)]);
 }
+
+/// Label ritme kecil berlatar tipis: "▼ Hemat", "● Pas", "▲ Cepat" (v7.6.0).
+/// Arti tidak hanya dari warna: simbol dan kata ikut tertulis.
+class PaceChip extends StatelessWidget {
+  const PaceChip(this.tag, {super.key});
+  final PaceTag tag;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: tag.color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text('${tag.symbol} ${tr(tag.label)}',
+          maxLines: 1,
+          style: TextStyle(
+              fontSize: 12, fontWeight: FontWeight.w600, color: tag.color)),
+    );
+  }
+}
+
+/// Satu baris anggaran per kategori di Rencana (v7.6.0), tiga lapis supaya
+/// nama tidak terpotong: nama utuh dan label ritme, lalu bar, lalu
+/// "terpakai dari batas".
+class CatBudgetRow extends StatelessWidget {
+  const CatBudgetRow({
+    super.key,
+    required this.cat,
+    required this.spent,
+    required this.limit,
+    required this.elapsed,
+  });
+
+  final TxCategory cat;
+  final double spent;
+  final double limit;
+  final double elapsed;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = BudgetStatus.of(limit > 0 ? (limit - spent) / limit : 0);
+    final tag = paceTagFor(spent, limit, elapsed);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CatIcon(
+              icon: cat.iconData, art: cat.art, color: cat.colorValue, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(cat.name,
+                          style: TextStyle(
+                              fontSize: 14,
+                              height: 1.3,
+                              fontWeight: FontWeight.w600,
+                              color: C.carbon)),
+                    ),
+                    const SizedBox(width: 8),
+                    PaceChip(tag),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                PaceBar(
+                    value: limit > 0
+                        ? (spent / limit).clamp(0.0, 1.0).toDouble()
+                        : 0.0,
+                    color: st.color,
+                    marker: elapsed,
+                    height: 8),
+                const SizedBox(height: 2),
+                Text(tr('{0} dari {1}', [money(spent), money(limit)]),
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontFeatures: kTabular,
+                        color: st == BudgetStatus.broke
+                            ? C.amberDark
+                            : C.muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

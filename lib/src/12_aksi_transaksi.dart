@@ -456,70 +456,57 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
       ? DateFormat('d MMM · HH:mm', gDateLoc).format(t.date)
       : DateFormat('HH:mm').format(t.date);
 
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Dismissible(
-      key: ValueKey('tx_${t.id}'),
-      // Saat memilih banyak, geser-untuk-hapus dimatikan supaya tidak terhapus tak sengaja.
-      direction:
-          selecting ? DismissDirection.none : DismissDirection.endToStart,
-      // Harus digeser cukup jauh, lalu tetap dikonfirmasi.
-      dismissThresholds: const {DismissDirection.endToStart: 0.45},
-      confirmDismiss: (_) => confirmDeleteTx(context, store, t),
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [
-            C.redDark.withValues(alpha: 0.15),
-            C.redDark,
-          ]),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  shape: BoxShape.circle),
-              child: const Icon(Icons.delete_outline_rounded,
-                  color: Colors.white, size: 20),
-            ),
-            const SizedBox(height: 2),
-            const Text('Hapus',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12)),
-          ],
-        ),
+  // v7.6.0: baris di dalam [TxGroup], bukan kartu sendiri. Pemanggil yang
+  // menaruh beberapa baris dalam satu kartu dengan garis pemisah.
+  return Dismissible(
+    key: ValueKey('tx_${t.id}'),
+    // Saat memilih banyak, geser-untuk-hapus dimatikan supaya tidak terhapus tak sengaja.
+    direction:
+        selecting ? DismissDirection.none : DismissDirection.endToStart,
+    // Harus digeser cukup jauh, lalu tetap dikonfirmasi.
+    dismissThresholds: const {DismissDirection.endToStart: 0.45},
+    confirmDismiss: (_) => confirmDeleteTx(context, store, t),
+    background: Container(
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      color: C.redDark,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.delete_outline_rounded,
+              color: Colors.white, size: 20),
+          const SizedBox(width: 6),
+          Text('Hapus',
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13)),
+        ],
       ),
-      onDismissed: (_) => deleteWithUndo(context, store, t),
-      child: Material(
-        color: picked ? C.accent.withValues(alpha: 0.14) : C.surface,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: selecting
-              ? () => sel!.toggle(t)
-              : () => openTxDetail(context, store, t),
-          onLongPress: sel == null
-              ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  sel.toggle(t);
-                },
+    ),
+    onDismissed: (_) => deleteWithUndo(context, store, t),
+    child: Material(
+      color: picked ? C.accent.withValues(alpha: 0.14) : C.surface,
+      child: InkWell(
+        onTap: selecting
+            ? () => sel!.toggle(t)
+            : () => openTxDetail(context, store, t),
+        onLongPress: sel == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                sel.toggle(t);
+              },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kTxRowMinHeight),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             child: Row(
               children: [
                 if (selecting)
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: picked ? C.accentDark : Colors.transparent,
@@ -528,11 +515,15 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
                     ),
                     child: picked
                         ? const Icon(Icons.check_rounded,
-                            color: Colors.white, size: 24)
+                            color: Colors.white, size: 22)
                         : null,
                   )
                 else
-                  CatIcon(icon: store.txIcon(t), art: store.txArt(t), color: store.txColor(t)),
+                  CatIcon(
+                      icon: store.txIcon(t),
+                      art: store.txArt(t),
+                      color: store.txColor(t),
+                      size: 40),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -545,8 +536,8 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w500,
                                     color: C.carbon)),
                           ),
                           if (t.recurringId != null) ...[
@@ -564,20 +555,19 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
                           ],
                         ],
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text('$accountText · $when',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              TextStyle(fontSize: 12, color: C.muted)),
+                          style: TextStyle(fontSize: 13, color: C.muted)),
                       if (t.note.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: 1),
                           child: Text('“${t.note}”',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 13,
                                   fontStyle: FontStyle.italic,
                                   color: C.muted)),
                         ),
@@ -590,15 +580,19 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
                   children: [
                     Text(amountText,
                         style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: kTabular,
                             color: amountColor)),
                     if (balanceAfter != null && forAccount != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 3),
+                        padding: const EdgeInsets.only(top: 2),
                         child: Text(
                             tr('Saldo {0}', [money(balanceAfter, store.currencyOf(forAccount))]),
-                            style: TextStyle(fontSize: 12, color: C.muted)),
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontFeatures: kTabular,
+                                color: C.muted)),
                       ),
                   ],
                 ),
@@ -611,7 +605,31 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
   );
 }
 
+/// Kepala satu hari di daftar transaksi: label hari kiri, total kanan.
+Widget txDayHeader(String label, {String? total, Color? totalColor}) {
+  return Padding(
+    padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(label,
+              style: TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w600, color: C.muted)),
+        ),
+        if (total != null)
+          Text(total,
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: kTabular,
+                  color: totalColor ?? C.muted)),
+      ],
+    ),
+  );
+}
+
 /// Daftar transaksi dikelompokkan per hari (dengan net harian dalam IDR).
+/// Sejak v7.6.0 satu hari = satu kartu [TxGroup].
 List<Widget> groupedTxWidgets(
     BuildContext context, AppStore store, List<Transaction> list,
     {TxSelection? sel}) {
@@ -627,28 +645,13 @@ List<Widget> groupedTxWidgets(
       if (t.type == TxType.income) net += store.amountIDR(t);
       if (t.type == TxType.expense) net -= store.amountIDR(t);
     }
-    widgets.add(Padding(
-      padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(dayLabel(day),
-                style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w800, color: C.muted)),
-          ),
-          Text(net > 0 ? '+${money(net)}' : money(net),
-              style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: net > 0
-                      ? C.income
-                      : (net < 0 ? C.redDark : C.muted))),
-        ],
-      ),
-    ));
-    for (final t in items) {
-      widgets.add(txTile(context, store, t, sel: sel));
-    }
+    widgets.add(txDayHeader(dayLabel(day),
+        total: net > 0 ? '+${money(net)}' : money(net),
+        totalColor:
+            net > 0 ? C.income : (net < 0 ? C.redDark : C.muted)));
+    widgets.add(TxGroup(children: [
+      for (final t in items) txTile(context, store, t, sel: sel),
+    ]));
   });
   return widgets;
 }

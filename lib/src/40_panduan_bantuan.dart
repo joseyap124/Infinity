@@ -220,6 +220,8 @@ const List<_Faq> _faqs = [
       'Tidak. Di form Catat pengeluaran, ketuk baris Detail lalu nyalakan "Di luar jatah harian". Transaksinya tetap tercatat dan tetap mengurangi sisa anggaran, tapi tidak dihitung ke jatah hari itu, jadi hari itu tidak berstatus lewat jatah. Karena uangnya memang keluar, jatah hari-hari berikutnya turun sedikit, dibagi ke sisa hari.'),
   _Faq('Anggaran, target, dan tagihan pindah ke mana?',
       'Ke tab Rencana (menu bawah). Isinya anggaran, tagihan & langganan 30 hari, kartu kredit, cicilan, dan target tabungan. Kartu di Beranda bisa kamu atur sendiri lewat Beranda → gerigi → Preferensi → Atur beranda.'),
+  _Faq('Ganti minggu, bulan, atau tahun di Statistik',
+      'Ketuk tombol di samping judul Statistik (misalnya "Bulanan") lalu pilih Mingguan, Bulanan, atau Tahunan. Panah kiri dan kanan di bawahnya pindah ke periode sebelum atau sesudahnya. Tab Kategori, Tren, Aset, dan Kalender di bawah ringkasan mengganti isi halaman.'),
   _Faq('Bisa mencatat untuk tanggal ke depan?',
       'Bisa, sampai 60 hari ke depan: pilih tanggalnya di form Catat. Transaksinya langsung menambah atau mengurangi saldo, tapi baru masuk statistik dan anggaran periode tanggalnya. Cocok untuk gaji yang cair tanggal 1 tapi sudah mau dicatat tanggal 31.'),
   _Faq('Bulan mulai tanggal gajian',

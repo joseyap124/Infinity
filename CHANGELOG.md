@@ -3,6 +3,28 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.6.0)
+
+Tampilan dirapikan mengikuti mockup "Usulan tampilan Kept" (disetujui Jose 17 Des) yang disusun dari aturan skill ui-ux-pro-max.
+
+### Diubah
+- **Beranda:** kartu utama hanya punya satu bar (sisa jatah hari ini). Baris anggaran bulanan jadi teks "23% anggaran terpakai" dengan label Hemat/Pas/Cepat dan hari ke berapa, tetap bisa diketuk ke anggaran.
+- **Judul bagian seragam:** "Perlu perhatian", "Catat cepat", "Transaksi terakhir", dan judul kartu lain memakai satu gaya (16, semibold). Tautan di kanan judul ("Kelola", "Lihat semua") juga satu gaya.
+- **Daftar transaksi dalam satu kartu** dengan garis pemisah, di Beranda, Riwayat (satu kartu per hari), riwayat akun, dan tinjauan mingguan. Baris setinggi 60dp, sebelumnya kartu sendiri sekitar 71dp ditambah jarak 10dp. Geser ke kiri untuk hapus tetap ada.
+- **Rencana:** baris anggaran per kategori jadi tiga lapis (nama utuh dan label ritme, bar, lalu "Rp ... dari Rp ..."), jadi nama panjang tidak terpotong lagi. "Sisa kuota" jadi "Sisa anggaran". Tagihan keluar di Akan datang ditulis merah.
+- **Statistik:** pilihan Minggu/Bulan/Tahun jadi tombol "Bulanan" di samping judul; Kategori/Tren/Aset/Kalender jadi tab bergaris bawah; Pengeluaran/Pemasukan jadi dua chip kecil di kartu kategori. Persentase kategori ditulis warna teks biasa karena warna oranye dan kuning yang digelapkan masih di bawah kontras 4,5:1.
+- **Huruf lebih ringan di layar yang disentuh:** angka besar w700 (dulu w900), judul w600, nama transaksi w500, jumlah uang w600. Angka uang memakai digit selebar sama supaya kolom rata.
+
+### Dihapus
+- Tautan "Semua tagihan" di atas kartu Akan datang (Kelola di kartu itu membuka halaman yang sama).
+- Judul "Kartu kredit" yang dobel di Rencana; tinggal judul di dalam kartunya.
+
+### Ditambah
+- Bantuan: "Ganti minggu, bulan, atau tahun di Statistik".
+
+### Belum terbukti
+- Seluruh tampilan ini baru dilihat di pratinjau web. Belum dilihat di HP: tinggi baris transaksi dengan font sistem vivo, garis pemisah di mode gelap, geser untuk hapus di dalam kartu berkelompok (warna merah harus tetap di dalam sudut kartu), tombol "Bulanan" dan menunya, tab Statistik di layar sempit atau saat ukuran huruf diperbesar, dan apakah w600 tampil sebagai semibold atau bold di HP.
+
 ## v7.5.1 (17 Des 2026)
 
 ### Diperbaiki

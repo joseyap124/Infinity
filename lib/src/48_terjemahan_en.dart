@@ -112,7 +112,6 @@ const Map<String, String> kEnStrings = {
   'Sisa limit {0} dari {1}': 'Limit left {0} of {1}',
   'Bayar tagihan': 'Pay bill',
   'Anggaran {0}': '{0} budget',
-  'Sisa kuota': 'Remaining',
   'Terpakai {0} dari {1}': 'Used {0} of {1}',
   'Catat cepat': 'Quick add',
   'Semua ({0})': 'All ({0})',
@@ -1239,7 +1238,6 @@ const Map<String, String> kEnStrings = {
   'Mulai seret': 'Getting tight',
   'Jebol': 'Over budget',
   'terpakai': 'used',
-  'Semua tagihan': 'All bills',
   'Semua cicilan': 'All installments',
   'Semua target': 'All goals',
   'Tampilan daftar': 'List view',
@@ -1441,6 +1439,10 @@ const Map<String, String> kEnStrings = {
   '{0} sudah dicadangkan dari jatah harian.': '{0} is already set aside from the daily allowance.',
   'Tagihan berulang tercatat hari ini': 'Recurring bills recorded today',
   'Kalau anggaran bulanan diatur: sisa anggaran dibagi sisa hari. Kalau belum: saldo e-wallet, tunai, dan bank, dikurangi tagihan kartu kredit, setoran target tabungan, dan tagihan berulang sampai akhir bulan keuangan, lalu dibagi sisa hari. Tagihan berulang sudah disisihkan sejak awal, jadi saat tercatat di hari jatuh temponya tidak memotong sisa jatah hari itu lagi. Ketuk kartunya untuk melihat rinciannya. Akun tabungan bisa dikecualikan lewat edit akun.': 'If a monthly budget is set: the remaining budget divided by the days left. If not: your e-wallet, cash, and bank balances, minus credit card bills, savings goal deposits, and recurring bills until the end of the financial month, then divided by the days left. Recurring bills are set aside from the start, so when one is recorded on its due day it does not cut that day\'s allowance again. Tap the card to see the breakdown. Savings accounts can be excluded by editing the account.',
+  'Sisa anggaran': 'Budget left',
+  'Pilih periode': 'Choose period',
+  'Ganti minggu, bulan, atau tahun di Statistik': 'Switch week, month, or year in Stats',
+  'Ketuk tombol di samping judul Statistik (misalnya "Bulanan") lalu pilih Mingguan, Bulanan, atau Tahunan. Panah kiri dan kanan di bawahnya pindah ke periode sebelum atau sesudahnya. Tab Kategori, Tren, Aset, dan Kalender di bawah ringkasan mengganti isi halaman.': 'Tap the button next to the Stats title (for example "Monthly") and choose Weekly, Monthly, or Yearly. The left and right arrows below it move to the previous or next period. The Categories, Trend, Assets, and Calendar tabs below the summary change what the page shows.',
 };
 
 /// Pola untuk teks berangka. $1, $2 diisi dari grup yang cocok.

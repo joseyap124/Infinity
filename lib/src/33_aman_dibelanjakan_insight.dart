@@ -1098,9 +1098,15 @@ class InsightStrip extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 6),
-          child: Text('${tr(title)} (${list.length})',
-              style: TextStyle(fontWeight: FontWeight.w800, color: C.carbon)),
+          padding: const EdgeInsets.only(bottom: 4),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text('${tr(title)} (${list.length})',
+                  style: kSectionStyle),
+            ),
+          ),
         ),
         Container(
           decoration: BoxDecoration(

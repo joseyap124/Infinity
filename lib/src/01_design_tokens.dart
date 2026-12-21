@@ -80,6 +80,14 @@ class C {
       (isDark ? const Color(0xFF3A3D44) : const Color(0xFF1C1C1C));
 }
 
+/// Digit selebar sama untuk nominal uang, supaya kolom angka rata dan tidak
+/// bergeser saat nilainya berubah (v7.6.0).
+const List<ui.FontFeature> kTabular = [ui.FontFeature.tabularFigures()];
+
+/// Gaya judul bagian di semua layar (v7.6.0): satu ukuran, satu ketebalan.
+TextStyle get kSectionStyle =>
+    TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: C.carbon);
+
 const List<int> kPalette = [
   0xFF00AED6,
   0xFF00AA13,

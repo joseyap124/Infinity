@@ -707,8 +707,10 @@ class DashboardTab extends StatelessWidget {
               ),
             )
           else
-            for (final t in recent.take(5))
-              txTile(context, store, t, showDate: true),
+            TxGroup(children: [
+              for (final t in recent.take(5))
+                txTile(context, store, t, showDate: true),
+            ]),
           gap,
         ];
     }
@@ -835,7 +837,8 @@ class DashboardTab extends StatelessWidget {
                             hide ? 'Rp ••••••' : money(over ? -left : left),
                             style: TextStyle(
                                 fontSize: 32,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: kTabular,
                                 color: C.carbon)),
                       ),
                       const SizedBox(height: 10),
@@ -986,8 +989,9 @@ class DashboardTab extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: Text(hide ? 'Rp ••••••••' : money(netWorth),
                                 style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    fontFeatures: kTabular,
                                     color: C.carbon)),
                           ),
                         ),
@@ -1055,7 +1059,8 @@ class DashboardTab extends StatelessWidget {
     final end = DateTime(range.end.year, range.end.month, range.end.day);
     final total = end.difference(start).inDays;
     final day = dayOnly(now).difference(start).inDays + 1;
-    final barColor = used > 1 ? C.amberDark : C.accentDark;
+    // v7.6.0: tanpa bar. Bar sisa jatah di atasnya satu-satunya bar di kartu
+    // ini; ritme cukup dibaca dari label Hemat/Pas/Cepat.
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: open,
@@ -1068,31 +1073,23 @@ class DashboardTab extends StatelessWidget {
               children: [
                 Text('${(used * 100).round()}%',
                     style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: C.carbon)),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: kTabular,
+                        color: used > 1 ? C.amberDark : C.carbon)),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(tr('anggaran terpakai'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12.5, color: C.muted)),
+                      style: TextStyle(fontSize: 14, color: C.carbon)),
                 ),
-                Text('${tag.symbol} ${tr(tag.label)}',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: tag.color)),
+                PaceChip(tag),
               ],
             ),
-            const SizedBox(height: 4),
-            PaceBar(
-                value: used.clamp(0.0, 1.0).toDouble(),
-                color: barColor,
-                marker: elapsed,
-                height: 6),
+            const SizedBox(height: 2),
             Text(tr('Hari ke-{0} dari {1}', [day.clamp(1, total), total]),
-                style: TextStyle(fontSize: 12, color: C.muted)),
+                style: TextStyle(fontSize: 13, color: C.muted)),
           ],
         ),
       ),
@@ -1342,9 +1339,9 @@ class DashboardTab extends StatelessWidget {
                   children: [
                     Text(tr('Anggaran {0}', [tr(s.budgetPeriod.label)]),
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
+                            fontSize: 16, fontWeight: FontWeight.w600)),
                     Text(periodText,
-                        style: TextStyle(fontSize: 12, color: C.muted)),
+                        style: TextStyle(fontSize: 13, color: C.muted)),
                   ],
                 ),
               ),
@@ -1364,15 +1361,16 @@ class DashboardTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Sisa kuota',
-                          style: TextStyle(fontSize: 12, color: C.muted)),
+                      Text('Sisa anggaran',
+                          style: TextStyle(fontSize: 13, color: C.muted)),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(money(remaining),
                             style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: kTabular,
                                 color: remaining < 0 ? C.amberDark : C.carbon)),
                       ),
                     ],
@@ -1383,11 +1381,12 @@ class DashboardTab extends StatelessWidget {
                   children: [
                     Text('${(used * 100).round()}%',
                         style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: kTabular,
                             color: status.color)),
                     Text(tr('terpakai'),
-                        style: TextStyle(fontSize: 12, color: C.muted)),
+                        style: TextStyle(fontSize: 13, color: C.muted)),
                   ],
                 ),
               ],
@@ -1413,20 +1412,20 @@ class DashboardTab extends StatelessWidget {
                   child: Text(tr(status.shortLabel),
                       style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: status.color)),
                 ),
                 Text(paceSentence(spent, s.globalBudget, elapsed),
                     style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                         color: C.carbon)),
               ],
             ),
             const SizedBox(height: 2),
             Text(
                 tr('Terpakai {0} dari {1}', [money(spent), money(s.globalBudget)]),
-                style: TextStyle(fontSize: 12, color: C.muted)),
+                style: TextStyle(fontSize: 13, color: C.muted)),
           ],
           if (catRows.isNotEmpty) ...[
             const SizedBox(height: 14),
@@ -1445,54 +1444,7 @@ class DashboardTab extends StatelessWidget {
       String catId, double limit, DateTimeRange range, double elapsed) {
     final cat = store.categoryById(catId)!;
     final spent = store.sumIDR(TxType.expense, range, topCategory: catId);
-    final st = BudgetStatus.of((limit - spent) / limit);
-    final tag = paceTagFor(spent, limit, elapsed);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          CatIcon(icon: cat.iconData, art: cat.art, color: cat.colorValue, size: 34),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(cat.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    ),
-                    Text('${money(spent)} / ${money(limit)}',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: st == BudgetStatus.broke
-                                ? C.amberDark
-                                : C.muted)),
-                    const SizedBox(width: 6),
-                    Text('${tag.symbol} ${tr(tag.label)}',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: tag.color)),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                PaceBar(
-                    value: (spent / limit).clamp(0.0, 1.0).toDouble(),
-                    color: st.color,
-                    marker: elapsed,
-                    height: 8),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+    return CatBudgetRow(cat: cat, spent: spent, limit: limit, elapsed: elapsed);
   }
 
   /// Catat Cepat: satu baris chip kecil yang bisa digeser (v3.6), supaya
@@ -1502,32 +1454,12 @@ class DashboardTab extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text('Catat cepat',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: C.muted)),
-            ),
-            InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => _push(context, TemplatesPage(store: store)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Text(
-                    store.templates.length > list.length
-                        ? tr('Semua ({0})', [store.templates.length])
-                        : 'Kelola',
-                    style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: C.accentDark)),
-              ),
-            ),
-          ],
-        ),
+        SectionTitle('Catat cepat',
+            trailing: TextButton(
+                onPressed: () => _push(context, TemplatesPage(store: store)),
+                child: Text(store.templates.length > list.length
+                    ? tr('Semua ({0})', [store.templates.length])
+                    : 'Kelola'))),
         const SizedBox(height: 4),
         // Satu baris, tiga kolom.
         Row(
@@ -1635,9 +1567,14 @@ class DashboardTab extends StatelessWidget {
                   Text(
                       '${r.type == TxType.expense ? '-' : (r.type == TxType.income ? '+' : '')}${money(r.amount, store.currencyOf(r.accountId))}',
                       style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13,
-                          color: r.type.amountColor)),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                          fontFeatures: kTabular,
+                          // v7.6.0: tagihan keluar merah seperti pengeluaran
+                          // di daftar transaksi.
+                          color: r.type == TxType.expense
+                              ? C.redDark
+                              : r.type.amountColor)),
                 ],
               ),
             ),

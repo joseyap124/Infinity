@@ -520,7 +520,9 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
                 style: const TextStyle(
                     fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
-            for (final t in list) txTile(context, store, t, showDate: true),
+            TxGroup(children: [
+              for (final t in list) txTile(context, store, t, showDate: true),
+            ]),
           ],
         ),
       ),

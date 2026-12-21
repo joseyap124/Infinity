@@ -296,17 +296,14 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(text,
-              style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: C.carbon)),
-        ),
-        if (trailing != null) trailing!,
-      ],
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 40),
+      child: Row(
+        children: [
+          Expanded(child: Text(text, style: kSectionStyle)),
+          if (trailing != null) trailing!,
+        ],
+      ),
     );
   }
 }
@@ -319,7 +316,7 @@ class SmallLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(text,
         style: TextStyle(
-            fontSize: 13, fontWeight: FontWeight.w800, color: C.carbon));
+            fontSize: 14, fontWeight: FontWeight.w600, color: C.carbon));
   }
 }
 
@@ -914,6 +911,230 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 6),
         Text(label, style: TextStyle(fontSize: 12, color: C.muted)),
       ],
+    );
+  }
+}
+
+// =============================================================================
+// v7.6.0: daftar transaksi berkelompok, tab bergaris bawah, chip pilihan, dan
+// tombol periode. Dipakai Beranda, Riwayat, Rencana, dan Statistik.
+// =============================================================================
+
+/// Tinggi minimum satu baris transaksi. Di atas batas sentuh 48dp, lebih rapat
+/// dari kartu terpisah lama (sekitar 71dp ditambah jarak 10dp).
+const double kTxRowMinHeight = 60;
+
+/// Jarak kiri garis pemisah: padding 16 + ikon 40 + jarak 12, jadi garis
+/// mulai sejajar dengan teks, bukan dengan ikon.
+const double kTxDividerIndent = 68;
+
+/// Satu kartu berisi beberapa baris transaksi dengan garis pemisah tipis.
+class TxGroup extends StatelessWidget {
+  const TxGroup({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Material(
+      color: C.surface,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: kTxDividerIndent,
+                  endIndent: 16,
+                  color: C.line),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Tab bergaris bawah untuk pindah isi halaman (mis. Kategori/Tren di
+/// Statistik). Bentuknya beda dari [Segmented] supaya tingkatnya terbaca.
+class UnderlineTabs<T> extends StatelessWidget {
+  const UnderlineTabs({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onChanged,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T) labelOf;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: C.line))),
+      child: Row(
+        children: [
+          for (final v in values)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: v == selected,
+                child: InkWell(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onChanged(v);
+                  },
+                  child: SizedBox(
+                    height: 48,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Text(labelOf(v),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: v == selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: v == selected
+                                    ? C.accentDark
+                                    : C.muted)),
+                        if (v == selected)
+                          Positioned(
+                            left: 12,
+                            right: 12,
+                            bottom: 0,
+                            child: Container(
+                              height: 3,
+                              decoration: BoxDecoration(
+                                color: C.accentDark,
+                                borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(3)),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Deretan chip kecil untuk menyaring isi satu kartu (mis. Pengeluaran atau
+/// Pemasukan). Chip terpilih memakai warna [colorOf] dengan latar tipis.
+class ChoiceChipRow<T> extends StatelessWidget {
+  const ChoiceChipRow({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onChanged,
+    this.colorOf,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T) labelOf;
+  final ValueChanged<T> onChanged;
+  final Color Function(T)? colorOf;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final v in values)
+          Builder(builder: (context) {
+            final on = v == selected;
+            final c = colorOf?.call(v) ?? C.accentDark;
+            return Semantics(
+              button: true,
+              selected: on,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onChanged(v);
+                },
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: on ? c.withValues(alpha: 0.14) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                        color: on ? Colors.transparent : C.line),
+                  ),
+                  child: Text(labelOf(v),
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                          color: on ? c : C.muted)),
+                ),
+              ),
+            );
+          }),
+      ],
+    );
+  }
+}
+
+/// Tombol "Bulanan ▾" di samping judul Statistik. Ketuk untuk memilih
+/// Mingguan, Bulanan, atau Tahunan.
+class PeriodMenuButton extends StatelessWidget {
+  const PeriodMenuButton(
+      {super.key, required this.selected, required this.onChanged});
+  final BudgetPeriod selected;
+  final ValueChanged<BudgetPeriod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<BudgetPeriod>(
+      tooltip: tr('Pilih periode'),
+      initialValue: selected,
+      onSelected: onChanged,
+      position: PopupMenuPosition.under,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      itemBuilder: (_) => [
+        for (final p in BudgetPeriod.values)
+          PopupMenuItem(value: p, child: Text(p.label)),
+      ],
+      child: Container(
+        height: 40,
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.only(left: 14, right: 6),
+        decoration: BoxDecoration(
+          color: C.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: C.line),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(selected.label,
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: C.carbon)),
+            Icon(Icons.arrow_drop_down_rounded, color: C.carbon),
+          ],
+        ),
+      ),
     );
   }
 }

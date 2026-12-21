@@ -5,7 +5,21 @@ import 'dart:io' show zlib;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart' show Color, DateTimeRange, Rect;
+import 'package:flutter/material.dart'
+    show
+        BuildContext,
+        Builder,
+        Color,
+        DateTimeRange,
+        Dismissible,
+        Divider,
+        MaterialApp,
+        Rect,
+        Scaffold,
+        SingleChildScrollView,
+        SizedBox,
+        Widget;
+import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:infinity/main.dart';
@@ -4253,5 +4267,78 @@ void main() {
       expect(tr('Sisa jatah hari ini'), '今日剩余额度');
     });
 
+  });
+
+  group('Tampilan rapi (v7.6.0)', () {
+    Future<void> pumpUi(WidgetTester tester, Widget Function(BuildContext ctx) build) =>
+        tester.pumpWidget(MaterialApp(
+            home: Scaffold(
+                body: SingleChildScrollView(
+                    child: Builder(builder: (ctx) => build(ctx))))));
+
+    testWidgets('transaksi dalam satu kartu: garis pemisah di antara baris, baris minimal 60', (tester) async {
+      final s = storeWith([acc('a', initial: 100000)], [
+        tx('t1', TxType.expense, 24000, 'a', title: 'Kopi', date: DateTime(2026, 12, 17, 9)),
+        tx('t2', TxType.expense, 17000, 'a', title: 'Ojol', date: DateTime(2026, 12, 17, 8)),
+        tx('t3', TxType.income, 50000, 'a', title: 'Bonus', date: DateTime(2026, 12, 16, 8)),
+      ]);
+      await pumpUi(tester, (ctx) => TxGroup(children: [
+            for (final t in s.transactions) txTile(ctx, s, t, showDate: true),
+          ]));
+      expect(find.byType(Divider), findsNWidgets(2));
+      for (var i = 0; i < 3; i++) {
+        final h = tester.getSize(find.byType(Dismissible).at(i)).height;
+        expect(h, greaterThanOrEqualTo(kTxRowMinHeight));
+        expect(h, lessThan(80));
+      }
+    });
+
+    testWidgets('Riwayat: satu kepala dan satu kartu per hari', (tester) async {
+      final s = storeWith([acc('a', initial: 100000)], [
+        tx('t1', TxType.expense, 24000, 'a', date: DateTime(2026, 12, 17, 9)),
+        tx('t2', TxType.expense, 17000, 'a', date: DateTime(2026, 12, 17, 8)),
+        tx('t3', TxType.expense, 5000, 'a', date: DateTime(2026, 12, 15, 8)),
+      ]);
+      late List<Widget> out;
+      await pumpUi(tester, (ctx) {
+        out = groupedTxWidgets(ctx, s, s.transactions);
+        return const SizedBox();
+      });
+      expect(out.length, 4);
+      expect(out[1], isA<TxGroup>());
+      expect((out[1] as TxGroup).children.length, 2);
+      expect(out[3], isA<TxGroup>());
+      expect((out[3] as TxGroup).children.length, 1);
+    });
+
+    testWidgets('anggaran per kategori: nama panjang tidak dipotong, jumlah di baris sendiri', (tester) async {
+      const cat = TxCategory(
+          id: 'pokok',
+          name: 'Kesehatan dan Kebersihan Rumah Tangga',
+          type: TxType.expense,
+          icon: 'health',
+          color: 0xFFEF5350);
+      await pumpUi(tester, (ctx) => const CatBudgetRow(
+          cat: cat, spent: 45000, limit: 1600000, elapsed: 0.5));
+      final name = tester.widget<m.Text>(find.text('Kesehatan dan Kebersihan Rumah Tangga'));
+      expect(name.maxLines, isNull);
+      expect(name.overflow, isNull);
+      expect(find.text('${money(45000)} dari ${money(1600000)}'), findsOneWidget);
+      expect(find.text('▼ Hemat'), findsOneWidget);
+    });
+
+    test('istilah baru punya terjemahan, istilah lama sudah tidak dipakai', () {
+      for (final k in ['Sisa anggaran', '{0} dari {1}', 'Pilih periode']) {
+        expect(kEnStrings[k], isNotNull, reason: k);
+        expect(kZhStrings[k], isNotNull, reason: k);
+      }
+      expect(kEnStrings.containsKey('Sisa kuota'), isFalse);
+      expect(kEnStrings.containsKey('Semua tagihan'), isFalse);
+    });
+
+    test('angka uang memakai digit selebar sama', () {
+      expect(kTabular.length, 1);
+      expect(kTabular.first.feature, 'tnum');
+    });
   });
 }
