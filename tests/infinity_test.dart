@@ -3649,12 +3649,6 @@ void main() {
       expect(HistoryFilter.month.label, 'Bulan ini');
     });
 
-    test('nominal pengeluaran netral, pemasukan hijau, transfer biru', () {
-      expect(TxType.expense.amountColor, C.carbon);
-      expect(TxType.income.amountColor, C.income);
-      expect(TxType.transfer.amountColor, C.blueDark);
-    });
-
     test('status anggaran punya label pendek untuk chip', () {
       expect(BudgetStatus.safe.shortLabel, 'Aman');
       expect(BudgetStatus.tight.shortLabel, 'Mulai seret');
@@ -4361,6 +4355,8 @@ void main() {
   });
 
   group('Perapian lanjutan (v7.7.0)', () {
+    // Menggantikan tes v6.2 "nominal pengeluaran netral": keputusan Jose
+    // 21 Des 2026, nominal setiap transaksi pengeluaran merah.
     test('nominal pengeluaran merah di semua tempat yang memakai amountColor', () {
       expect(TxType.expense.amountColor, C.redDark);
       expect(TxType.income.amountColor, C.income);
