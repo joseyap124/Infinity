@@ -437,7 +437,7 @@ class _MoneyManagerImportPageState extends State<MoneyManagerImportPage> {
             Text(value,
                 style: TextStyle(
                     fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: C.carbon)),
           ],
         ),

@@ -220,7 +220,7 @@ class DataHealthPage extends StatelessWidget {
                                   ? 'Data sehat'
                                   : tr('{0} hal perlu dicek', [issues.length]),
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 16)),
+                                  fontWeight: FontWeight.w700, fontSize: 16)),
                           Text(
                               '${store.transactions.length} transaksi · ${store.accounts.length} akun'
                               '${oldest == null ? '' : ' · sejak ${DateFormat('MMM yyyy', gDateLoc).format(oldest)}'}',
@@ -252,7 +252,7 @@ class DataHealthPage extends StatelessWidget {
                             Expanded(
                               child: Text(i.title,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w800)),
+                                      fontWeight: FontWeight.w600)),
                             ),
                           ],
                         ),

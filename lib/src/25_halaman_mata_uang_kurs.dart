@@ -78,7 +78,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
                   'anggaran, dan statistik akurat.',
                   style: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: C.amberDark),
                 ),
                 const SizedBox(height: 6),

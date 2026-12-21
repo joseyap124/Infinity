@@ -184,7 +184,7 @@ class _YearRecapPageState extends State<YearRecapPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontWeight: FontWeight.w900, fontSize: 15, color: color)),
+                        fontWeight: FontWeight.w700, fontSize: 15, color: color)),
               ],
             ),
           ),
@@ -201,7 +201,7 @@ class _YearRecapPageState extends State<YearRecapPage> {
                       style: const TextStyle(fontSize: 13.5))),
               Text(b,
                   style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       fontSize: 13.5,
                       color: color ?? C.carbon)),
             ],

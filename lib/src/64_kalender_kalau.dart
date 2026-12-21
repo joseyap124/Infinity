@@ -126,7 +126,7 @@ class _SpendCalendarState extends State<SpendCalendar> {
             children: [
               Text('${d.day}',
                   style: TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w800, color: fg)),
+                      fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
               // Jumlah pengeluaran hari itu, ringkas (mis. "25 rb").
               if (!future && (st?.total ?? 0) > 0 && !widget.store.settings.hideBalance)
                 Padding(
@@ -137,7 +137,7 @@ class _SpendCalendarState extends State<SpendCalendar> {
                         maxLines: 1,
                         style: TextStyle(
                             fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: fg)),
                   ),
                 ),
@@ -224,7 +224,7 @@ class _SpendCalendarState extends State<SpendCalendar> {
               Text(value,
                   style: TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: color)),
             ],
           ),
@@ -246,7 +246,7 @@ class _SpendCalendarState extends State<SpendCalendar> {
                                 .format(DateTime(2024, 1, 1 + i)),
                             style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                                 color: C.muted)),
                       ),
                     ),
@@ -293,11 +293,11 @@ class _SpendCalendarState extends State<SpendCalendar> {
                   Expanded(
                     child: Text(DateFormat('EEEE, d MMM', gDateLoc).format(sel),
                         style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14)),
+                            fontWeight: FontWeight.w600, fontSize: 14)),
                   ),
                   Text(money(selTotal),
                       style: const TextStyle(
-                          fontWeight: FontWeight.w900, fontSize: 18)),
+                          fontWeight: FontWeight.w700, fontSize: 18)),
                 ],
               ),
               const SizedBox(height: 4),
@@ -323,7 +323,7 @@ class _SpendCalendarState extends State<SpendCalendar> {
                           : tr('Lewat {0} dari patokan', [money(diff)]),
                       style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: diff <= 0 ? C.income : C.redDark)),
                 ),
               ],
@@ -579,7 +579,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                   Text(question,
                       style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           color: C.muted)),
                   const SizedBox(height: 12),
                   Row(
@@ -595,7 +595,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                         children: [
                           Text(money(v),
                               style: const TextStyle(
-                                  fontSize: 26, fontWeight: FontWeight.w900)),
+                                  fontSize: 26, fontWeight: FontWeight.w700)),
                           Text(unit,
                               style:
                                   TextStyle(fontSize: 12, color: C.muted)),
@@ -634,7 +634,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                   Text(title,
                       style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           color: C.muted)),
                   const SizedBox(height: 12),
                   Row(
@@ -647,7 +647,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                               ? tr('Belum ada sisa uang bulanan')
                               : '$verb ${_monthText(baseMonths)} (${tr('{0} bln', [baseMonths])})',
                           style: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w800)),
+                              fontSize: 12, fontWeight: FontWeight.w600)),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -664,7 +664,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                               : '$verb ${_monthText(newMonths)} (${tr('{0} bln', [newMonths])})',
                           style: TextStyle(
                               fontSize: 12,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: C.income)),
                     ],
                   ),
@@ -688,7 +688,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                               : tr('{0} bulan lebih cepat', [gain]),
                           style: TextStyle(
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: C.income)),
                     )
                   else if (gain < 0)
@@ -701,7 +701,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                           tr('Dengan tambahan ini target mulai bisa tercapai.'),
                           style: TextStyle(
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: C.income)),
                     )
                   else
@@ -722,7 +722,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                             style: TextStyle(fontSize: 11, color: C.muted)),
                         Text('+${money(extra)}',
                             style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w800)),
+                                fontSize: 15, fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),
@@ -734,7 +734,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                             style: TextStyle(fontSize: 11, color: C.muted)),
                         Text('+${money(extra * 12)}',
                             style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w800)),
+                                fontSize: 15, fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),
@@ -755,7 +755,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
                                   TextStyle(fontSize: 11, color: C.muted)),
                           Text(money(_base),
                               style: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                                  fontSize: 15, fontWeight: FontWeight.w600)),
                           Text(tr('Rata-rata 3 bulan terakhir. Ubah kalau tidak pas.'),
                               style:
                                   TextStyle(fontSize: 11, color: C.muted)),

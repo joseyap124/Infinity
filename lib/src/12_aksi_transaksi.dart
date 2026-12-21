@@ -210,7 +210,7 @@ Future<bool> confirmDeleteTx(
       ),
       title: const Text('Hapus transaksi ini?',
           textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19)),
       content: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -231,7 +231,7 @@ Future<bool> confirmDeleteTx(
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontWeight: FontWeight.w800, color: C.carbon)),
+                          fontWeight: FontWeight.w600, color: C.carbon)),
                   Text(DateFormat('d MMM yyyy · HH:mm', gDateLoc).format(t.date),
                       style: TextStyle(fontSize: 12, color: C.muted)),
                 ],
@@ -239,7 +239,7 @@ Future<bool> confirmDeleteTx(
             ),
             Text(_txAmountText(store, t),
                 style: TextStyle(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: t.type.amountColor,
                     fontSize: 13)),
           ],
@@ -269,7 +269,7 @@ Future<bool> confirmDeleteTx(
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18))),
                 child: const Text('Hapus',
-                    style: TextStyle(fontWeight: FontWeight.w800)),
+                    style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
           ],
@@ -313,7 +313,7 @@ void deleteWithUndo(BuildContext context, AppStore store, Transaction t) {
               const Text('Transaksi dihapus',
                   style: TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       fontSize: 14)),
               Text('${t.title} · ${_txAmountText(store, t)}',
                   maxLines: 1,

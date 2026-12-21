@@ -453,7 +453,7 @@ class MonthAdviceCard extends StatelessWidget {
                 Text(
                     tr('Rekap & saran {0}', [DateFormat('MMMM', gDateLoc).format(r.month)]),
                     style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 15)),
+                        fontWeight: FontWeight.w600, fontSize: 15)),
                 Text(
                     r.advice.isEmpty
                         ? 'Belum cukup data'
@@ -527,7 +527,7 @@ class _MonthRecapPageState extends State<MonthRecapPage> {
                     children: [
                       Text(a.title,
                           style: TextStyle(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               fontSize: 14,
                               color: a.color)),
                       const SizedBox(height: 4),
@@ -558,7 +558,7 @@ class _MonthRecapPageState extends State<MonthRecapPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontWeight: FontWeight.w900, fontSize: 15, color: color)),
+                        fontWeight: FontWeight.w700, fontSize: 15, color: color)),
               ],
             ),
           ),
@@ -589,7 +589,7 @@ class _MonthRecapPageState extends State<MonthRecapPage> {
                     Text(DateFormat('MMMM yyyy', gDateLoc).format(_month),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w900, fontSize: 16)),
+                            fontWeight: FontWeight.w700, fontSize: 16)),
                     if (periodSpanText(_month).isNotEmpty)
                       Text(periodSpanText(_month),
                           style: TextStyle(fontSize: 12, color: C.muted)),
@@ -637,7 +637,7 @@ class _MonthRecapPageState extends State<MonthRecapPage> {
                             children: [
                               Text(tier.label,
                                   style: TextStyle(
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                       fontSize: 18,
                                       color: _tierColor(tier))),
                               Text(
@@ -704,7 +704,7 @@ class _MonthRecapPageState extends State<MonthRecapPage> {
             if (fixes.isNotEmpty) ...[
               Text(tr('Yang perlu diperbaiki ({0})', [fixes.length]),
                   style: const TextStyle(
-                      fontWeight: FontWeight.w900, fontSize: 16)),
+                      fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 8),
               for (final a in fixes) adviceTile(a),
             ],
@@ -712,7 +712,7 @@ class _MonthRecapPageState extends State<MonthRecapPage> {
               const SizedBox(height: 6),
               Text(tr('Yang sudah bagus ({0})', [praise.length]),
                   style: const TextStyle(
-                      fontWeight: FontWeight.w900, fontSize: 16)),
+                      fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 8),
               for (final a in praise) adviceTile(a),
             ],
@@ -735,7 +735,7 @@ class _MonthRecapPageState extends State<MonthRecapPage> {
                                     style: const TextStyle(fontSize: 13.5))),
                             Text(m(e.value),
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     fontSize: 13.5)),
                           ],
                         ),

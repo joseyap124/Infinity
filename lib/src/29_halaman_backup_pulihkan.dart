@@ -84,7 +84,7 @@ class _BackupPageState extends State<BackupPage> {
                                       ? tr('Hari ini')
                                       : day.format(s.day),
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w800)),
+                                      fontWeight: FontWeight.w600)),
                               Text(
                                   tr('{0} transaksi, {1} kantong',
                                       [s.info.transactions, s.info.accounts]),
@@ -251,7 +251,7 @@ class _BackupPageState extends State<BackupPage> {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Text(title ?? 'Kata sandi backup',
-              style: const TextStyle(fontWeight: FontWeight.w900)),
+              style: const TextStyle(fontWeight: FontWeight.w700)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -425,7 +425,7 @@ class _BackupPageState extends State<BackupPage> {
                   onChanged: (v) =>
                       store.updateSettings((x) => x.autoBackup = v),
                   title: const Text('Otomatis tiap hari',
-                      style: TextStyle(fontWeight: FontWeight.w800)),
+                      style: TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
                       store.settings.lastAutoBackup == null
                           ? 'Belum pernah'
@@ -441,7 +441,7 @@ class _BackupPageState extends State<BackupPage> {
                       _hasPw
                           ? 'Terenkripsi dengan kata sandi'
                           : 'Belum terenkripsi',
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
                       _hasPw
                           ? 'File .infb, ikut foto struk. Tanpa kata sandi ini, backup tidak bisa dibuka (juga oleh kamu).'
@@ -535,7 +535,7 @@ class _BackupPageState extends State<BackupPage> {
                 const Expanded(
                   child: Text('Impor dari Money Manager',
                       style: TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 14)),
+                          fontWeight: FontWeight.w600, fontSize: 14)),
                 ),
                 Icon(Icons.chevron_right_rounded, color: C.muted),
               ],

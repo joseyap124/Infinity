@@ -65,12 +65,12 @@ class RecurringPage extends StatelessWidget {
                               children: [
                                 Text(r.title,
                                     style: const TextStyle(
-                                        fontWeight: FontWeight.w800)),
+                                        fontWeight: FontWeight.w600)),
                                 Text(
                                     '${money(r.amount, store.currencyOf(r.accountId))} · ${r.frequency.label}',
                                     style: TextStyle(
                                         fontSize: 12.5,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                         color: r.type.amountColor)),
                                 Text(
                                     r.active

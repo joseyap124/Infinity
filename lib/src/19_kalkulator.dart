@@ -147,7 +147,7 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
                 child: Text(k,
                     style: TextStyle(
                         fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: fg ?? C.carbon)),
               ),
             ),
@@ -166,7 +166,7 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text('Kalkulator',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(16),
@@ -178,7 +178,7 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
                 Text(_expr.isEmpty ? '0' : _expr,
                     textAlign: TextAlign.right,
                     style: const TextStyle(
-                        fontSize: 28, fontWeight: FontWeight.w900)),
+                        fontSize: 28, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(
                     _error ??
@@ -186,7 +186,7 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
                     style: TextStyle(
                         fontSize: 14,
                         color: _error != null ? C.redDark : C.muted,
-                        fontWeight: FontWeight.w700)),
+                        fontWeight: FontWeight.w600)),
               ],
             ),
           ),

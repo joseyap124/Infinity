@@ -470,7 +470,7 @@ class _MonthPdfSheetState extends State<MonthPdfSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text('Ekspor laporan PDF',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(
               tr('Laporan {0}: ringkasan, pengeluaran per kategori, dan daftar transaksi. Dibuat di HP ini, tidak ada yang diunggah.',
@@ -482,7 +482,7 @@ class _MonthPdfSheetState extends State<MonthPdfSheet> {
             onChanged: _busy ? null : (v) => setState(() => _withTx = v),
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             title: const Text('Sertakan daftar transaksi',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             subtitle: Text(
                 tr('Maksimal {0} baris. Teks di PDF berupa gambar, tidak bisa diseleksi.',
                     [kPdfMaxTxRows]),

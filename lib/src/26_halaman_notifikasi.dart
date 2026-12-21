@@ -31,7 +31,7 @@ class NotificationsPage extends StatelessWidget {
       onChanged: onChanged,
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
       title: Text(title,
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
       subtitle: Text(subtitle,
           style: TextStyle(fontSize: 12.5, color: C.muted)),
     );
@@ -171,7 +171,7 @@ class NotificationsPage extends StatelessWidget {
                                 child: Text(n.title,
                                     style: const TextStyle(
                                         fontSize: 13,
-                                        fontWeight: FontWeight.w700)),
+                                        fontWeight: FontWeight.w600)),
                               ),
                             ],
                           ),

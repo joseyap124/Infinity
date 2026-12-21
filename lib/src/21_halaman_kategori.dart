@@ -16,7 +16,7 @@ class CategoriesPage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: const Text('Kategori',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19)),
             backgroundColor: C.bg,
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
@@ -94,7 +94,7 @@ class CategoriesPage extends StatelessWidget {
                   Text(c.name,
                       style: TextStyle(
                           fontWeight:
-                              isChild ? FontWeight.w600 : FontWeight.w800)),
+                              isChild ? FontWeight.w500 : FontWeight.w600)),
                   Text(
                       uses == 0
                           ? tr('Belum dipakai')
@@ -241,7 +241,7 @@ class _CategoryEditorSheetState extends State<CategoryEditorSheet> {
                         ? 'Edit kategori'
                         : tr('Kategori {0} Baru', [tr(widget.type.label)]),
                     style: const TextStyle(
-                        fontSize: 19, fontWeight: FontWeight.w900)),
+                        fontSize: 19, fontWeight: FontWeight.w700)),
               ),
             ],
           ),
@@ -375,7 +375,7 @@ class _MergeTargetSheet extends StatelessWidget {
         children: [
           Text(tr('Gabungkan "{0}" ke mana?', [from.name]),
               style:
-                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(
               tr('{0} transaksi akan pindah ke kategori yang kamu pilih.',
@@ -401,8 +401,8 @@ class _MergeTargetSheet extends StatelessWidget {
                       child: Text(c.name,
                           style: TextStyle(
                               fontWeight: c.parentId == null
-                                  ? FontWeight.w800
-                                  : FontWeight.w600)),
+                                  ? FontWeight.w600
+                                  : FontWeight.w500)),
                     ),
                     Text('${counts[c.id] ?? 0}',
                         style: TextStyle(fontSize: 12, color: C.muted)),

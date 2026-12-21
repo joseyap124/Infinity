@@ -63,7 +63,7 @@ class _HomeCardsSheetState extends State<HomeCardsSheet> {
             children: [
               const Expanded(
                 child: Text('Atur beranda',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               ),
               IconButton(
                 tooltip: tr('Tutup'),
@@ -79,14 +79,14 @@ class _HomeCardsSheetState extends State<HomeCardsSheet> {
           Text(tr('Di kartu utama'),
               style: TextStyle(
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: C.muted)),
           CheckboxListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             controlAffinity: ListTileControlAffinity.trailing,
             activeColor: C.accentDark,
             title: Text(tr('Ritme'),
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+                style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Text(tr('Anggaran terpakai dan hari di periode')),
             value: widget.store.settings.homeRitme,
             onChanged: (v) => setState(
@@ -96,7 +96,7 @@ class _HomeCardsSheetState extends State<HomeCardsSheet> {
           Text(tr('Kartu di bawahnya'),
               style: TextStyle(
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: C.muted)),
           ReorderableListView(
             shrinkWrap: true,
@@ -119,7 +119,7 @@ class _HomeCardsSheetState extends State<HomeCardsSheet> {
                     child: Icon(Icons.drag_indicator_rounded, color: C.muted),
                   ),
                   title: Text(kHomeCards[_order[i]]!.$1,
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(kHomeCards[_order[i]]!.$2),
                   trailing: Checkbox(
                     value: _on.contains(_order[i]),
@@ -198,7 +198,7 @@ class _PlanTabState extends State<PlanTab> {
                     style: TextStyle(fontSize: 13, color: C.muted))),
             Text(button,
                 style: TextStyle(
-                    fontWeight: FontWeight.w800, color: C.accentDark)),
+                    fontWeight: FontWeight.w600, color: C.accentDark)),
           ],
         ),
       );
@@ -215,7 +215,7 @@ class _PlanTabState extends State<PlanTab> {
           Expanded(
             child: Text(tr('{0} saran untuk bulan ini', [count]),
                 style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 14)),
+                    fontWeight: FontWeight.w600, fontSize: 14)),
           ),
           Icon(_tips ? Icons.expand_less_rounded : Icons.expand_more_rounded,
               color: C.muted),
@@ -312,7 +312,7 @@ class _PlanTabState extends State<PlanTab> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           const Text('Rencana',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(
               tr('{0}{1} · {2} hari lagi', [
@@ -364,7 +364,7 @@ class _PlanTabState extends State<PlanTab> {
                       children: [
                         Text(tr('Simulasi'),
                             style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 14)),
+                                fontWeight: FontWeight.w600, fontSize: 14)),
                         Text(tr('Lihat efek hemat atau tabung ke target dan cicilan'),
                             style: TextStyle(fontSize: 12, color: C.muted)),
                       ],
@@ -404,7 +404,7 @@ class SettingsPage extends StatelessWidget {
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14)),
+                            fontWeight: FontWeight.w600, fontSize: 14)),
                     Text(subtitle,
                         style: TextStyle(fontSize: 12, color: C.muted)),
                   ],
@@ -702,7 +702,7 @@ class AppearancePage extends StatelessWidget {
                         children: [
                           const Text('Warna utama',
                               style: TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w800)),
+                                  fontSize: 14, fontWeight: FontWeight.w600)),
                           Text(C.accents[s.accentIndex].$1,
                               style: TextStyle(fontSize: 12, color: C.muted)),
                         ],
@@ -725,7 +725,7 @@ class AppearancePage extends StatelessWidget {
                         children: [
                           const Text('Nama dan foto',
                               style: TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w800)),
+                                  fontSize: 14, fontWeight: FontWeight.w600)),
                           Text(s.displayName,
                               style: TextStyle(fontSize: 12, color: C.muted)),
                         ],

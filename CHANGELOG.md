@@ -3,6 +3,23 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.7.0)
+
+Perapian lanjutan mengikuti mockup "Perapian lanjutan Kept" (disetujui Jose 21 Des, semua usulan).
+
+### Diubah
+- **Huruf satu aturan di semua layar:** w900 jadi w700, w800 jadi w600, w700 jadi w600, w600 jadi w500 (311 tempat, paling banyak di form Catat). Pilihan yang terpilih tetap lebih tebal dari yang tidak. Tidak diubah: gambar slide Rekap cerita, gambar Bagikan ringkasan, isi laporan PDF, dan tulisan Kept di layar pembuka; halaman di sekitarnya ikut aturan baru.
+- **Nominal pengeluaran merah di setiap transaksi:** detail transaksi, daftar Transaksi berulang, halaman Catat cepat, dialog hapus, dan Akan datang. Dulu hitam di detail tapi merah di daftar. Total dan ringkasan tetap warna teks biasa; tombol Catat cepat di Beranda juga.
+- **Beranda:** baris "Hari ke-... dari ..." di kartu utama dihapus (sudah terwakili "... hari lagi" dan label ritme). Tombol tutup di Perlu perhatian 40×48dp (dulu 34dp), judulnya 14 semibold.
+- **Riwayat:** kolom cari jadi ikon kaca pembesar di samping judul; ketuk untuk membuka, X untuk menutup, tombol kembali juga menutupnya. Tombol Cari di notifikasi Pintasan Kept tetap langsung membuka kolom cari. Dua kartu Pemasukan/Pengeluaran jadi satu kartu dua kolom.
+- **Menu titik tiga dan menu pilihan** berlatar kartu dengan bayangan, bukan abu kehijauan. Di menu periode Statistik, pilihan yang aktif diberi latar aksen tipis.
+
+### Diperbaiki
+- Angka Pemasukan di ringkasan Riwayat memakai warna aksen, jadi ikut biru kalau aksen diganti biru. Sekarang selalu hijau pemasukan.
+
+### Belum terbukti
+- Belum dilihat di HP: ketebalan baru dengan font sistem vivo (w500 dan w600 bisa tampil sama), ikon cari dan tombol kembali di Riwayat, menu periode yang baru, dan merah di detail transaksi. Form Catat, Pengaturan, dan halaman lain di luar empat layar utama baru dicek lewat pratinjau web.
+
 ## v7.6.0 (21 Des 2026)
 
 Tampilan dirapikan mengikuti mockup "Usulan tampilan Kept" (disetujui Jose 17 Des) yang disusun dari aturan skill ui-ux-pro-max.

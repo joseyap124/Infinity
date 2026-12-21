@@ -50,6 +50,27 @@ class _HistoryTabState extends State<HistoryTab> {
   DateTime _selectedDay = dayOnly(DateTime.now());
   final _searchFocus = FocusNode();
 
+  /// Kolom cari terbuka (v7.7.0). Tertutup bawaannya; ikon kaca pembesar di
+  /// samping judul membukanya. Tetap terbuka selama ada kata yang dicari.
+  bool _searchOpen = false;
+  bool get _showSearch => _searchOpen || _query.isNotEmpty;
+
+  void _openSearch() {
+    setState(() => _searchOpen = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocus.requestFocus();
+    });
+  }
+
+  void _closeSearch() {
+    _searchCtrl.clear();
+    _searchFocus.unfocus();
+    setState(() {
+      _query = '';
+      _searchOpen = false;
+    });
+  }
+
   /// Transaksi yang dipilih (tahan satu transaksi untuk mulai memilih).
   final Set<String> _sel = {};
 
@@ -179,9 +200,7 @@ class _HistoryTabState extends State<HistoryTab> {
   void _focusSearch() {
     if (!mounted) return;
     setState(() => _view = HistoryView.list);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _searchFocus.requestFocus();
-    });
+    _openSearch();
   }
 
   @override
@@ -214,7 +233,7 @@ class _HistoryTabState extends State<HistoryTab> {
               '${outSum > 0 ? ' · keluar ${hide ? '••••' : money(outSum)}' : ''}'
               '${inSum > 0 ? ' · masuk ${hide ? '••••' : money(inSum)}' : ''}',
               style: TextStyle(
-                  color: C.carbon, fontSize: 13, fontWeight: FontWeight.w700)),
+                  color: C.carbon, fontSize: 13, fontWeight: FontWeight.w600)),
         ),
         if (results.isEmpty)
           const EmptyState(
@@ -254,32 +273,33 @@ class _HistoryTabState extends State<HistoryTab> {
                       const Expanded(
                         child: Text('Riwayat',
                             style: TextStyle(
-                                fontSize: 24, fontWeight: FontWeight.w900)),
+                                fontSize: 24, fontWeight: FontWeight.w700)),
                       ),
+                      if (!_showSearch) ...[
+                        _searchButton(),
+                        const SizedBox(width: 8),
+                      ],
                       if (!searching) _viewToggle(),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _searchCtrl,
-                    focusNode: _searchFocus,
-                    onChanged: (v) => setState(() => _query = v),
-                    textInputAction: TextInputAction.search,
-                    decoration: fieldDeco('Cari, mis. kopi >20rb',
-                            icon: Icons.search_rounded)
-                        .copyWith(
-                      suffixIcon: _query.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: tr('Hapus pencarian'),
-                              icon: const Icon(Icons.close_rounded),
-                              onPressed: () {
-                                _searchCtrl.clear();
-                                setState(() => _query = '');
-                              },
-                            ),
+                  if (_showSearch) ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _searchCtrl,
+                      focusNode: _searchFocus,
+                      onChanged: (v) => setState(() => _query = v),
+                      textInputAction: TextInputAction.search,
+                      decoration: fieldDeco('Cari, mis. kopi >20rb',
+                              icon: Icons.search_rounded)
+                          .copyWith(
+                        suffixIcon: IconButton(
+                          tooltip: tr('Tutup pencarian'),
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: _closeSearch,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -293,9 +313,15 @@ class _HistoryTabState extends State<HistoryTab> {
     );
 
     return PopScope(
-      canPop: !selecting,
+      // Tombol kembali menutup pilihan dulu, lalu kolom cari.
+      canPop: !selecting && !_showSearch,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _clearSel();
+        if (didPop) return;
+        if (selecting) {
+          _clearSel();
+        } else {
+          _closeSearch();
+        }
       },
       child: Stack(
         children: [
@@ -319,6 +345,32 @@ class _HistoryTabState extends State<HistoryTab> {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// Ikon kaca pembesar di sebelah judul (v7.7.0), bentuknya sama dengan
+  /// tombol daftar/kalender di sebelahnya.
+  Widget _searchButton() {
+    return Semantics(
+      button: true,
+      label: tr('Cari transaksi'),
+      child: Tooltip(
+        message: tr('Cari transaksi'),
+        child: Container(
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+              color: C.surface, borderRadius: BorderRadius.circular(17)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: _openSearch,
+            child: SizedBox(
+              width: 44,
+              height: 36,
+              child: Icon(Icons.search_rounded, size: 20, color: C.muted),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -386,23 +438,7 @@ class _HistoryTabState extends State<HistoryTab> {
         onChanged: (f) => setState(() => _filter = f),
       ),
       const SizedBox(height: 12),
-      Row(
-        children: [
-          Expanded(
-              child: _SummaryBox(
-                  label: 'Pemasukan',
-                  value: income,
-                  color: C.accentDark,
-                  icon: Icons.south_west_rounded)),
-          const SizedBox(width: 10),
-          Expanded(
-              child: _SummaryBox(
-                  label: 'Pengeluaran',
-                  value: expense,
-                  color: C.carbon,
-                  icon: Icons.north_east_rounded)),
-        ],
-      ),
+      HistorySummaryCard(income: income, expense: expense),
       const SizedBox(height: 4),
       if (list.isEmpty)
         EmptyState(
@@ -480,7 +516,7 @@ class _HistoryTabState extends State<HistoryTab> {
                 Text('$dayNum',
                     style: TextStyle(
                         fontSize: 13,
-                        fontWeight: isToday || peak ? FontWeight.w900 : FontWeight.w700,
+                        fontWeight: isToday || peak ? FontWeight.w700 : FontWeight.w600,
                         color: C.carbon)),
                 // Jumlah pengeluaran hari itu, ringkas (mis. "25 rb").
                 Expanded(
@@ -492,7 +528,7 @@ class _HistoryTabState extends State<HistoryTab> {
                                 maxLines: 1,
                                 style: TextStyle(
                                     fontSize: 10,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: C.carbon)),
                           )
                         : const SizedBox.shrink(),
@@ -525,7 +561,7 @@ class _HistoryTabState extends State<HistoryTab> {
                 alignment: Alignment.centerLeft,
                 child: Text(amt(v),
                     style: TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w900, color: c)),
+                        fontSize: 16, fontWeight: FontWeight.w700, color: c)),
               ),
             ],
           ),
@@ -562,7 +598,7 @@ class _HistoryTabState extends State<HistoryTab> {
                       DateFormat('MMMM yyyy', gDateLoc).format(_calMonth),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                          fontWeight: FontWeight.w900, fontSize: 16)),
+                          fontWeight: FontWeight.w700, fontSize: 16)),
                 ),
                 IconButton(
                   tooltip: tr('Bulan berikutnya'),
@@ -589,7 +625,7 @@ class _HistoryTabState extends State<HistoryTab> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: C.muted)),
                   ),
               ],
@@ -644,7 +680,7 @@ class _HistoryTabState extends State<HistoryTab> {
               tr('{0}: masuk {1} · keluar {2}',
                   [dayLabel(_selectedDay), amt(selIn), amt(selOut)]),
               style: TextStyle(
-                  fontSize: 12.5, fontWeight: FontWeight.w800, color: C.carbon)),
+                  fontSize: 12.5, fontWeight: FontWeight.w600, color: C.carbon)),
         ),
       if (dayTx.isEmpty)
         EmptyState(
@@ -657,46 +693,52 @@ class _HistoryTabState extends State<HistoryTab> {
   }
 }
 
-class _SummaryBox extends StatelessWidget {
-  const _SummaryBox(
-      {required this.label,
-      required this.value,
-      required this.color,
-      required this.icon});
+/// Ringkasan masuk dan keluar periode yang dipilih, satu kartu dua kolom
+/// (v7.7.0, dulu dua kartu berikon). Pemasukan selalu hijau pemasukan; dulu
+/// memakai warna aksen, jadi ikut biru kalau aksennya diganti.
+class HistorySummaryCard extends StatelessWidget {
+  const HistorySummaryCard(
+      {super.key, required this.income, required this.expense});
 
-  final String label;
-  final double value;
-  final Color color;
-  final IconData icon;
+  final double income;
+  final double expense;
+
+  Widget _col(String label, double value, Color color) => Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: TextStyle(fontSize: 13, color: C.muted)),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(money(value),
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: kTabular,
+                      color: color)),
+            ),
+          ],
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
           color: C.surface, borderRadius: BorderRadius.circular(20)),
       child: Row(
         children: [
-          CatIcon(icon: icon, color: color, size: 34),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: TextStyle(fontSize: 12, color: C.muted)),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(money(value),
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          color: color)),
-                ),
-              ],
-            ),
+          _col('Pemasukan', income, C.income),
+          Container(
+            width: 1,
+            height: 36,
+            margin: const EdgeInsets.symmetric(horizontal: 14),
+            color: C.line,
           ),
+          _col('Pengeluaran', expense, C.carbon),
         ],
       ),
     );

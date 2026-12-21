@@ -22,7 +22,7 @@ Pemakaian pribadi dan keluarga di Indonesia. Kode menyebut "HP keluarga" (pencat
 | Data tidak hilang diam-diam | Kehilangan catatan uang paling merusak kepercayaan | `DataFile` tidak membuat kunci baru kalau file ada; layar "Data tidak bisa dibuka" menggantikan mulai dari kosong |
 | Tanpa server dan tanpa login bank | Tidak realistis untuk pemakaian pribadi di Indonesia | Catat otomatis memakai pembacaan notifikasi |
 | Tidak menghakimi pengeluaran | Rasa bersalah membuat orang malas mencatat, dan catatan yang kosong lebih buruk dari catatan yang boros | v6.4.0 sampai v6.6.0 (lihat bawah) |
-| Warna jenis transaksi: pengeluaran merah, pemasukan hijau, transfer biru | Keputusan Jose setelah mencoba hijau untuk pengeluaran (v6.3.1 dibatalkan di v6.3.2). Nominal di daftar tetap netral supaya merah tidak muncul terus | `TxType.color` dan `TxType.amountColor` di `04_enums.dart` |
+| Warna jenis transaksi: pengeluaran merah, pemasukan hijau, transfer biru | Keputusan Jose setelah mencoba hijau untuk pengeluaran (v6.3.1 dibatalkan di v6.3.2). Sejak v7.7.0 nominal setiap transaksi pengeluaran merah di semua tempat (daftar, detail, transaksi berulang, catat cepat); total dan ringkasan tetap warna teks biasa, merah di total khusus peringatan | `TxType.color` dan `TxType.amountColor` di `04_enums.dart` |
 | Bahasa Indonesia dulu, ada English dan 中文 | Pemakai utama berbahasa Indonesia | `47_bahasa.dart`, `tool/i18n/` |
 | Jujur soal yang belum dites | Tidak ada yang bisa dilihat langsung di HP selain lewat tangkapan layar dari Jose | Bagian "Belum terbukti" di tiap entri CHANGELOG |
 

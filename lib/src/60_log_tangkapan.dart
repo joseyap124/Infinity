@@ -177,7 +177,7 @@ class CaptureLogPage extends StatelessWidget {
                 child: Text(label,
                     style: TextStyle(
                         fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: color)),
               ),
             ],
@@ -186,14 +186,14 @@ class CaptureLogPage extends StatelessWidget {
             const SizedBox(height: 4),
             Text(e.title,
                 style: const TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w800)),
+                    fontSize: 14, fontWeight: FontWeight.w600)),
           ],
           if (e.snippet.isNotEmpty)
             Text(e.snippet, style: TextStyle(fontSize: 13, color: C.muted)),
           const SizedBox(height: 6),
           Text(captureReasonText(e),
               style: TextStyle(
-                  fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
+                  fontSize: 12.5, fontWeight: FontWeight.w600, color: color)),
         ],
       ),
     );

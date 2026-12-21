@@ -767,7 +767,7 @@ class SafeSpendCard extends StatelessWidget {
                   Text(over ? 'Lewat jatah hari ini' : 'Sisa jatah hari ini',
                       style: TextStyle(
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: C.muted)),
                   FittedBox(
                     fit: BoxFit.scaleDown,
@@ -776,7 +776,7 @@ class SafeSpendCard extends StatelessWidget {
                         hide ? 'Rp ••••••' : money(over ? -left : left),
                         style: TextStyle(
                             fontSize: 26,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: over ? C.redDark : C.carbon)),
                   ),
                   Text(
@@ -817,11 +817,11 @@ class SafeSpendSheet extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 13.5,
                           color: bold ? C.carbon : C.muted,
-                          fontWeight: bold ? FontWeight.w800 : FontWeight.w400))),
+                          fontWeight: bold ? FontWeight.w600 : FontWeight.w400))),
               Text('${v < 0 ? '−' : ''}${money(v.abs())}',
                   style: TextStyle(
                       fontSize: 13.5,
-                      fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
+                      fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
                       color: v < 0 ? C.redDark : C.carbon)),
             ],
           ),
@@ -834,7 +834,7 @@ class SafeSpendSheet extends StatelessWidget {
             children: [
               const Expanded(
                 child: Text('Dari mana angka ini?',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               ),
               IconButton(
                 tooltip: tr('Tutup'),
@@ -875,7 +875,7 @@ class SafeSpendSheet extends StatelessWidget {
           const SizedBox(height: 10),
           Text(runOutSentence(store, s, DateTime.now()),
               style: TextStyle(
-                  fontSize: 12.5, fontWeight: FontWeight.w800, color: C.carbon)),
+                  fontSize: 12.5, fontWeight: FontWeight.w600, color: C.carbon)),
           const SizedBox(height: 6),
           Text(
               'Kalau hari ini hemat, jatah besok naik. Kalau boros, jatah hari-hari berikutnya otomatis mengecil.',
@@ -1049,8 +1049,8 @@ class InsightStrip extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
                           color: C.carbon)),
                   Text(i.body,
                       maxLines: 2,
@@ -1066,16 +1066,22 @@ class InsightStrip extends StatelessWidget {
                 child: Text(i.action!,
                     style: TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: i.color)),
               ),
+            // v7.7.0: area sentuh 40×48 (dulu 34), ikonnya tetap kecil.
             if (i.kind != InsightKind.capture)
-              InkWell(
-                onTap: () => _dismiss(i),
-                customBorder: const CircleBorder(),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Icon(Icons.close_rounded, size: 18, color: C.muted),
+              Semantics(
+                button: true,
+                label: tr('Tutup'),
+                child: InkWell(
+                  onTap: () => _dismiss(i),
+                  customBorder: const CircleBorder(),
+                  child: SizedBox(
+                    width: 40,
+                    height: 48,
+                    child: Icon(Icons.close_rounded, size: 18, color: C.muted),
+                  ),
                 ),
               )
             else

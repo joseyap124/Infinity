@@ -213,7 +213,7 @@ class _StatsTabState extends State<StatsTab> {
                 children: [
                   Text(title,
                       style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 14)),
+                          fontWeight: FontWeight.w600, fontSize: 14)),
                   Text(subtitle,
                       style: TextStyle(fontSize: 12, color: C.muted)),
                 ],
@@ -246,7 +246,7 @@ class _StatsTabState extends State<StatsTab> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         fontSize: 11.5,
                         height: 1.15)),
               ),
@@ -269,7 +269,7 @@ class _StatsTabState extends State<StatsTab> {
                 padding: const EdgeInsets.only(left: 4, bottom: 8),
                 child: Text(tr('Ekspor'),
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w900)),
+                        fontSize: 18, fontWeight: FontWeight.w700)),
               ),
               _moreRow(
                 leading: CatIcon(
@@ -431,7 +431,7 @@ class _StatsTabState extends State<StatsTab> {
                                     child: Text(money(total),
                                         style: const TextStyle(
                                             fontSize: 15,
-                                            fontWeight: FontWeight.w900)),
+                                            fontWeight: FontWeight.w700)),
                                   ),
                                 ],
                               ),
@@ -447,7 +447,7 @@ class _StatsTabState extends State<StatsTab> {
                       child: Text(
                           tr('Total {0}', [money(total)]),
                           style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w900)),
+                              fontSize: 14, fontWeight: FontWeight.w700)),
                     ),
                   ],
                   const SizedBox(height: 12),
@@ -477,7 +477,7 @@ class _StatsTabState extends State<StatsTab> {
                                         ]),
                                   style: TextStyle(
                                       fontSize: 13,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w600,
                                       color: C.accentDark)),
                             ),
                             Icon(
@@ -516,14 +516,14 @@ class _StatsTabState extends State<StatsTab> {
                         Expanded(
                           child: Text(a.name,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w700, fontSize: 13)),
+                                  fontWeight: FontWeight.w600, fontSize: 13)),
                         ),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(money(store.balanceOf(a.id), a.currency),
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800, fontSize: 13)),
+                                    fontWeight: FontWeight.w600, fontSize: 13)),
                             if (a.currency != 'IDR')
                               Text(
                                   '≈ ${money(store.toIDR(store.balanceOf(a.id), a.currency))}',
@@ -748,7 +748,7 @@ class _SubCategorySheet extends StatelessWidget {
               Expanded(
                 child: Text(tr('Rincian {0}', [top.name]),
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w900)),
+                        fontSize: 18, fontWeight: FontWeight.w700)),
               ),
             ],
           ),
@@ -767,11 +767,11 @@ class _SubCategorySheet extends StatelessWidget {
                                 ? tr('{0} (umum)', [top.name])
                                 : (store.categoryById(e.key)?.name ?? '-'),
                             style: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 13)),
+                                fontWeight: FontWeight.w600, fontSize: 13)),
                       ),
                       Text(money(e.value),
                           style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 13)),
+                              fontWeight: FontWeight.w600, fontSize: 13)),
                     ],
                   ),
                   const SizedBox(height: 4),

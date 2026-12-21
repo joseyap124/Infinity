@@ -224,7 +224,7 @@ class MonthCompareCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text('Dibanding bulan lalu',
-                    style: TextStyle(fontWeight: FontWeight.w800, color: C.carbon)),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: C.carbon)),
               ),
               Text(gPeriodStartDay > 1 ? tr('s.d. hari ke-{0}', [m.day]) : tr('s.d. tgl {0}', [m.day]),
                   style: TextStyle(fontSize: 12, color: C.muted)),
@@ -243,7 +243,7 @@ class MonthCompareCard extends StatelessWidget {
                     Text(money(m.expenseNow),
                         style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: C.carbon)),
                     Text(tr('Bulan lalu {0}', [money(m.expenseBefore)]),
                         style: TextStyle(fontSize: 12, color: C.muted)),
@@ -270,7 +270,7 @@ class MonthCompareCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text('${pct.abs().toStringAsFixed(0)}%',
                           style: TextStyle(
-                              fontWeight: FontWeight.w900, color: color)),
+                              fontWeight: FontWeight.w700, color: color)),
                     ],
                   ),
                 ),
@@ -296,7 +296,7 @@ class MonthCompareCard extends StatelessWidget {
                     Text('+${money(c.$2 - c.$3)}',
                         style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: C.redDark)),
                   ],
                 ),

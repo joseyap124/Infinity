@@ -38,7 +38,7 @@ class MoreTab extends StatelessWidget {
                 children: [
                   Text(title,
                       style: TextStyle(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           fontSize: 14,
                           color: color == C.redDark ? C.redDark : null)),
                   if (subtitle != null)
@@ -84,7 +84,7 @@ class MoreTab extends StatelessWidget {
                     children: [
                       Text(s.displayName,
                           style: const TextStyle(
-                              fontWeight: FontWeight.w900, fontSize: 16)),
+                              fontWeight: FontWeight.w700, fontSize: 16)),
                       Text(
                           s.lastAutoBackup == null
                               ? 'Belum pernah backup'

@@ -408,7 +408,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
               const Expanded(
                 child: Text('Profil',
                     style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               ),
               IconButton(
                 tooltip: tr('Tutup'),
@@ -503,7 +503,7 @@ class AccentPickerSheet extends StatelessWidget {
                         fontSize: 11.5,
                         color: C.muted,
                         fontWeight:
-                            i == sel ? FontWeight.w800 : FontWeight.w500)),
+                            i == sel ? FontWeight.w600 : FontWeight.w500)),
               ],
             ),
           ),
@@ -527,7 +527,7 @@ class AccentPickerSheet extends StatelessWidget {
               const Expanded(
                 child: Text('Warna utama',
                     style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               ),
               IconButton(
                 tooltip: tr('Tutup'),
@@ -738,7 +738,7 @@ class DashboardTab extends StatelessWidget {
                 Text(tr('Anggaran khusus'),
                     style: TextStyle(
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: C.carbon)),
                 Text(
                     over
@@ -1044,7 +1044,7 @@ class DashboardTab extends StatelessWidget {
               Text(tr('Atur'),
                   style: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: C.accentDark)),
             ],
           ),
@@ -1055,12 +1055,10 @@ class DashboardTab extends StatelessWidget {
     final used = spent / s.globalBudget;
     final elapsed = periodElapsed(range, now);
     final tag = paceTagFor(spent, s.globalBudget, elapsed);
-    final start = DateTime(range.start.year, range.start.month, range.start.day);
-    final end = DateTime(range.end.year, range.end.month, range.end.day);
-    final total = end.difference(start).inDays;
-    final day = dayOnly(now).difference(start).inDays + 1;
     // v7.6.0: tanpa bar. Bar sisa jatah di atasnya satu-satunya bar di kartu
-    // ini; ritme cukup dibaca dari label Hemat/Pas/Cepat.
+    // ini; ritme cukup dibaca dari label Hemat/Pas/Cepat. v7.7.0: baris
+    // "Hari ke-... dari ..." dihapus, karena "... hari lagi" di atas dan label
+    // ritme sudah mengatakannya.
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: open,
@@ -1087,9 +1085,6 @@ class DashboardTab extends StatelessWidget {
                 PaceChip(tag),
               ],
             ),
-            const SizedBox(height: 2),
-            Text(tr('Hari ke-{0} dari {1}', [day.clamp(1, total), total]),
-                style: TextStyle(fontSize: 13, color: C.muted)),
           ],
         ),
       ),
@@ -1139,7 +1134,7 @@ class DashboardTab extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 12,
                             color: C.muted,
-                            fontWeight: FontWeight.w700)),
+                            fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
                     Text(c.fullText,
                         maxLines: 2,
@@ -1151,7 +1146,7 @@ class DashboardTab extends StatelessWidget {
               const SizedBox(width: 8),
               Text('${isIncome ? '+' : '-'}${money(amount)}',
                   style: TextStyle(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontSize: 13,
                       color: isIncome ? C.income : C.redDark)),
             ],
@@ -1230,7 +1225,7 @@ class DashboardTab extends StatelessWidget {
                             children: [
                               Text(a.name,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w600,
                                       fontSize: 14)),
                               Text(
                                 debt > 0
@@ -1242,7 +1237,7 @@ class DashboardTab extends StatelessWidget {
                                         ? C.redDark
                                         : C.muted,
                                     fontWeight: debt > 0 && days <= 3
-                                        ? FontWeight.w800
+                                        ? FontWeight.w600
                                         : FontWeight.w400),
                               ),
                             ],
@@ -1256,7 +1251,7 @@ class DashboardTab extends StatelessWidget {
                                     TextStyle(fontSize: 12, color: C.muted)),
                             Text(money(debt, a.currency),
                                 style: TextStyle(
-                                    fontWeight: FontWeight.w900,
+                                    fontWeight: FontWeight.w700,
                                     color: C.redDark)),
                           ],
                         ),
@@ -1501,17 +1496,22 @@ class DashboardTab extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       fontSize: 12.5,
                       color: C.carbon)),
               const SizedBox(height: 2),
+              // Tombol, bukan catatan transaksi: nominal pengeluaran tetap
+              // warna teks biasa supaya tidak terbaca sebagai peringatan.
               Text(money(t.amount),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: t.type.amountColor)),
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: kTabular,
+                      color: t.type == TxType.expense
+                          ? C.carbon
+                          : t.type.amountColor)),
             ],
           ),
         ),
@@ -1556,7 +1556,7 @@ class DashboardTab extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 13.5)),
+                                fontWeight: FontWeight.w600, fontSize: 13.5)),
                         Text(
                             '${r.frequency.label} · ${DateFormat('EEE, d MMM', gDateLoc).format(r.nextDate)}',
                             style: TextStyle(
@@ -1570,11 +1570,8 @@ class DashboardTab extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
                           fontFeatures: kTabular,
-                          // v7.6.0: tagihan keluar merah seperti pengeluaran
-                          // di daftar transaksi.
-                          color: r.type == TxType.expense
-                              ? C.redDark
-                              : r.type.amountColor)),
+                          // Tagihan keluar merah seperti pengeluaran lain.
+                          color: r.type.amountColor)),
                 ],
               ),
             ),

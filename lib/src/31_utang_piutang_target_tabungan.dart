@@ -285,7 +285,7 @@ class GoalCard extends StatelessWidget {
                     Text(goal.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
                     Text(
                         acc != null
                             ? tr('Ikut saldo {0}', [acc.name])
@@ -296,7 +296,7 @@ class GoalCard extends StatelessWidget {
               ),
               Text('${(ratio * 100).floor()}%',
                   style: TextStyle(
-                      fontWeight: FontWeight.w900, color: darken(color))),
+                      fontWeight: FontWeight.w700, color: darken(color))),
             ],
           ),
           const SizedBox(height: 10),
@@ -319,7 +319,7 @@ class GoalCard extends StatelessWidget {
               child: compact
                   ? Text(tr('{0} / bulan', [money(per)]),
                       style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w800, color: darken(color)))
+                          fontSize: 13, fontWeight: FontWeight.w600, color: darken(color)))
                   : Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -333,7 +333,7 @@ class GoalCard extends StatelessWidget {
                           Text(tr('{0} / bulan', [money(per)]),
                               style: TextStyle(
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w700,
                                   color: darken(color))),
                           const SizedBox(height: 1),
                           Text(
@@ -357,7 +357,7 @@ class GoalCard extends StatelessWidget {
               child: Text('Tercapai! 🎉',
                   style: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: C.income)),
             ),
           if (!compact && acc == null) ...[
@@ -395,7 +395,7 @@ class GoalCard extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(sign > 0 ? tr('Setor ke {0}', [goal.name]) : tr('Ambil dari {0}', [goal.name]),
-            style: const TextStyle(fontWeight: FontWeight.w900)),
+            style: const TextStyle(fontWeight: FontWeight.w700)),
         content: TextField(
           controller: ctrl,
           autofocus: true,
@@ -541,7 +541,7 @@ class _GoalEditorSheetState extends State<GoalEditorSheet> {
     if (left <= 0) {
       return box([
         Text('Tercapai! 🎉',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color)),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color)),
       ]);
     }
     final per = store.goalPerMonth(g, now);
@@ -565,7 +565,7 @@ class _GoalEditorSheetState extends State<GoalEditorSheet> {
       ]);
     }
     return box([
-      Text(big, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color)),
+      Text(big, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color)),
       const SizedBox(height: 2),
       Text(sub, style: TextStyle(fontSize: 12.5, color: C.carbon)),
       const SizedBox(height: 8),
@@ -586,7 +586,7 @@ class _GoalEditorSheetState extends State<GoalEditorSheet> {
               Expanded(
                 child: Text(widget.goal == null ? 'Target baru' : 'Edit target',
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w900)),
+                        fontSize: 18, fontWeight: FontWeight.w700)),
               ),
               IconButton(
                 tooltip: tr('Tutup'),

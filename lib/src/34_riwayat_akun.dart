@@ -129,14 +129,14 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text('Pilih bulan',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             ),
 
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.all_inclusive_rounded),
                 title: const Text('Semua',
-                    style: TextStyle(fontWeight: FontWeight.w800)),
+                    style: TextStyle(fontWeight: FontWeight.w600)),
                 trailing: Text(tr('{0} transaksi', [ledger.length]),
                     style: TextStyle(color: C.muted, fontSize: 12.5)),
                 selected: _all,
@@ -245,7 +245,7 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
                               Text(m(bal),
                                   style: TextStyle(
                                       fontSize: 24,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                       color: bal < 0 ? C.redDark : C.carbon)),
                               if (a.currency != 'IDR' && !hide)
                                 Text('≈ ${money(store.toIDR(bal, a.currency))}',
@@ -280,7 +280,7 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
                                           : DateFormat('MMMM yyyy', gDateLoc)
                                               .format(_month),
                                       style: const TextStyle(
-                                          fontWeight: FontWeight.w800)),
+                                          fontWeight: FontWeight.w600)),
                                   const SizedBox(width: 4),
                                   Icon(Icons.expand_more_rounded,
                                       size: 20, color: C.muted),
@@ -355,7 +355,7 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text('Jadwal sampai akhir bulan',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text('Dari transaksi berulang yang belum tercatat.',
                     style: TextStyle(fontSize: 12.5, color: C.muted)),
@@ -373,11 +373,11 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
                         Expanded(
                             child: Text(title,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w700))),
+                                    fontWeight: FontWeight.w600))),
                         Text(
                             '${delta >= 0 ? '+' : '−'}${money(delta.abs(), a.currency)}',
                             style: TextStyle(
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: delta >= 0 ? C.income : C.redDark)),
                       ],
                     ),
@@ -387,10 +387,10 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
                   children: [
                     const Expanded(
                         child: Text('Perkiraan saldo akhir bulan',
-                            style: TextStyle(fontWeight: FontWeight.w800))),
+                            style: TextStyle(fontWeight: FontWeight.w600))),
                     Text(money(proj, a.currency),
                         style: TextStyle(
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: proj < 0 ? C.redDark : C.carbon)),
                   ],
                 ),
@@ -414,7 +414,7 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
                     tr('Perkiraan akhir bulan: {0} · {1} jadwal', [hide ? '••••' : money(proj, a.currency), items.length]),
                     style: TextStyle(
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: proj < 0 ? C.redDark : C.carbon)),
               ),
               Icon(Icons.chevron_right_rounded, size: 18, color: C.muted),
@@ -440,7 +440,7 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
           Text(value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontWeight: FontWeight.w900, color: color)),
+              style: TextStyle(fontWeight: FontWeight.w700, color: color)),
         ],
       ),
     );

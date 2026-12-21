@@ -125,7 +125,6 @@ const Map<String, String> kEnStrings = {
   'Tidak ketemu': 'Nothing found',
   'Coba kata lain: judul, catatan, kategori, akun, atau nominal. Bisa juga ">50rb" atau "<20000" untuk menyaring nominal.': 'Try another word: title, note, category, account or amount. You can also use ">50rb" or "<20000" to filter by amount.',
   'Cari, mis. kopi >20rb': 'Search, e.g. coffee >20rb',
-  'Hapus pencarian': 'Clear search',
   'Kalender': 'Calendar',
   'Belum ada transaksi {0}': 'No transactions {0}',
   'Ketuk tombol "Catat" buat mulai.': 'Tap the "Add" button to start.',
@@ -776,7 +775,6 @@ const Map<String, String> kEnStrings = {
   'Bulan mulai tanggal gajian': 'Month starts on payday',
   'Kategori terisi sendiri': 'Categories fill themselves',
   'Cara mencari transaksi': 'How to search transactions',
-  'Ketik beberapa kata sekaligus (semua harus cocok): "kopi gopay". Saring nominal dengan ">50rb", "<20000", ">=1jt". Pakai pilihan di bawah kolom cari untuk jenis dan waktu. Total hasil tampil di atas daftar.': 'Type several words at once (all must match): "coffee gopay". Filter amounts with ">50k", "<20000", ">=1m". Use the options under the search box for type and time. The total of the results shows above the list.',
   'Satu belanja, beberapa kategori': 'One purchase, several categories',
   'Huruf terlalu kecil': 'Text is too small',
   'Catat otomatis tidak jalan': 'Auto-record does not work',
@@ -1144,7 +1142,6 @@ const Map<String, String> kEnStrings = {
   'Jatah {0} · {1} hari lagi': 'Allowance {0} · {1} days left',
   'Isi anggaran untuk melihat ritme pengeluaran.': 'Set a budget to see your spending pace.',
   'anggaran terpakai': 'of budget used',
-  'Hari ke-{0} dari {1}': 'Day {0} of {1}',
   'Ritme': 'Pace',
   'Kartu di bawahnya': 'Cards below',
   'Dipilih manual': 'Chosen manually',
@@ -1443,6 +1440,9 @@ const Map<String, String> kEnStrings = {
   'Pilih periode': 'Choose period',
   'Ganti minggu, bulan, atau tahun di Statistik': 'Switch week, month, or year in Stats',
   'Ketuk tombol di samping judul Statistik (misalnya "Bulanan") lalu pilih Mingguan, Bulanan, atau Tahunan. Panah kiri dan kanan di bawahnya pindah ke periode sebelum atau sesudahnya. Tab Kategori, Tren, Aset, dan Kalender di bawah ringkasan mengganti isi halaman.': 'Tap the button next to the Stats title (for example "Monthly") and choose Weekly, Monthly, or Yearly. The left and right arrows below it move to the previous or next period. The Categories, Trend, Assets, and Calendar tabs below the summary change what the page shows.',
+  'Cari transaksi': 'Search transactions',
+  'Tutup pencarian': 'Close search',
+  'Di Riwayat, ketuk ikon kaca pembesar di samping judul. Ketik beberapa kata sekaligus (semua harus cocok): "kopi gopay". Saring nominal dengan ">50rb", "<20000", ">=1jt". Pakai pilihan di bawah kolom cari untuk jenis dan waktu. Total hasil tampil di atas daftar. Tombol X menutup pencarian.': 'In History, tap the magnifier icon next to the title. Type several words at once (all must match): "coffee gopay". Filter amounts with ">50k", "<20000", ">=1m". Use the options under the search box for type and time. The total of the results shows above the list. The X button closes the search.',
 };
 
 /// Pola untuk teks berangka. $1, $2 diisi dari grup yang cocok.

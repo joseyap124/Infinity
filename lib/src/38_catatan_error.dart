@@ -131,7 +131,7 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
                         ? 'Tidak ada error tercatat.'
                         : tr('{0} error tercatat.', [n]),
                     style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 15)),
+                        fontWeight: FontWeight.w600, fontSize: 15)),
                 const SizedBox(height: 6),
                 Text(
                     'Hanya ada di HP ini dan tidak dikirim ke mana pun. Isinya teknis, bukan '
@@ -194,7 +194,7 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text('Jejak penyimpanan',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                 const SizedBox(height: 6),
                 Text(
                     'Catatan teknis kapan data dimuat dan disimpan (terbaru di atas). Kalau '

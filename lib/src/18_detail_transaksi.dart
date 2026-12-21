@@ -32,7 +32,7 @@ class TransactionDetailSheet extends StatelessWidget {
                 child: Text(value,
                     textAlign: TextAlign.right,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 13)),
+                        fontWeight: FontWeight.w600, fontSize: 13)),
               ),
             ],
           ),
@@ -52,13 +52,13 @@ class TransactionDetailSheet extends StatelessWidget {
           Text(t.title,
               textAlign: TextAlign.center,
               style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text('$sign${money(t.amount, cur)}',
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 26,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   color: t.type.amountColor)),
           if (cur != 'IDR')
             Text('≈ ${money(store.amountIDR(t))}',
@@ -153,7 +153,7 @@ class TransactionDetailSheet extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(_DetailAction.delete),
             icon: const Icon(Icons.delete_rounded),
             label: const Text('Hapus transaksi',
-                style: TextStyle(fontWeight: FontWeight.w800)),
+                style: TextStyle(fontWeight: FontWeight.w600)),
             style: OutlinedButton.styleFrom(
               foregroundColor: C.redDark,
               side: BorderSide(color: C.redDark, width: 1.5),

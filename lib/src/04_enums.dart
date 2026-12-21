@@ -13,10 +13,12 @@ enum TxType {
   final String label;
   final IconData icon;
 
-  /// Warna nominal di daftar dan detail. Pengeluaran biasa netral supaya
-  /// merah hanya muncul untuk peringatan (anggaran jebol, saldo minus).
+  /// Warna nominal satu transaksi di daftar, detail, transaksi berulang,
+  /// catat cepat, dan dialog hapus. Sejak v7.7.0 pengeluaran merah di semua
+  /// tempat itu (dulu hitam di detail, merah di daftar). Total dan ringkasan
+  /// tidak memakai ini; di sana merah tetap khusus peringatan.
   Color get amountColor => switch (this) {
-        TxType.expense => C.carbon,
+        TxType.expense => C.redDark,
         TxType.income => C.income,
         TxType.transfer => C.blueDark,
       };

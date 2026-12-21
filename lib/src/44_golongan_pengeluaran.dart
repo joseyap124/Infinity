@@ -170,7 +170,7 @@ class SpendKindCard extends StatelessWidget {
               Expanded(
                 child: Text('Kebutuhan, keinginan, tabungan',
                     style: TextStyle(
-                        fontWeight: FontWeight.w800, color: C.carbon)),
+                        fontWeight: FontWeight.w600, color: C.carbon)),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(
@@ -217,7 +217,7 @@ class SpendKindCard extends StatelessWidget {
                       children: [
                         Text(k.label,
                             style: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 14)),
+                                fontWeight: FontWeight.w600, fontSize: 14)),
                         if (delta(k).isNotEmpty)
                           Text(delta(k),
                               style: TextStyle(fontSize: 12, color: C.muted)),
@@ -229,7 +229,7 @@ class SpendKindCard extends StatelessWidget {
                     children: [
                       Text(money(now[k]!),
                           style: const TextStyle(
-                              fontWeight: FontWeight.w900, fontSize: 14)),
+                              fontWeight: FontWeight.w700, fontSize: 14)),
                       Text('${(now[k]! / base * 100).toStringAsFixed(0)}%',
                           style: TextStyle(fontSize: 12, color: C.muted)),
                     ],
@@ -251,10 +251,10 @@ class SpendKindCard extends StatelessWidget {
                   const Expanded(
                       child: Text('Sisa (belum dipakai)',
                           style: TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 14))),
+                              fontWeight: FontWeight.w600, fontSize: 14))),
                   Text(money(left),
                       style: const TextStyle(
-                          fontWeight: FontWeight.w900, fontSize: 14)),
+                          fontWeight: FontWeight.w700, fontSize: 14)),
                   const SizedBox(width: 8),
                   Text('${(left / base * 100).toStringAsFixed(0)}%',
                       style: TextStyle(fontSize: 12, color: C.muted)),
@@ -269,7 +269,7 @@ class SpendKindCard extends StatelessWidget {
                     : tr('Total {0}%: pengeluaran melebihi pemasukan.', [over.$1]),
                 style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: C.amberDark)),
           ],
           const SizedBox(height: 6),
@@ -312,7 +312,7 @@ class SpendKindsPage extends StatelessWidget {
                       child: Text(k.label,
                           style: TextStyle(
                               fontWeight: k == cur
-                                  ? FontWeight.w900
+                                  ? FontWeight.w700
                                   : FontWeight.w500))),
                   if (k == cur) const Icon(Icons.check_rounded, size: 18),
                 ],
@@ -352,7 +352,7 @@ class SpendKindsPage extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontWeight: child ? FontWeight.w500 : FontWeight.w800)),
+                      fontWeight: child ? FontWeight.w500 : FontWeight.w600)),
               trailing: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -363,7 +363,7 @@ class SpendKindsPage extends StatelessWidget {
                     style: TextStyle(
                         color: k.color,
                         fontSize: 12,
-                        fontWeight: FontWeight.w800)),
+                        fontWeight: FontWeight.w600)),
               ),
               onTap: () => _pick(context, c),
             );

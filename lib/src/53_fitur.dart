@@ -53,7 +53,7 @@ class FeaturesPage extends StatelessWidget {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                         title: Text(name,
                             style: const TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 14.5)),
+                                fontWeight: FontWeight.w600, fontSize: 14.5)),
                         subtitle: Text(desc,
                             style: TextStyle(fontSize: 12.5, color: C.muted)),
                       ),

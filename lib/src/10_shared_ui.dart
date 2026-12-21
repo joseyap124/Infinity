@@ -27,7 +27,7 @@ Future<bool> confirmDialog(
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       content: Text(message),
       actions: [
         TextButton(
@@ -65,7 +65,7 @@ Future<bool> typedConfirmDialog(
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title:
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +77,7 @@ Future<bool> typedConfirmDialog(
                 TextSpan(
                     text: word,
                     style: TextStyle(
-                        fontWeight: FontWeight.w900, color: C.redDark)),
+                        fontWeight: FontWeight.w700, color: C.redDark)),
                 const TextSpan(text: ' untuk melanjutkan:'),
               ])),
               const SizedBox(height: 8),
@@ -133,7 +133,7 @@ EdgeInsets pagePad(BuildContext context, double bottom) => EdgeInsets.fromLTRB(
 PreferredSizeWidget pageBar(String title, {List<Widget>? actions}) => AppBar(
       title: Text(title,
           style: TextStyle(
-              fontWeight: FontWeight.w900, fontSize: 19, color: C.carbon)),
+              fontWeight: FontWeight.w700, fontSize: 19, color: C.carbon)),
       backgroundColor: C.bg,
       foregroundColor: C.carbon,
       surfaceTintColor: Colors.transparent,
@@ -417,7 +417,7 @@ class Segmented<T> extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: dense ? 12 : 12.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: fg)),
                 ),
               ],
@@ -518,7 +518,7 @@ class ErrorBox extends StatelessWidget {
             child: Text(message,
                 style: TextStyle(
                     color: C.redDark,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontSize: 13)),
           ),
         ],
@@ -566,7 +566,7 @@ class PrimaryButton extends StatelessWidget {
                     style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
-                        fontWeight: FontWeight.w900)),
+                        fontWeight: FontWeight.w700)),
               ],
             ),
           ),
@@ -604,7 +604,7 @@ class EmptyState extends StatelessWidget {
           Text(title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontWeight: FontWeight.w800, color: C.carbon)),
+                  fontWeight: FontWeight.w600, color: C.carbon)),
           if (subtitle != null) ...[
             const SizedBox(height: 4),
             Text(subtitle!,
@@ -685,7 +685,7 @@ class AccountPicker extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: C.carbon)),
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -1105,15 +1105,31 @@ class PeriodMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tanpa initialValue: sorotan bawaannya abu-abu. Pilihan yang aktif
+    // ditandai sendiri dengan latar aksen tipis dan huruf semibold (v7.7.0).
     return PopupMenuButton<BudgetPeriod>(
       tooltip: tr('Pilih periode'),
-      initialValue: selected,
       onSelected: onChanged,
       position: PopupMenuPosition.under,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       itemBuilder: (_) => [
         for (final p in BudgetPeriod.values)
-          PopupMenuItem(value: p, child: Text(p.label)),
+          PopupMenuItem(
+            value: p,
+            padding: EdgeInsets.zero,
+            child: Container(
+              width: double.infinity,
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.centerLeft,
+              color: p == selected ? C.accent.withValues(alpha: 0.14) : null,
+              child: Text(p.label,
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight:
+                          p == selected ? FontWeight.w600 : FontWeight.w400,
+                      color: C.carbon)),
+            ),
+          ),
       ],
       child: Container(
         height: 40,

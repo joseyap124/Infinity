@@ -89,7 +89,7 @@ class _BudgetPageState extends State<BudgetPage> {
             keyboardType: TextInputType.number,
             inputFormatters: [AmountFormatter()],
             onChanged: (_) => setState(() {}),
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: const TextStyle(fontWeight: FontWeight.w600),
             decoration: fieldDeco('Batas total ${_period.label.toLowerCase()}',
                 icon: Icons.account_balance_wallet_rounded, prefix: 'Rp '),
           ),
@@ -99,7 +99,7 @@ class _BudgetPageState extends State<BudgetPage> {
             keyboardType: TextInputType.number,
             inputFormatters: [AmountFormatter()],
             onChanged: (_) => setState(() {}),
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: const TextStyle(fontWeight: FontWeight.w600),
             decoration: fieldDeco('Anggaran khusus (di dalam batas total)',
                 icon: Icons.auto_awesome_rounded, prefix: 'Rp '),
           ),
@@ -121,7 +121,7 @@ class _BudgetPageState extends State<BudgetPage> {
                       [money(global - parseAmount(_specialCtrl.text))]),
                   style: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: C.carbon)),
             ),
           ],
@@ -159,7 +159,7 @@ class _BudgetPageState extends State<BudgetPage> {
                 tr('Total per kategori ({0}) melebihi batas total ({1}). Boleh disimpan, tapi cek lagi.', [money(_sumCats), money(global)]),
                 style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: C.amberDark),
               ),
             ),
@@ -191,7 +191,7 @@ class PeriodStartTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text('Bulan keuangan mulai tanggal',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
               const SizedBox(height: 4),
               Text(
                   'Pilih tanggal gajian. Anggaran, Statistik bulanan, jatah harian, dan '
@@ -242,7 +242,7 @@ class PeriodStartTile extends StatelessWidget {
         onTap: () => _pick(context),
         leading: const Icon(Icons.event_repeat_rounded),
         title: const Text('Awal bulan keuangan',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+            style: TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(d == 1
             ? 'Tanggal 1 (bulan kalender). Ketuk untuk pakai tanggal gajian.'
             : tr('Tanggal {0}. Bulan ini: {1}', [d, periodSpanText(l)])),

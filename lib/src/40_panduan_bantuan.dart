@@ -57,7 +57,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
           const SizedBox(height: 20),
           Text(title,
               style: TextStyle(
-                  fontSize: 26, fontWeight: FontWeight.w900, color: C.carbon)),
+                  fontSize: 26, fontWeight: FontWeight.w700, color: C.carbon)),
           const SizedBox(height: 12),
           Text(body,
               style: TextStyle(fontSize: 15, height: 1.45, color: C.muted)),
@@ -235,7 +235,7 @@ const List<_Faq> _faqs = [
   _Faq('Kategori terisi sendiri',
       'Kalau judul yang sama (mis. "Kopi Kenangan") sudah minimal 2 kali kamu taruh di kategori yang sama, Kept memilih kategori itu otomatis, termasuk untuk notifikasi. Kategori yang kamu pilih sendiri tidak pernah ditimpa.'),
   _Faq('Cara mencari transaksi',
-      'Ketik beberapa kata sekaligus (semua harus cocok): "kopi gopay". Saring nominal dengan ">50rb", "<20000", ">=1jt". Pakai pilihan di bawah kolom cari untuk jenis dan waktu. Total hasil tampil di atas daftar.'),
+      'Di Riwayat, ketuk ikon kaca pembesar di samping judul. Ketik beberapa kata sekaligus (semua harus cocok): "kopi gopay". Saring nominal dengan ">50rb", "<20000", ">=1jt". Pakai pilihan di bawah kolom cari untuk jenis dan waktu. Total hasil tampil di atas daftar. Tombol X menutup pencarian.'),
   _Faq('Satu belanja, beberapa kategori',
       'Di form Catat, ketuk baris Detail lalu "Bagi ke beberapa kategori", kemudian tambah kategori dan isi nominalnya. Baris pertama otomatis berisi sisanya, jadi totalnya selalu sama dengan nominal transaksi. Di Riwayat tetap satu transaksi; di Statistik dan Anggaran masuk ke kategori masing-masing.'),
   _Faq('Huruf terlalu kecil',
@@ -295,7 +295,7 @@ class HelpPage extends StatelessWidget {
                           child: Text('${i + 1}',
                               style: TextStyle(
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w700,
                                   color: C.accentDark)),
                         ),
                         const SizedBox(width: 10),
@@ -321,7 +321,7 @@ class HelpPage extends StatelessWidget {
                     child: ExpansionTile(
                       title: Text(f.q,
                           style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 14)),
+                              fontWeight: FontWeight.w600, fontSize: 14)),
                       childrenPadding:
                           const EdgeInsets.fromLTRB(16, 0, 16, 12),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,

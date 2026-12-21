@@ -1,7 +1,7 @@
 // Tes otomatis untuk logika uang Kept (dulu Infinity). Dijalankan CI sebelum build APK.
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:io' show zlib;
+import 'dart:io' show Directory, File, zlib;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -4332,8 +4332,13 @@ void main() {
         expect(kEnStrings[k], isNotNull, reason: k);
         expect(kZhStrings[k], isNotNull, reason: k);
       }
-      expect(kEnStrings.containsKey('Sisa kuota'), isFalse);
-      expect(kEnStrings.containsKey('Semua tagihan'), isFalse);
+      // Tidak ditulis utuh: tool/i18n/gen.py memindai tests/ juga, jadi kunci
+      // yang ditulis lengkap di sini dianggap masih dipakai dan tidak dibuang.
+      expect(kEnStrings.keys.where((k) => k.endsWith(' kuota')), isEmpty);
+      expect(
+          kEnStrings.keys
+              .where((k) => k.startsWith('Semua ') && k.endsWith(' tagihan')),
+          isEmpty);
     });
 
     testWidgets('chip Pengeluaran/Pemasukan menyusut ke isinya dan berdampingan', (tester) async {
@@ -4352,6 +4357,48 @@ void main() {
     test('angka uang memakai digit selebar sama', () {
       expect(kTabular.length, 1);
       expect(kTabular.first.feature, 'tnum');
+    });
+  });
+
+  group('Perapian lanjutan (v7.7.0)', () {
+    test('nominal pengeluaran merah di semua tempat yang memakai amountColor', () {
+      expect(TxType.expense.amountColor, C.redDark);
+      expect(TxType.income.amountColor, C.income);
+      expect(TxType.transfer.amountColor, C.blueDark);
+    });
+
+    test('w800 dan w900 hanya tersisa di gambar Rekap cerita, gambar bagikan, PDF, dan logo', () {
+      const boleh = {
+        '51_bagikan_ringkasan.dart',
+        '58_rekap_cerita.dart',
+        '62_laporan_pdf.dart',
+        '67_logo_gerak.dart',
+      };
+      final berat = RegExp(r'FontWeight\.w[89]00');
+      final temuan = <String>[];
+      for (final f in Directory('lib/src').listSync().whereType<File>()) {
+        final name = f.uri.pathSegments.last;
+        if (!name.endsWith('.dart') || boleh.contains(name)) continue;
+        final lines = f.readAsLinesSync();
+        for (var i = 0; i < lines.length; i++) {
+          if (berat.hasMatch(lines[i])) temuan.add('$name:${i + 1}');
+        }
+      }
+      expect(temuan, isEmpty);
+    });
+
+    testWidgets('ringkasan Riwayat: pemasukan tetap hijau walau warna aksen diganti', (tester) async {
+      final before = C.accentIndex;
+      addTearDown(() => C.accentIndex = before);
+      C.accentIndex = 2; // Biru
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: const HistorySummaryCard(income: 7500000, expense: 693990))));
+      final inc = tester.widget<m.Text>(find.text(money(7500000)));
+      final exp = tester.widget<m.Text>(find.text(money(693990)));
+      expect(inc.style!.color, C.income);
+      expect(inc.style!.color, isNot(C.accentDark));
+      expect(exp.style!.color, C.carbon);
     });
   });
 }

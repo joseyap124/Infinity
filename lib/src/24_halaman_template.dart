@@ -63,7 +63,7 @@ class TemplatesPage extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w800)),
+                                      fontWeight: FontWeight.w600)),
                               Text(
                                   '${t.type.label} · ${store.accountName(t.accountId)}',
                                   style: TextStyle(
@@ -73,7 +73,7 @@ class TemplatesPage extends StatelessWidget {
                         ),
                         Text(money(t.amount, store.currencyOf(t.accountId)),
                             style: TextStyle(
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
                                 color: t.type.amountColor)),
                         PopupMenuButton<String>(
                           tooltip: tr('Pilihan'),

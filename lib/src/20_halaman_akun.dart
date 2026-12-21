@@ -32,7 +32,7 @@ class AccountsPage extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style:
-                                  const TextStyle(fontWeight: FontWeight.w800)),
+                                  const TextStyle(fontWeight: FontWeight.w600)),
                         ),
                         if (store.defaultAccountId == a.id) ...[
                           const SizedBox(width: 6),
@@ -46,7 +46,7 @@ class AccountsPage extends StatelessWidget {
                             child: Text('Utama',
                                 style: TextStyle(
                                     fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     color: C.accentDark)),
                           ),
                         ],
@@ -63,7 +63,7 @@ class AccountsPage extends StatelessWidget {
                 children: [
                   Text(money(store.balanceOf(a.id), a.currency),
                       style: TextStyle(
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           color: store.balanceOf(a.id) < 0
                               ? C.redDark
                               : C.carbon)),
@@ -133,7 +133,7 @@ class AccountsPage extends StatelessWidget {
                             style: TextStyle(color: C.muted))),
                     Text(money(store.netWorthIDR),
                         style: const TextStyle(
-                            fontWeight: FontWeight.w900, fontSize: 16)),
+                            fontWeight: FontWeight.w700, fontSize: 16)),
                   ],
                 ),
               ),
@@ -261,18 +261,18 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text('Saldo berubah',
-            style: TextStyle(fontWeight: FontWeight.w900)),
+            style: TextStyle(fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${money(from, cur)}  →  ${money(to, cur)}',
-                style: TextStyle(fontWeight: FontWeight.w800, color: C.carbon)),
+                style: TextStyle(fontWeight: FontWeight.w600, color: C.carbon)),
             Text(
                 tr('Selisih {0}{1}', [diff > 0 ? '+' : '-', money(diff.abs(), cur)]),
                 style: TextStyle(
                     color: diff > 0 ? C.income : C.redDark,
-                    fontWeight: FontWeight.w700)),
+                    fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
             Text(
                 'Mau dicatat sebagai transaksi "Penyesuaian saldo" (masuk Riwayat & Statistik), atau cukup ubah saldo awal tanpa transaksi?',
@@ -402,7 +402,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
         children: [
           Text(_editing ? 'Edit akun' : 'Akun baru',
               style:
-                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
           TextField(
             controller: _nameCtrl,
@@ -539,7 +539,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
               value: _excludeSafe,
               onChanged: (v) => setState(() => _excludeSafe = v),
               title: const Text('Jangan hitung di jatah harian',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
               subtitle: Text(
                   'Untuk tabungan atau dana darurat. Transfer ke akun ini dari akun harian juga dihitung sebagai Tabungan di statistik.',
                   style: TextStyle(fontSize: 12, color: C.muted)),

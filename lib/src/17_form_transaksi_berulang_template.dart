@@ -649,7 +649,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: C.carbon)),
                   ),
                 ),
@@ -686,7 +686,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
               Expanded(
                 child: Text('Dibagi ke beberapa kategori',
                     style: TextStyle(
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         fontSize: 14,
                         color: C.carbon)),
               ),
@@ -703,7 +703,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 money(main, _fromCur),
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                     color: ok ? C.carbon : C.redDark)),
           ),
@@ -721,7 +721,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 textAlign: TextAlign.right,
                 onChanged: (_) => setState(() => _error = null),
                 style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                     color: C.carbon),
                 decoration: InputDecoration(
@@ -836,7 +836,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontSize: 13,
-                        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                         color: C.carbon)),
               ),
               if (selected) ...[
@@ -872,7 +872,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                     style: TextStyle(
                         fontSize: 14,
                         color: C.muted,
-                        fontWeight: FontWeight.w600)),
+                        fontWeight: FontWeight.w500)),
               ),
               if (_canSplit && _categoryId != null)
                 TextButton(
@@ -908,7 +908,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       Text(tr('Semua kategori'),
                           style: TextStyle(
                               fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: C.carbon)),
                     ],
                   ),
@@ -1086,7 +1086,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                         : Text(k == '.' ? ',' : k,
                             style: TextStyle(
                                 fontSize: 22,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 color: C.carbon)),
                   ),
                 ),
@@ -1151,7 +1151,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: selected ? a : C.carbon)),
                 ),
                 if (dropdown)
@@ -1276,7 +1276,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                   style: TextStyle(
                       fontSize: 10.5,
                       height: 1.15,
-                      fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
                       color: sel ? accent : C.carbon)),
             ],
           ),
@@ -1317,7 +1317,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: 13,
-                          fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                          fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
                           color: sel ? accent : C.carbon)),
                 ),
                 if (sel) ...[
@@ -1388,7 +1388,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
             Text(tr('SERING DIPAKAI'),
                 style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
                     color: C.muted)),
             const Spacer(),
@@ -1402,7 +1402,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
         Text(tr('SEMUA KATEGORI'),
             style: TextStyle(
                 fontSize: 11,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 letterSpacing: 0.5,
                 color: C.muted)),
         const SizedBox(height: 4),
@@ -1475,7 +1475,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                   child: Text(amountToInput(a, _fromCur),
                       style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: accent)),
                 ),
               ),
@@ -1515,7 +1515,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
             ListTile(
               leading: CatIcon(icon: c.iconData, art: c.art, color: c.colorValue, size: 40),
               title: Text(c.name,
-                  style: const TextStyle(fontWeight: FontWeight.w900)),
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
               subtitle: Text(uses == 0
                   ? 'Belum dipakai dalam 90 hari terakhir'
                   : tr('Dipakai {0} kali dalam 90 hari terakhir', [uses])),
@@ -1621,7 +1621,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                     style: TextStyle(
                         fontSize: 10.5,
                         height: 1.15,
-                        fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                        fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
                         color: sel ? accent : C.carbon)),
               ],
             ),
@@ -1650,7 +1650,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
               Text('Semua',
                   style: TextStyle(
                       fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       color: C.carbon)),
             ],
           ),
@@ -1751,7 +1751,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                         child: Text('Detail transaksi',
                             style: TextStyle(
                                 fontSize: 18,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w700,
                                 color: C.carbon)),
                       ),
                       TextButton(
@@ -1787,7 +1787,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       textCapitalization: TextCapitalization.sentences,
                       style: TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: C.carbon),
                       decoration: InputDecoration(
                         border: InputBorder.none,
@@ -1830,7 +1830,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.call_split_rounded, color: accent),
                       title: const Text('Bagi ke beberapa kategori',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                          style: TextStyle(fontWeight: FontWeight.w600)),
                       onTap: () {
                         Navigator.of(ctx).pop();
                         _addSplit();
@@ -1841,7 +1841,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.content_paste_rounded, color: accent),
                       title: const Text('Isi dari teks struk atau notifikasi',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                          style: TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: const Text('Salin dulu teksnya, lalu ketuk di sini'),
                       onTap: () {
                         Navigator.of(ctx).pop();
@@ -1853,7 +1853,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       Text('Pakai catat cepat',
                           style: TextStyle(
                               fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: C.muted)),
                       const SizedBox(height: 8),
                       Wrap(
@@ -1916,7 +1916,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
   }
 
   TextStyle get _fieldValue =>
-      TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: C.carbon);
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: C.carbon);
 
   void _openCatPanel() => setState(() {
         _catPanel = true;
@@ -2080,13 +2080,13 @@ class _TxFormSheetState extends State<TxFormSheet> {
                           Text(currencySymbol(_fromCur),
                               style: TextStyle(
                                   fontSize: 15,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   color: C.muted)),
                           const SizedBox(width: 6),
                           Text(shown,
                               style: TextStyle(
                                   fontSize: 24,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w700,
                                   color: empty
                                       ? C.muted.withValues(alpha: 0.45)
                                       : C.carbon)),
@@ -2263,7 +2263,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                             fontSize: 12.5,
                             height: 1.15,
                             fontWeight:
-                                sel ? FontWeight.w800 : FontWeight.w600,
+                                sel ? FontWeight.w600 : FontWeight.w500,
                             color: C.carbon)),
                   ),
                   ?trailing,
@@ -2353,7 +2353,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontSize: 13,
-                      fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
                       color: C.carbon)),
             ),
           ),
@@ -2404,7 +2404,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight:
-                                sel ? FontWeight.w800 : FontWeight.w600,
+                                sel ? FontWeight.w600 : FontWeight.w500,
                             color: C.carbon)),
                     if (detail != null)
                       Text(detail,
@@ -2497,13 +2497,13 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       Text(currencySymbol(_fromCur),
                           style: TextStyle(
                               fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: C.muted)),
                       const SizedBox(width: 6),
                       Text(shown,
                           style: TextStyle(
                               fontSize: 40,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               color: empty ? C.muted.withValues(alpha: 0.45) : C.carbon)),
                     ],
                   ),
@@ -2528,7 +2528,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     fontSize: 13.5,
-                    fontWeight: title.isEmpty ? FontWeight.w600 : FontWeight.w700,
+                    fontWeight: title.isEmpty ? FontWeight.w500 : FontWeight.w600,
                     color: title.isEmpty ? C.muted : C.carbon)),
           ),
         ),
@@ -2569,7 +2569,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
           Text('DARI AKUN',
               style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: 0.5,
                   color: C.muted)),
           const SizedBox(height: 6),
@@ -2578,7 +2578,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
           Text('KE AKUN',
               style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: 0.5,
                   color: C.muted)),
           const SizedBox(height: 6),
@@ -2597,7 +2597,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                   _toTouched = true;
                   _error = null;
                 }),
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   isDense: true,
@@ -2606,7 +2606,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                     padding: const EdgeInsets.only(right: 6),
                     child: Text(currencySymbol(_toCur),
                         style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w800)),
+                            fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                   prefixIconConstraints:
                       const BoxConstraints(minWidth: 0, minHeight: 0),
@@ -2658,7 +2658,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                               widget.isEditing ? 'Edit transaksi' : 'Catat transaksi',
                               style: TextStyle(
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w700,
                                   color: C.carbon)),
                         ),
                         IconButton(
@@ -2690,7 +2690,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     color: C.accentDark,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     fontSize: 12.5)),
                           ),
                         if (_error != null)
@@ -2727,7 +2727,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
                                             fontSize: 13.5,
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w600,
                                             height: 1.15)),
                                   ),
                                 ),
@@ -2784,7 +2784,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                   child: Text(_heading,
                       style: TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           color: C.carbon)),
                 ),
                 IconButton(
@@ -2828,7 +2828,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                             child: Text(t.label,
                                 style: TextStyle(
                                     fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     color: t == _type ? t.color : C.muted)),
                           ),
                         ),
@@ -2875,7 +2875,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       }),
                       style: TextStyle(
                           fontSize: 20,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           color: accent),
                       decoration: InputDecoration(
                         border: InputBorder.none,
@@ -2889,7 +2889,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                           child: Text(currencySymbol(_fromCur),
                               style: TextStyle(
                                   fontSize: 20,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w700,
                                   color: accent)),
                         ),
                         prefixIconConstraints:
@@ -2897,7 +2897,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                         hintText: '0',
                         hintStyle: TextStyle(
                             fontSize: 20,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: accent.withValues(alpha: 0.3)),
                       ),
                     ),
@@ -2934,7 +2934,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 textCapitalization: TextCapitalization.sentences,
                 style: TextStyle(
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: C.carbon),
                 decoration: InputDecoration(
                   border: InputBorder.none,
@@ -2977,7 +2977,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                     _error = null;
                   }),
                   style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w800),
+                      fontSize: 15, fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     isDense: true,
@@ -2987,7 +2987,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       padding: const EdgeInsets.only(right: 6),
                       child: Text(currencySymbol(_toCur),
                           style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
+                              fontSize: 15, fontWeight: FontWeight.w600)),
                     ),
                     prefixIconConstraints:
                         const BoxConstraints(minWidth: 0, minHeight: 0),
@@ -3069,7 +3069,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       avatar: Icon(Icons.content_paste_rounded,
                           size: 16, color: accent),
                       label: const Text('Tempel struk',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
+                          style: TextStyle(fontWeight: FontWeight.w600)),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20)),
                       side: BorderSide(color: accent),
@@ -3107,7 +3107,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       child: Text(_info!,
                           style: TextStyle(
                               color: C.accentDark,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               fontSize: 13)),
                     ),
                   ],
@@ -3295,7 +3295,7 @@ class FormRow extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 14,
                     color: C.muted,
-                    fontWeight: FontWeight.w600)),
+                    fontWeight: FontWeight.w500)),
           ),
           Expanded(child: child),
           if (onTap != null)
@@ -3325,7 +3325,7 @@ class FormValue extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
               fontSize: 15,
-              fontWeight: empty ? FontWeight.w500 : FontWeight.w700,
+              fontWeight: empty ? FontWeight.w500 : FontWeight.w600,
               color: empty ? C.muted : C.carbon)),
     );
   }
@@ -3454,7 +3454,7 @@ class _CategoryPanelState extends State<CategoryPanel> {
         style: TextStyle(
             fontSize: size,
             height: 1.2,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             color: selected ? widget.accent : C.carbon));
     if (hasEmoji) return text;
     return Column(
@@ -3530,8 +3530,8 @@ class _CategoryPanelState extends State<CategoryPanel> {
                         style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: c.id == open
-                                ? FontWeight.w800
-                                : FontWeight.w600,
+                                ? FontWeight.w600
+                                : FontWeight.w500,
                             color: c.id == open ? widget.accent : C.carbon)),
                   ),
                 ),
@@ -3574,7 +3574,7 @@ class _CategoryPanelState extends State<CategoryPanel> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontSize: 13.5,
-                      fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
                       color: sel ? widget.accent : C.carbon)),
             ),
             if (sel)
@@ -3615,7 +3615,7 @@ class _CategoryPanelState extends State<CategoryPanel> {
                   const Expanded(
                     child: Text('Kategori',
                         style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w900)),
+                            fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                   IconButton(
                     tooltip: tr('Tutup'),
@@ -3676,7 +3676,7 @@ class AccountPanel extends StatelessWidget {
                 Expanded(
                   child: Text(title,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w900)),
+                          fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
                 IconButton(
                   tooltip: tr('Tutup'),
@@ -3724,7 +3724,7 @@ class AccountPanel extends StatelessWidget {
                               style: TextStyle(
                                   fontSize: 13,
                                   fontWeight:
-                                      sel ? FontWeight.w800 : FontWeight.w600,
+                                      sel ? FontWeight.w600 : FontWeight.w500,
                                   color: sel ? accent : C.carbon)),
                           const SizedBox(height: 2),
                           FittedBox(

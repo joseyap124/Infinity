@@ -297,14 +297,14 @@ class InstallmentSummaryCard extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 12.5,
                             color: days < 0 ? C.redDark : C.muted,
-                            fontWeight: days < 0 ? FontWeight.w800 : FontWeight.w400)),
+                            fontWeight: days < 0 ? FontWeight.w600 : FontWeight.w400)),
                     const SizedBox(height: 2),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(m(sum),
                           style: const TextStyle(
-                              fontSize: 24, fontWeight: FontWeight.w900)),
+                              fontSize: 24, fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ),
@@ -317,7 +317,7 @@ class InstallmentSummaryCard extends StatelessWidget {
                 child: Text('Bunga 0%',
                     style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: C.income)),
               ),
             ],
@@ -511,7 +511,7 @@ class _InstallmentsPageState extends State<InstallmentsPage> {
               alignment: Alignment.centerLeft,
               child: Text(value,
                   style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w900, color: color)),
+                      fontSize: 18, fontWeight: FontWeight.w700, color: color)),
             ),
           ],
         ),
@@ -540,12 +540,12 @@ class _InstallmentsPageState extends State<InstallmentsPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w800)),
+                          fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
                 const SizedBox(width: 8),
                 Text(m(x.perMonth),
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w800)),
+                        fontSize: 16, fontWeight: FontWeight.w600)),
               ],
             ),
             if (x.tenor > 1) ...[
@@ -594,7 +594,7 @@ class _InstallmentsPageState extends State<InstallmentsPage> {
                         style: TextStyle(
                             fontSize: 12.5,
                             color: late ? C.redDark : C.muted,
-                            fontWeight: late ? FontWeight.w800 : FontWeight.w400)),
+                            fontWeight: late ? FontWeight.w600 : FontWeight.w400)),
                   ),
                   const SizedBox(width: 8),
                   OutlinedButton(
@@ -606,7 +606,7 @@ class _InstallmentsPageState extends State<InstallmentsPage> {
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(22))),
                     child: const Text('Tandai dibayar',
-                        style: TextStyle(fontWeight: FontWeight.w800)),
+                        style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -809,7 +809,7 @@ class _InstallmentEditorSheetState extends State<InstallmentEditorSheet> {
               child: Text(label,
                   style: TextStyle(
                       fontSize: 15,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                       color: selected ? Colors.white : C.carbon)),
             ),
           ),
@@ -829,7 +829,7 @@ class _InstallmentEditorSheetState extends State<InstallmentEditorSheet> {
               Expanded(
                 child: Text(widget.item == null ? 'Tambah cicilan' : 'Edit cicilan',
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w900)),
+                        fontSize: 18, fontWeight: FontWeight.w700)),
               ),
               if (widget.item != null)
                 IconButton(
@@ -920,7 +920,7 @@ class _InstallmentEditorSheetState extends State<InstallmentEditorSheet> {
                       Text(d == null ? '-' : money(d.perMonth),
                           style: TextStyle(
                               fontSize: 22,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               color: C.income)),
                     ],
                   ),
@@ -933,7 +933,7 @@ class _InstallmentEditorSheetState extends State<InstallmentEditorSheet> {
                     Text(d == null ? '-' : money(d.total),
                         style: TextStyle(
                             fontSize: 14,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: C.income)),
                   ],
                 ),

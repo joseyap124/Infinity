@@ -263,7 +263,7 @@ class _MonthStoryPageState extends State<MonthStoryPage> {
                 onChanged: (v) => setState(() => _show = v),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 title: const Text('Tampilkan nominal',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                 subtitle: Text(
                     'Nominal disembunyikan secara bawaan, termasuk di gambar yang dibagikan.',
                     style: TextStyle(fontSize: 12, color: C.muted)),

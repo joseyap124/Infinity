@@ -296,7 +296,7 @@ class WeekBars extends StatelessWidget {
                             ? Text(compactMoney(review.days[i]),
                                 style: TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: C.carbon))
                             : null,
                       ),
@@ -316,7 +316,7 @@ class WeekBars extends StatelessWidget {
                             fontSize: 12,
                             color: i == peak ? C.carbon : C.muted,
                             fontWeight:
-                                i == peak ? FontWeight.w700 : FontWeight.w400)),
+                                i == peak ? FontWeight.w600 : FontWeight.w400)),
                   ],
                 ),
               ),
@@ -386,7 +386,7 @@ class WeekReviewCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 color: C.carbon)),
                       ],
                     ),
@@ -470,7 +470,7 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
                       Text(title,
                           style: TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: C.carbon,
                               height: 1.3)),
                       const SizedBox(height: 4),
@@ -490,7 +490,7 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
                       minimumSize: const Size(48, 48),
                       foregroundColor: C.accentDark,
                       textStyle: const TextStyle(
-                          fontSize: 13.5, fontWeight: FontWeight.w700)),
+                          fontSize: 13.5, fontWeight: FontWeight.w600)),
                   onPressed: onAction,
                   child: Text(action),
                 ),
@@ -518,7 +518,7 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
           children: [
             Text(tr('{0}, {1} kali', [s.title, s.count]),
                 style: const TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w900)),
+                    fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             TxGroup(children: [
               for (final t in list) txTile(context, store, t, showDate: true),
@@ -622,7 +622,7 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
                     Text(money(w.total),
                         style: TextStyle(
                             fontSize: 32,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: C.carbon)),
                     const SizedBox(height: 4),
                     Row(
@@ -660,7 +660,7 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
               ),
               const SizedBox(height: 20),
               const Text('Yang layak dilihat',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               ...findings,
               const SizedBox(height: 16),
               Padding(
@@ -693,7 +693,7 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
                       : tr('Belum cukup catatan'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w700)),
+                      fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Text(
                   has && n >= kWeekReviewNeedDays

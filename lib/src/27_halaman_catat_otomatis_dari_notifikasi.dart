@@ -175,7 +175,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
             Text(label, style: TextStyle(fontSize: 12, color: C.muted)),
             SelectableText(value,
                 style: const TextStyle(
-                    fontSize: 13.5, fontWeight: FontWeight.w700)),
+                    fontSize: 13.5, fontWeight: FontWeight.w600)),
           ],
         ),
       );
@@ -241,7 +241,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                   style: const TextStyle(
                       color: Colors.white,
                       fontSize: 12,
-                      fontWeight: FontWeight.w800)),
+                      fontWeight: FontWeight.w600)),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -283,7 +283,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                                       ? 'Akses notifikasi aktif'
                                       : 'Akses notifikasi belum diizinkan'),
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 15)),
+                                  fontWeight: FontWeight.w700, fontSize: 15)),
                           Text(
                               'Kept hanya mengambil notifikasi yang berisi nominal "Rp". Semua diproses di HP ini.',
                               style: TextStyle(fontSize: 12.5, color: C.muted)),
@@ -371,7 +371,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                     contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                     title: const Text('Notifikasi dengan tombol',
                         style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14)),
+                            fontWeight: FontWeight.w600, fontSize: 14)),
                     subtitle: Text(
                         'Saat notifikasi bank atau e-wallet terdeteksi, Kept memunculkan notifikasi dengan tombol Keluar, Masuk, dan Abaikan. Pilihanmu dicatat begitu Kept dibuka berikutnya.',
                         style: TextStyle(fontSize: 12.5, color: C.muted)),
@@ -419,7 +419,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
                                   children: [
                                     m.Text(appLabelForPackage(pkg),
                                         style: const TextStyle(
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w600,
                                             fontSize: 14)),
                                     m.Text(pkg,
                                         maxLines: 1,

@@ -263,7 +263,7 @@ class _MonthShareSheetState extends State<MonthShareSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text('Bagikan ringkasan bulan',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text('Gambar dibuat di HP ini dan dikirim lewat menu bagikan Android. Tidak ada yang diunggah oleh Kept.',
               style: TextStyle(fontSize: 12.5, color: C.muted)),
@@ -283,7 +283,7 @@ class _MonthShareSheetState extends State<MonthShareSheet> {
             onChanged: (v) => setState(() => _hide = v),
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             title: const Text('Sembunyikan nominal',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             subtitle: Text(
                 'Hanya persentase yang tampil, jumlah rupiah diganti ••••.',
                 style: TextStyle(fontSize: 12.5, color: C.muted)),

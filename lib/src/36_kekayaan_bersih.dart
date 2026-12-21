@@ -76,7 +76,7 @@ class NetWorthCard extends StatelessWidget {
           Text(hide ? 'Rp ••••••' : money(now),
               style: TextStyle(
                   fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   color: now < 0 ? C.redDark : C.carbon)),
           const SizedBox(height: 2),
           Text.rich(
@@ -84,7 +84,7 @@ class NetWorthCard extends StatelessWidget {
               TextSpan(
                   text: signed(diff),
                   style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: diff >= 0 ? C.income : C.redDark)),
               TextSpan(
                   text: ' dari akhir bulan lalu · ',
@@ -92,7 +92,7 @@ class NetWorthCard extends StatelessWidget {
               TextSpan(
                   text: signed(yearDiff),
                   style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: yearDiff >= 0 ? C.income : C.redDark)),
               TextSpan(
                   text: ' dalam 12 bulan',
@@ -235,7 +235,7 @@ class _NetWorthPainter extends CustomPainter {
             style: TextStyle(
                 fontSize: 10,
                 color: label,
-                fontWeight: isLast ? FontWeight.w800 : FontWeight.w500)),
+                fontWeight: isLast ? FontWeight.w600 : FontWeight.w500)),
         textDirection: ui.TextDirection.ltr,
       )..layout();
       final x = at(i, points[i].value).dx - tp.width / 2;
@@ -249,7 +249,7 @@ class _NetWorthPainter extends CustomPainter {
         text: TextSpan(
             text: compactMoney(points.last.value),
             style: TextStyle(
-                fontSize: 10.5, color: line, fontWeight: FontWeight.w900)),
+                fontSize: 10.5, color: line, fontWeight: FontWeight.w700)),
         textDirection: ui.TextDirection.ltr,
       )..layout();
       tp.paint(

@@ -93,7 +93,7 @@ class _DataLockedScreenState extends State<DataLockedScreen> {
             const SizedBox(height: 16),
             Text(tr('Data belum bisa dibuka'),
                 style:
-                    const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+                    const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             Text(
                 tr('Kept gagal membaca kunci data di HP ini. Datamu belum diubah dan masih tersimpan. Coba lagi dulu, kegagalan seperti ini sering hanya sesaat.'),
@@ -107,7 +107,7 @@ class _DataLockedScreenState extends State<DataLockedScreen> {
               Text(_note!,
                   style: TextStyle(
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: C.redDark)),
             ],
             if (DataFile.lastFailure.isNotEmpty) ...[

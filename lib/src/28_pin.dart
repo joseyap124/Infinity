@@ -68,7 +68,7 @@ class _PinPadState extends State<PinPad> {
                         semanticLabel: 'Hapus')
                     : Text(k,
                         style: const TextStyle(
-                            fontSize: 26, fontWeight: FontWeight.w800)),
+                            fontSize: 26, fontWeight: FontWeight.w600)),
               ),
             ),
           ),
@@ -95,7 +95,7 @@ class _PinPadState extends State<PinPad> {
           Text(widget.title,
               textAlign: TextAlign.center,
               style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           if (widget.subtitle != null) ...[
             const SizedBox(height: 4),
             Text(widget.subtitle!,
@@ -125,7 +125,7 @@ class _PinPadState extends State<PinPad> {
             child: Center(
               child: Text(_error ?? '',
                   style: TextStyle(
-                      color: C.redDark, fontWeight: FontWeight.w700)),
+                      color: C.redDark, fontWeight: FontWeight.w600)),
             ),
           ),
           for (final r in rows) Row(children: [for (final k in r) _key(k)]),
@@ -215,7 +215,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
                     onPressed: _tryBio,
                     icon: const Icon(Icons.fingerprint_rounded, size: 28),
                     label: const Text('Pakai sidik jari / wajah',
-                        style: TextStyle(fontWeight: FontWeight.w800)),
+                        style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ],
               ],
@@ -350,7 +350,7 @@ class SecurityPage extends StatelessWidget {
                         children: [
                           Text(active ? 'PIN aktif' : 'PIN nonaktif',
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 16)),
+                                  fontWeight: FontWeight.w700, fontSize: 16)),
                           Text(
                               'Aplikasi minta PIN saat dibuka, dan saat kembali setelah 30 detik di latar belakang.',
                               style: TextStyle(fontSize: 12.5, color: C.muted)),
@@ -371,7 +371,7 @@ class SecurityPage extends StatelessWidget {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                       title: const Text('Buka dengan sidik jari / wajah',
                           style: TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 14)),
+                              fontWeight: FontWeight.w600, fontSize: 14)),
                       subtitle: Text(
                           active
                               ? 'PIN tetap bisa dipakai sebagai cadangan'
@@ -399,7 +399,7 @@ class SecurityPage extends StatelessWidget {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                       title: const Text('Mode layar aman',
                           style: TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 14)),
+                              fontWeight: FontWeight.w600, fontSize: 14)),
                       subtitle: Text(
                           'Isi aplikasi disembunyikan di daftar aplikasi terbaru dan screenshot diblokir',
                           style: TextStyle(fontSize: 12.5, color: C.muted)),

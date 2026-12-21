@@ -160,7 +160,7 @@ class SelectionBar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: color ?? C.carbon)),
                 ],
               ),
@@ -186,7 +186,7 @@ class SelectionBar extends StatelessWidget {
                 Expanded(
                   child: Text(tr('{0} dipilih', [count]),
                       style: const TextStyle(
-                          fontWeight: FontWeight.w900, fontSize: 16)),
+                          fontWeight: FontWeight.w700, fontSize: 16)),
                 ),
                 TextButton(onPressed: onSelectAll, child: const Text('Pilih semua')),
               ],
@@ -233,7 +233,7 @@ class BulkCategorySheet extends StatelessWidget {
                   child: Text(c.name,
                       style: TextStyle(
                           fontSize: child ? 13.5 : 14.5,
-                          fontWeight: child ? FontWeight.w600 : FontWeight.w800,
+                          fontWeight: child ? FontWeight.w500 : FontWeight.w600,
                           color: C.carbon)),
                 ),
               ],
@@ -245,7 +245,7 @@ class BulkCategorySheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(tr('Ubah kategori {0} transaksi', [count]),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(
               type == TxType.expense
@@ -276,7 +276,7 @@ class BulkAccountSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(tr('Pindahkan {0} transaksi ke akun', [count]),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(
               'Transfer dan transaksi beda mata uang tidak ikut dipindah.',
@@ -300,7 +300,7 @@ class BulkAccountSheet extends StatelessWidget {
                       child: Text(a.name,
                           style: TextStyle(
                               fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: C.carbon)),
                     ),
                     Text(a.currency,
@@ -349,7 +349,7 @@ Future<bool> confirmBulkDelete(
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: Text(tr('Hapus {0} transaksi?', [list.length]),
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 19)),
       content: Text(
           [
             if (out > 0) tr('Pengeluaran {0}', [money(out)]),

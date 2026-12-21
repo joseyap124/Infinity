@@ -201,7 +201,7 @@ class _BackupHealthCardState extends State<BackupHealthCard> {
                         children: [
                           Text(title,
                               style: TextStyle(
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   fontSize: 14.5,
                                   color: C.carbon)),
                           const SizedBox(height: 2),
@@ -242,7 +242,7 @@ class _BackupHealthCardState extends State<BackupHealthCard> {
                             : stale
                                 ? 'Simpan sekarang'
                                 : 'Simpan ke Drive',
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
@@ -275,7 +275,7 @@ class BackupStatusCard extends StatelessWidget {
                       style: TextStyle(fontSize: 13.5, color: C.carbon))),
               Text(value,
                   style: TextStyle(
-                      fontSize: 13.5, fontWeight: FontWeight.w800, color: color)),
+                      fontSize: 13.5, fontWeight: FontWeight.w600, color: color)),
             ],
           ),
         );

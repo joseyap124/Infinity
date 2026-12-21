@@ -113,6 +113,15 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
       scaffoldBackgroundColor: C.bg,
       canvasColor: C.surface,
       dividerColor: C.line,
+      // Menu titik tiga dan menu pilihan (v7.7.0): latar kartu dan bayangan,
+      // bukan abu kehijauan bawaan Material 3.
+      popupMenuTheme: PopupMenuThemeData(
+        color: C.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 4,
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
       // Tautan teks seragam (v7.6.0): 14, semibold, warna aksen tua.
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -590,7 +599,7 @@ class _BottomBar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: 11.5,
-                          fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                          fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
                           color: sel ? C.carbon : C.muted)),
                 ),
               ],
