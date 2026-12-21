@@ -19,6 +19,7 @@ Kode Dart adalah **satu library**: `lib/main.dart` memuat `lib/src/NN_nama.dart`
 | Perlu mengubah | Buka |
 |---|---|
 | Warna, token desain, `AppCard`, `PrimaryButton` | `01_design_tokens.dart`, `10_shared_ui.dart` |
+| Gaya bersama sejak v7.6.0: `kSectionStyle` (judul bagian 16 w600), `kTabular` (digit uang), `TxGroup` (baris transaksi dalam satu kartu), `UnderlineTabs`, `ChoiceChipRow`, `PeriodMenuButton` | `01_design_tokens.dart`, `10_shared_ui.dart`. `txTile` sekarang hanya baris; pemanggil membungkusnya dengan `TxGroup`. |
 | Enum jenis transaksi, akun, periode | `04_enums.dart` |
 | Model data dan JSON-nya | `05_models.dart` |
 | Penyimpanan terenkripsi, kunci, jembatan native | `06_platform_penyimpanan_terenkripsi_biometr.dart` |

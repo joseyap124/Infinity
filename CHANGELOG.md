@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.6.0)
+## v7.6.0 (21 Des 2026)
 
 Tampilan dirapikan mengikuti mockup "Usulan tampilan Kept" (disetujui Jose 17 Des) yang disusun dari aturan skill ui-ux-pro-max.
 
