@@ -21,7 +21,7 @@ Map<DateTime, DayStat> dayStatsOf(AppStore store, DateTimeRange r) {
     d.count++;
     for (final (cid, v) in store.categoryParts(t)) {
       d.total += v;
-      final key = cid == null ? '_none' : store.topCategoryId(cid);
+      final key = cid == null ? kNoCategory : store.topCategoryId(cid);
       d.byCat[key] = (d.byCat[key] ?? 0) + v;
     }
   }
@@ -196,7 +196,7 @@ class _SpendCalendarState extends State<SpendCalendar> {
     st?.byCat.forEach((k, v) {
       if (v > topAmt) {
         topAmt = v;
-        topCat = k == '_none'
+        topCat = k == kNoCategory
             ? tr('Tanpa kategori')
             : (store.categoryById(k)?.name ?? tr('Tanpa kategori'));
       }

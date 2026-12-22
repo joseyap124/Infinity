@@ -98,10 +98,22 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          flutter build apk --release --split-per-abi \
-            --build-name=${{ steps.ver.outputs.version }} \
-            --build-number=${{ github.run_number }} \
-            --dart-define=APP_VERSION=${{ steps.ver.outputs.version }} 2>&1 | tee "$RUNNER_TEMP/build.txt"
+          # Maven Central kadang menolak unduhan Gradle (429 Too Many Requests,
+          # terjadi di v7.9.0). Hanya kegagalan unduhan yang dicoba lagi;
+          # kesalahan kode langsung gagal.
+          for i in 1 2 3; do
+            if flutter build apk --release --split-per-abi \
+              --build-name=${{ steps.ver.outputs.version }} \
+              --build-number=${{ github.run_number }} \
+              --dart-define=APP_VERSION=${{ steps.ver.outputs.version }} 2>&1 | tee "$RUNNER_TEMP/build.txt"; then
+              exit 0
+            fi
+            if [ "$i" = 3 ] || ! grep -qE "Could not (GET|HEAD|resolve)|status code (429|5[0-9][0-9])" "$RUNNER_TEMP/build.txt"; then
+              exit 1
+            fi
+            echo "::warning::Unduhan Gradle gagal (percobaan $i), dicoba lagi dalam $((i * 60)) detik"
+            sleep $((i * 60))
+          done
 
       - name: Ganti nama APK
         run: |

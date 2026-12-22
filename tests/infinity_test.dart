@@ -29,6 +29,7 @@ import 'package:flutter/material.dart'
         SingleChildScrollView,
         Size,
         SizedBox,
+        StatefulBuilder,
         TextButton,
         TextField,
         Widget,
@@ -60,6 +61,42 @@ AppStore storeWith(List<Account> accounts, [List<Transaction> txs = const []]) {
   s.accounts = [...accounts];
   s.transactions = [...txs];
   return s;
+}
+
+/// Layar setinggi HP: form Catat tidak muat di 800x600 bawaan tes.
+void phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(412, 915);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+AppStore toko(List<Account> accounts, [List<Transaction> txs = const []]) {
+  final s = storeWith(accounts, txs);
+  s.categories = [
+    TxCategory(id: 'makan', name: 'Makan dan Minum 🍲', type: TxType.expense, icon: 'food', color: 0xFFFB8C00),
+    TxCategory(id: 'gaji', name: 'Gaji', type: TxType.income, icon: 'salary', color: 0xFFFFA000),
+  ];
+  return s;
+}
+
+/// Layar dengan satu tombol "mulai" yang menjalankan [onTap], lalu mengetuknya.
+Future<void> open(WidgetTester tester, AppStore s, void Function(BuildContext) onTap) async {
+  phone(tester);
+  await tester.pumpWidget(MaterialApp(
+      home: Builder(
+          builder: (ctx) => Scaffold(
+              body: TextButton(
+                  onPressed: () => onTap(ctx),
+                  child: const m.Text('mulai'))))));
+  await tester.tap(find.text('mulai'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> ketik(WidgetTester tester, List<String> keys) async {
+  for (final k in keys) {
+    await tester.tap(find.text(k).last);
+    await tester.pump();
+  }
 }
 
 void main() {
@@ -4698,7 +4735,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(
           home: Scaffold(
               body: SingleChildScrollView(
-                  child: InsightStrip(store: s, onOpenCaptures: () {})))));
+                  child: InsightStrip(store: s)))));
       expect(find.textContaining('Kartu Kredit'), findsWidgets);
       expect(find.bySemanticsLabel('Tutup'), findsWidgets);
       handle.dispose();
@@ -4707,41 +4744,6 @@ void main() {
 
   group('Saldo kurang, isian dilanjutkan, tombol simpan (v7.9.0)', () {
     final now = DateTime.now();
-
-    /// Layar setinggi HP: form Catat tidak muat di 800x600 bawaan tes.
-    void phone(WidgetTester tester) {
-      tester.view.physicalSize = const Size(412, 915);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-    }
-
-    AppStore toko(List<Account> accounts, [List<Transaction> txs = const []]) {
-      final s = storeWith(accounts, txs);
-      s.categories = [
-        TxCategory(id: 'makan', name: 'Makan dan Minum 🍲', type: TxType.expense, icon: 'food', color: 0xFFFB8C00),
-        TxCategory(id: 'gaji', name: 'Gaji', type: TxType.income, icon: 'salary', color: 0xFFFFA000),
-      ];
-      return s;
-    }
-
-    Future<void> open(WidgetTester tester, AppStore s, void Function(BuildContext) onTap) async {
-      phone(tester);
-      await tester.pumpWidget(MaterialApp(
-          home: Builder(
-              builder: (ctx) => Scaffold(
-                  body: TextButton(
-                      onPressed: () => onTap(ctx),
-                      child: const m.Text('mulai'))))));
-      await tester.tap(find.text('mulai'));
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> ketik(WidgetTester tester, List<String> keys) async {
-      for (final k in keys) {
-        await tester.tap(find.text(k).last);
-        await tester.pump();
-      }
-    }
 
     test('peringatan saldo: pengeluaran, transfer, dan limit kartu', () {
       final s = storeWith([
@@ -4974,6 +4976,261 @@ void main() {
       expect(text.left, greaterThanOrEqualTo(button.left));
       expect(text.right, lessThanOrEqualTo(button.right));
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Setiap angka punya jalan lanjut (v7.10.0)', () {
+    final now = DateTime.now();
+    final des = DateTimeRange(start: DateTime(2026, 12), end: DateTime(2027));
+
+    AppStore isi(List<Transaction> txs) {
+      final s = storeWith([acc('gopay', initial: 5000000), acc('usd', initial: 100, currency: 'USD')], txs);
+      s.categories = [
+        TxCategory(id: 'hib', name: 'Hiburan dan Gaya Hidup', type: TxType.expense, icon: 'shopping', color: 0xFFEC407A),
+        TxCategory(id: 'belanja', name: 'Shopping 🛍️', type: TxType.expense, icon: 'shopping', color: 0xFFEC407A, parentId: 'hib'),
+        TxCategory(id: 'film', name: 'Entertainment (Film, Game) 🎫', type: TxType.expense, icon: 'movie', color: 0xFF7E57C2, parentId: 'hib'),
+        TxCategory(id: 'makan', name: 'Makan 🍲', type: TxType.expense, icon: 'food', color: 0xFFFB8C00),
+        TxCategory(id: 'gaji', name: 'Gaji', type: TxType.income, icon: 'salary', color: 0xFFFFA000),
+      ];
+      return s;
+    }
+
+    /// Struk 250.000: 70.000 Makan, sisanya Shopping.
+    Transaction struk(DateTime date) => Transaction(
+        id: 'struk',
+        title: 'Struk mal',
+        amount: 250000,
+        type: TxType.expense,
+        accountId: 'gopay',
+        categoryId: 'belanja',
+        date: date,
+        splits: const [TxSplit('makan', 70000)]);
+
+    test('transaksi per kategori: struk yang dibagi hanya dihitung bagiannya', () {
+      final s = isi([
+        tx('film', TxType.expense, 100000, 'gopay', cat: 'film', date: DateTime(2026, 12, 5, 9)),
+        struk(DateTime(2026, 12, 20, 9)),
+        tx('dolar', TxType.expense, 10, 'usd', cat: 'hib', date: DateTime(2026, 12, 21, 9)),
+        tx('polos', TxType.expense, 5000, 'gopay', date: DateTime(2026, 12, 21)),
+        tx('nov', TxType.expense, 9000, 'gopay', cat: 'film', date: DateTime(2026, 11, 30)),
+        tx('masuk', TxType.income, 9000, 'gopay', cat: 'gaji', date: DateTime(2026, 12, 2)),
+      ]);
+      final hib = s.categoryTx('hib', TxType.expense, des);
+      expect(hib.map((e) => e.tx.id), ['dolar', 'struk', 'film']);
+      final [dolar, belanja, film] = hib;
+      // Nominal tetap dalam mata uang akunnya, jumlahnya dalam rupiah.
+      expect(dolar.amount, 10);
+      expect(dolar.idr, 10 * s.rate('USD'));
+      expect(dolar.cats, ['hib']);
+      expect(belanja.amount, 180000);
+      expect(belanja.cats, ['belanja']);
+      expect(film.amount, 100000);
+      expect(hib.fold(0.0, (v, e) => v + e.idr),
+          closeTo(s.byTopCategory(TxType.expense, des)['hib']!, 0.001));
+      expect(s.categoryTx('hib', TxType.expense, des, sub: 'film').single.tx.id, 'film');
+      expect(s.categoryTx('hib', TxType.expense, des, sub: 'hib').single.tx.id, 'dolar');
+      expect(s.categoryTx('makan', TxType.expense, des).single.amount, 70000);
+      expect(s.categoryTx(kNoCategory, TxType.expense, des).single.tx.id, 'polos');
+      expect(s.categoryTx('gaji', TxType.income, des).single.tx.id, 'masuk');
+    });
+
+    test('nama kategori ringkas tidak menyisakan karakter emoji', () {
+      expect(shortCategoryName('Shopping 🛍️'), 'Shopping');
+      expect(shortCategoryName('Entertainment (Film, Game) 🎫'), 'Entertainment');
+      expect(shortCategoryName('🎁'), '🎁');
+    });
+
+    test('panah periode dan tulisannya', () {
+      final d = DateTime(2026, 12, 22);
+      expect(shiftPeriod(BudgetPeriod.weekly, d, -1), DateTime(2026, 12, 15));
+      expect(shiftPeriod(BudgetPeriod.monthly, d, 1), DateTime(2027, 1, 1));
+      expect(shiftPeriod(BudgetPeriod.yearly, d, -1), DateTime(2025, 1, 1));
+      expect(periodNavText(BudgetPeriod.weekly, d), '21 Des - 27 Des 2026');
+      expect(periodNavText(BudgetPeriod.monthly, d), 'Desember 2026');
+      expect(periodNavText(BudgetPeriod.yearly, d), '2026');
+    });
+
+    testWidgets('halaman kategori: total, sub-kategori, dan pindah bulan', (tester) async {
+      final s = isi([
+        tx('film', TxType.expense, 100000, 'gopay', cat: 'film', title: 'Bioskop', date: now),
+        struk(now),
+      ]);
+      s.settings.categoryBudgets = {'hib': 400000};
+      await open(tester, s, (c) => openCategoryTx(c, s, 'hib'));
+      expect(find.text('Hiburan dan Gaya Hidup'), findsOneWidget);
+      expect(find.text(money(280000)), findsOneWidget);
+      expect(find.text('dari ${money(400000)}'), findsOneWidget);
+      expect(find.text('2 transaksi'), findsOneWidget);
+      // Hanya bagian Shopping dari struknya, nominal utuhnya di bawahnya.
+      expect(find.text('-${money(180000)}'), findsOneWidget);
+      expect(find.text('dari ${money(250000)}'), findsOneWidget);
+      expect(find.textContaining('Entertainment · GOPAY'), findsOneWidget);
+
+      // Font tes jauh lebih lebar dari font asli, jadi chip-nya di luar layar.
+      final chip = find.text('Entertainment ${money(100000)}');
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(find.text('Bioskop'), findsOneWidget);
+      expect(find.text('Struk mal'), findsNothing);
+      // Totalnya tetap total kategori, bukan sub yang dipilih.
+      expect(find.text(money(280000)), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Sebelumnya'));
+      await tester.pumpAndSettle();
+      expect(find.text('Belum ada pengeluaran di periode ini'), findsOneWidget);
+      expect(find.text('0 transaksi'), findsOneWidget);
+      await tester.tap(find.byTooltip('Berikutnya'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bioskop'), findsOneWidget);
+    });
+
+    test('Perlu perhatian: tagihan kartu, tagihan rutin, dan lagi tinggi bisa ditindak', () {
+      final lusa = DateTime(now.year, now.month, now.day + 2);
+      final s = isi([
+        for (var w = 1; w <= 8; w++)
+          tx('h$w', TxType.expense, 50000, 'gopay', cat: 'film', date: now.subtract(Duration(days: 7 * w + 1))),
+        tx('besar', TxType.expense, 600000, 'gopay', cat: 'film', date: now),
+      ]);
+      expect(s.billDueSoon(now), isFalse);
+      s.recurring = [
+        RecurringRule(
+            id: 'net',
+            title: 'Internet rumah',
+            amount: 350000,
+            type: TxType.expense,
+            accountId: 'gopay',
+            frequency: Frequency.monthly,
+            start: lusa),
+      ];
+      expect(s.billDueSoon(now), isTrue);
+      s.accounts.add(Account(
+          id: 'cc', name: 'Kartu Kredit', type: AccountType.credit, initialBalance: -504990, color: 0xFF000000, dueDay: lusa.day));
+      Insight cari(String awal) => s.insights(now).firstWhere((i) => i.id.startsWith(awal));
+      expect(cari('cc_').action, 'Bayar');
+      expect(cari('cc_').body, 'Jatuh tempo 2 hari lagi.');
+      expect(cari('bill_').action, 'Lihat');
+      expect(cari('bill_').body, startsWith('Tercatat otomatis 2 hari lagi ('));
+      final tinggi = s.insights(now).firstWhere((i) => i.kind == InsightKind.unusual);
+      expect(tinggi.action, 'Lihat');
+      expect(tinggi.payload, 'hib');
+      // Sudah ada di tab Tagihan, tidak diulang sebagai Saran.
+      expect(kPlanInsights.contains(InsightKind.bill), isFalse);
+      s.recurring = [];
+      expect(s.billDueSoon(now), isTrue);
+      s.transactions.add(tx('bayar', TxType.transfer, 504990, 'gopay', to: 'cc', date: now));
+      expect(s.billDueSoon(now), isFalse);
+    });
+
+    testWidgets('Bayar membuka transfer yang sudah terisi kartu dan nominalnya', (tester) async {
+      final s = isi(const []);
+      s.accounts.add(Account(
+          id: 'cc', name: 'Kartu Kredit', type: AccountType.credit, initialBalance: -504990, color: 0xFF000000, dueDay: now.day));
+      phone(tester);
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: InsightStrip(store: s, kinds: kHomeInsights)))));
+      await tester.tap(find.text('Bayar'));
+      await tester.pumpAndSettle();
+      final form = tester.widget<TxFormSheet>(find.byType(TxFormSheet));
+      expect(form.draft.type, TxType.transfer);
+      expect(form.draft.toAccountId, 'cc');
+      expect(form.draft.amount, 504990);
+    });
+
+    testWidgets('Dari Notifikasi: semuanya tampil, Abaikan semua bertanya dulu', (tester) async {
+      final s = isi(const []);
+      s.pendingCaptures = [
+        for (var i = 1; i <= 5; i++)
+          CapturedNotif(
+              id: 'n$i',
+              pkg: 'com.gojek.gopay',
+              title: i == 1 ? 'Berhasil' : 'GoPay',
+              text: 'Pembayaran Rp ${i}0.000 ke Warung berhasil.',
+              time: now),
+      ];
+      await open(
+          tester, s, (c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => CaptureQueuePage(store: s))));
+      expect(find.text('Dari Notifikasi (5)'), findsOneWidget);
+      expect(find.byType(CaptureRow), findsNWidgets(5));
+      expect(tester.widget<CaptureRow>(find.byType(CaptureRow).first).capture.id, 'n5');
+      expect(find.text('-${money(50000)}'), findsOneWidget);
+      // Judul "GoPay" tidak ditulis dua kali, judul lain tetap tampil.
+      expect(find.text('Pembayaran Rp 50.000 ke Warung berhasil.'), findsOneWidget);
+      expect(find.text('Berhasil\nPembayaran Rp 10.000 ke Warung berhasil.'), findsOneWidget);
+      await tester.tap(find.text('Abaikan').first);
+      await tester.pumpAndSettle();
+      expect(s.pendingCaptures.map((c) => c.id), ['n1', 'n2', 'n3', 'n4']);
+
+      Future<void> abaikanSemua(String jawab) async {
+        await tester.tap(find.byTooltip('Pilihan'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Abaikan semua'));
+        await tester.pumpAndSettle();
+        expect(find.text('Abaikan 4 notifikasi?'), findsOneWidget);
+        await tester.tap(find.text(jawab));
+        await tester.pumpAndSettle();
+      }
+
+      await abaikanSemua('Batal');
+      expect(s.pendingCaptures, hasLength(4));
+      await abaikanSemua('Abaikan semua');
+      expect(s.pendingCaptures, isEmpty);
+      expect(find.text('Tidak ada yang menunggu'), findsOneWidget);
+    });
+
+    testWidgets('Rencana: tab tidak berpindah tempat, Tambah langsung membuka form', (tester) async {
+      final s = isi(const []);
+      s.settings.categoryBudgets = {'hib': 400000, 'makan': 900000};
+      phone(tester);
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: PlanTab(store: s))));
+      final y = tester.getTopLeft(find.text('Target')).dy;
+      expect(find.text('Per kategori'), findsOneWidget);
+      for (final t in ['Tagihan', 'Cicilan', 'Target', 'Tagihan']) {
+        await tester.tap(find.text(t));
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(find.text('Target')).dy, y, reason: t);
+      }
+      expect(find.text('Per kategori'), findsNothing);
+      await tester.tap(find.text('Tambah'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TxFormSheet>(find.byType(TxFormSheet)).mode, FormMode.recurring);
+    });
+
+    testWidgets('tombol kembali: menutup pencarian Riwayat dulu, lalu ke Beranda', (tester) async {
+      final s = isi([tx('1', TxType.expense, 9000, 'gopay', cat: 'makan', date: now)]);
+      phone(tester);
+      var tab = 1;
+      late void Function(int) pindah;
+      await tester.pumpWidget(MaterialApp(
+          home: StatefulBuilder(builder: (context, setState) {
+        pindah = (i) => setState(() => tab = i);
+        return HomeTabs(store: s, tab: tab, onTab: pindah);
+      })));
+      await tester.pumpAndSettle();
+      Future<void> kembali() async {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.byTooltip('Cari transaksi'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Tutup pencarian'), findsOneWidget);
+      await kembali();
+      expect(tab, 1);
+      expect(find.byTooltip('Tutup pencarian'), findsNothing);
+      await kembali();
+      expect(tab, 0);
+
+      // Pencarian yang ditinggal terbuka tidak menahan tombol kembali di tab lain.
+      pindah(1);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Cari transaksi'));
+      await tester.pumpAndSettle();
+      pindah(3);
+      await tester.pumpAndSettle();
+      await kembali();
+      expect(tab, 0);
     });
   });
 }

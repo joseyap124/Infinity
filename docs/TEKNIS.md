@@ -28,10 +28,13 @@ Kode Dart adalah **satu library**: `lib/main.dart` memuat `lib/src/NN_nama.dart`
 | Penyimpanan terenkripsi, kunci, jembatan native | `06_platform_penyimpanan_terenkripsi_biometr.dart` |
 | Logika bisnis (saldo, jumlah, simpan, gabung) | `07_store_seluruh_data_logika_bisnis.dart` (file terbesar) |
 | Kerangka app, tab bawah, kunci PIN | `09_app_shell.dart`, `28_pin.dart`. Dua jalan kunci (v7.8.1): saat dibuka, `RootPage` menampilkan `PinLockScreen` sebagai isinya; saat kembali setelah 30 detik, `appLock` diisi dan `LockGate` (di `MaterialApp.builder`, di atas Navigator) menutup semua halaman, lembar, dan dialog tanpa membuangnya. Jangan mengunci dengan mengganti isi `RootPage` saja: halaman yang sudah terbuka tidak ikut tertutup. |
+| Tab utama dan tombol kembali: `HomeTabs` (v7.10.0) | `09_app_shell.dart`. Satu `PopScope` untuk keempat tab. Jangan memasang `PopScope` di dalam tab: `IndexedStack` membiarkan tab yang tidak terlihat tetap hidup, jadi ia ikut menahan tombol kembali di tab lain. Tab yang perlu menutup sesuatu dulu menyediakan fungsi seperti `handleBack()` di Riwayat. |
 | Beranda | `13_tab_1_beranda.dart` |
 | Form Catat (transaksi, berulang, template) | `17_form_transaksi_berulang_template.dart` |
 | Peringatan saldo, pesan setelah menyimpan, "Lanjutkan" (v7.9.0) | `12_aksi_transaksi.dart`: `FundsWarning`, `FundsCheck` (`fundsWarning`, `budgetNote`, `savedMessage`), `_offerResume` |
 | Daftar transaksi dan aksinya | `12_aksi_transaksi.dart`, `14_tab_2_riwayat.dart` |
+| Transaksi satu kategori (v7.10.0): `openCategoryTx`, `CategoryTxPage`, `categoryTx` | `69_transaksi_kategori.dart`. `categoryTx` mengembalikan bagian transaksi untuk satu kategori utama; jumlahnya selalu sama dengan `byTopCategory`, dijaga tes. Tanpa kategori = `kNoCategory`. |
+| Antrean Dari Notifikasi (v7.10.0): `CaptureQueuePage`, `CaptureRow` | `70_dari_notifikasi.dart`. Baris yang sama dipakai kartu di Beranda. |
 | Anggaran | `22_halaman_anggaran.dart` |
 | Jatah harian dan saran Beranda | `33_aman_dibelanjakan_insight.dart` |
 | Suasana jatah (untuk widget), ritme anggaran | `55_maskot.dart`, `56_ritme_budget.dart` |
@@ -50,7 +53,7 @@ Isian yang tidak hilang (v7.9.0):
 - Halaman pengaturan dengan tombol simpan: `UnsavedGuard` membungkus `Scaffold`, dan `StickySaveBar` dipasang sebagai `bottomNavigationBar` (bukan di dalam `body`, supaya pesan singkat tidak menutupinya).
 - Saldo atau limit: `FundsCheck.fundsWarning`. Kosong berarti cukup. Hanya form transaksi yang memeriksa; aturan berulang tidak.
 
-Kartu informasi "Perlu perhatian" (`InsightStrip`, `33_...insight.dart`): id yang berawalan `kInsightDismissOnce` (recap, proj, event, bill, inst, cc, unusual) disembunyikan selamanya setelah ditutup; id lain (save_fail, pend_full, rates, debt, goal) muncul lagi besok. Aturannya di `insightHidden`; `pruneDismissedInsights` membuang catatan lebih dari 62 hari. Petunjuk Catat cepat dihitung di `AppSettings.quickHintSeen` (opsional, ditulis hanya kalau > 0).
+Kartu informasi "Perlu perhatian" (`InsightStrip`, `33_...insight.dart`): id yang berawalan `kInsightDismissOnce` (recap, proj, event, bill, inst, cc, unusual) disembunyikan selamanya setelah ditutup; id lain (save_fail, pend_full, rates, debt, goal) muncul lagi besok. Aturannya di `insightHidden`; `pruneDismissedInsights` membuang catatan lebih dari 62 hari. Petunjuk Catat cepat dihitung di `AppSettings.quickHintSeen` (opsional, ditulis hanya kalau > 0). **Setiap `Insight` baru wajib punya `action` dan cabang di `InsightStrip._act`** (v7.10.0); baris yang tidak bisa ditindak membuat orang mengetuk tanpa hasil. Jenis yang sudah punya tab sendiri di Rencana tidak masuk `kPlanInsights`.
 
 ## Data
 
@@ -153,7 +156,7 @@ git show origin/ci-out:web.zip > /tmp/web.zip && unzip -q /tmp/web.zip -d /tmp/w
 python3 -m http.server 8765 --directory /tmp/web   # lalu Playwright ke http://localhost:8765/?contoh
 ```
 
-Pilihan alamat (`68_pratinjau_web.dart`, hanya berlaku di web): `contoh` mengisi data contoh dari `resetDemo()` dan melewati panduan pertama, `tema=gelap|terang`, `bahasa=id|en|zh`. Pakai viewport 412x915 (vivo X100). Yang tidak teruji di web: font Roboto dari Google Fonts (diblokir di lingkungan kerja, jadi memakai font cadangan), notifikasi, widget, sidik jari, ikon launcher, dan splash bawaan Android. Error di web tidak muncul di console karena ditangkap `ErrorLog`; layar yang berhenti di krem biasanya berarti `store.load()` melempar.
+Pilihan alamat (`68_pratinjau_web.dart`, hanya berlaku di web): `contoh` mengisi data contoh dari `resetDemo()` dan melewati panduan pertama, `notif` mengisi antrean Dari Notifikasi, `tema=gelap|terang`, `bahasa=id|en|zh`. Pakai viewport 412x915 (vivo X100). Yang tidak teruji di web: font Roboto dari Google Fonts (diblokir di lingkungan kerja, jadi memakai font cadangan), notifikasi, widget, sidik jari, ikon launcher, dan splash bawaan Android. Error di web tidak muncul di console karena ditangkap `ErrorLog`; layar yang berhenti di krem biasanya berarti `store.load()` melempar.
 
 Emoji dan simbol (▲ ▼ ☆ ⋮ →) serta huruf 中文 juga diambil dari `fonts.gstatic.com`, jadi tampil kotak di tangkapan layar. Itu masalah lingkungan, bukan masalah app. Cara membuatnya benar: pasang `@fontsource/noto-color-emoji`, `noto-sans-symbols`, `noto-sans-symbols-2`, dan `noto-sans-sc` dari npm, lalu jawab permintaannya lewat `context.route('https://fonts.gstatic.com/**', ...)` di Playwright dengan berkas woff2 bernomor sama (nomor potongan ada di ujung alamatnya). Aplikasi yang "ditinggal ke latar belakang" ditiru dengan menimpa `document.visibilityState` lalu mengirim `visibilitychange`.
 

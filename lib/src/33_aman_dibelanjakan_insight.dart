@@ -477,6 +477,24 @@ extension InsightStore on AppStore {
     _commit();
   }
 
+  /// Ada pengeluaran rutin atau tagihan kartu yang jatuh tempo dalam
+  /// [kBillSoonDays] hari (titik merah di tab Tagihan). Tetap menyala walau
+  /// barisnya di Perlu perhatian sudah ditutup.
+  bool billDueSoon(DateTime now) {
+    final today = dayOnly(now);
+    bool soon(DateTime d) {
+      final days = dayOnly(d).difference(today).inDays;
+      return days >= 0 && days <= kBillSoonDays;
+    }
+
+    return recurring.any((r) =>
+            r.active && r.type == TxType.expense && soon(r.nextDate)) ||
+        accounts.any((a) =>
+            a.type == AccountType.credit &&
+            balanceOf(a.id) < 0 &&
+            soon(nextDueDate(a.dueDay, now)));
+  }
+
   /// Kategori induk yang 7 hari terakhir > 2x rata-rata mingguan 8 minggu
   /// sebelumnya (dan selisihnya minimal Rp50.000).
   List<(String, double, double)> unusualSpending(DateTime now) {
@@ -617,16 +635,21 @@ extension InsightStore on AppStore {
       if (!r.active || r.type != TxType.expense) continue;
       final next = r.nextDate;
       final days = dayOnly(next).difference(today).inDays;
-      if (days < 0 || days > 3) continue;
+      if (days < 0 || days > kBillSoonDays) continue;
       final id = 'bill_${r.id}_${next.millisecondsSinceEpoch}';
       if (hidden(id)) continue;
       out.add(Insight(
         id: id,
         kind: InsightKind.bill,
         title: '${r.title} ${money(r.amount, currencyOf(r.accountId))}',
-        body: days == 0 ? 'Jatuh tempo hari ini.' : 'Jatuh tempo $days hari lagi (${df.format(next)}).',
+        // "Tercatat otomatis" supaya tidak dicatat dua kali.
+        body: days == 0
+            ? 'Tercatat otomatis hari ini.'
+            : tr('Tercatat otomatis {0} hari lagi ({1}).',
+                [days, df.format(next)]),
         icon: Icons.event_repeat_rounded,
         color: C.blueDark,
+        action: 'Lihat',
       ));
     }
     // Cicilan 0% yang jatuh tempo dalam 3 hari (atau sudah lewat), per tanggal.
@@ -660,16 +683,20 @@ extension InsightStore on AppStore {
       if (bal >= 0) continue;
       final due = nextDueDate(a.dueDay, now);
       final days = due.difference(today).inDays;
-      if (days > 3) continue;
+      if (days > kBillSoonDays) continue;
       final id = 'cc_${a.id}_${due.millisecondsSinceEpoch}';
       if (hidden(id)) continue;
       out.add(Insight(
         id: id,
         kind: InsightKind.bill,
         title: tr('Tagihan {0} {1}', [a.name, money(-bal, a.currency)]),
-        body: days == 0 ? 'Jatuh tempo hari ini.' : 'Jatuh tempo $days hari lagi.',
+        body: days == 0
+            ? 'Jatuh tempo hari ini.'
+            : tr('Jatuh tempo {0} hari lagi.', [days]),
         icon: Icons.credit_card_rounded,
         color: C.redDark,
+        action: 'Bayar',
+        payload: a,
       ));
     }
     for (final (cat, w, avg) in unusualSpending(now).take(2)) {
@@ -679,10 +706,12 @@ extension InsightStore on AppStore {
       out.add(Insight(
         id: id,
         kind: InsightKind.unusual,
-        title: tr('{0} lagi tinggi', [name]),
+        title: tr('{0} lagi tinggi', [shortCategoryName(name)]),
         body: tr('7 hari terakhir {0}, biasanya ±{1} per minggu ({2}×).', [money(w), money(avg), (w / avg).toStringAsFixed(1)]),
         icon: Icons.trending_up_rounded,
         color: C.redDark,
+        action: 'Lihat',
+        payload: cat,
       ));
     }
     for (final s in detectSubscriptions(now).take(2)) {
@@ -915,25 +944,36 @@ const Set<InsightKind> kHomeInsights = {
   InsightKind.unusual,
 };
 
-/// Insight soal rencana (tampil di tab Rencana).
+/// Insight soal rencana (tampil di tab Rencana). Tagihan tidak ikut sejak
+/// v7.10.0: sudah ada di tab Tagihan di sebelahnya dan di Beranda.
 const Set<InsightKind> kPlanInsights = {
   InsightKind.subscription,
   InsightKind.projection,
   InsightKind.goal,
   InsightKind.installment,
-  InsightKind.bill,
 };
+
+/// Tagihan yang jatuh tempo dalam sekian hari dianggap mendesak: masuk Perlu
+/// perhatian dan memberi titik merah di tab Tagihan.
+const int kBillSoonDays = 3;
+
+/// Form transfer yang sudah terisi kartu dan tagihannya.
+void payCardBill(BuildContext context, AppStore store, Account card) {
+  final bal = store.balanceOf(card.id);
+  openTxForm(context, store,
+      type: TxType.transfer,
+      toAccountId: card.id,
+      amount: bal < 0 ? -bal : 0);
+}
 
 class InsightStrip extends StatelessWidget {
   const InsightStrip({
     super.key,
     required this.store,
-    required this.onOpenCaptures,
     this.kinds,
     this.title = 'Perlu perhatian',
   });
   final AppStore store;
-  final VoidCallback onOpenCaptures;
 
   /// Jenis insight yang ditampilkan (null = semua).
   final Set<InsightKind>? kinds;
@@ -942,7 +982,7 @@ class InsightStrip extends StatelessWidget {
   void _act(BuildContext context, Insight i) {
     switch (i.kind) {
       case InsightKind.capture:
-        onOpenCaptures();
+        _pushPage(context, CaptureQueuePage(store: store));
       case InsightKind.recap:
         final m = i.payload;
         if (m is DateTime) {
@@ -974,8 +1014,15 @@ class InsightStrip extends StatelessWidget {
         Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => InstallmentsPage(store: store)));
       case InsightKind.bill:
+        final a = i.payload;
+        if (a is Account) {
+          payCardBill(context, store, a);
+        } else {
+          _pushPage(context, RecurringPage(store: store));
+        }
       case InsightKind.unusual:
-        break;
+        final top = i.payload;
+        if (top is String) openCategoryTx(context, store, top);
     }
   }
 

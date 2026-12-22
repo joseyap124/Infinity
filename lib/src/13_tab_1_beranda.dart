@@ -625,10 +625,7 @@ class DashboardTab extends StatelessWidget {
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               BackupHealthCard(store: store),
-              InsightStrip(
-                  store: store,
-                  onOpenCaptures: () {},
-                  kinds: kHomeInsights),
+              InsightStrip(store: store, kinds: kHomeInsights),
               const SizedBox(height: 12),
               if (store.pendingCaptures.isNotEmpty) ...[
                 _capturesCard(context),
@@ -846,27 +843,29 @@ class DashboardTab extends StatelessWidget {
                       FunProgressBar(
                           value: over ? 1.0 : ratio, color: barColor, height: 8),
                       const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
+                      // Wrap: di layar 360 dengan nominal jutaan keduanya
+                      // dulu saling menempel ("Rp 6.041.000Jatah Rp ...").
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
+                          children: [
+                            Text(
                                 hide
                                     ? tr('Ketuk untuk rincian')
                                     : tr('Terpakai {0}',
                                         [money(s.spentToday)]),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style:
                                     TextStyle(fontSize: 12, color: C.muted)),
-                          ),
-                          if (!hide)
-                            Text(
-                                tr('Jatah {0} · {1} hari lagi',
-                                    [money(s.perDay), s.daysLeft]),
-                                maxLines: 1,
-                                style:
-                                    TextStyle(fontSize: 12, color: C.muted)),
-                        ],
+                            if (!hide)
+                              Text(
+                                  tr('Jatah {0} · {1} hari lagi',
+                                      [money(s.perDay), s.daysLeft]),
+                                  style:
+                                      TextStyle(fontSize: 12, color: C.muted)),
+                          ],
+                        ),
                       ),
                       if (!hide && over) ...[
                         const SizedBox(height: 8),
@@ -1098,93 +1097,15 @@ class DashboardTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle('Dari Notifikasi (${store.pendingCaptures.length})',
+          // Pengaturannya ada di ikon gerigi di halaman antrean (v7.10.0).
+          SectionTitle('Dari Notifikasi',
               trailing: TextButton(
                   onPressed: () =>
-                      _push(context, AutoCapturePage(store: store)),
-                  child: const Text('Atur'))),
-          for (final c in items) _captureRow(context, c),
-        ],
-      ),
-    );
-  }
-
-  Widget _captureRow(BuildContext context, CapturedNotif c) {
-    final p = parseReceipt(c.fullText, store);
-    final amount = p.amount ?? 0;
-    final isIncome = (p.type ?? TxType.expense) == TxType.income;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const CatIcon(
-                  icon: Icons.notifications_active_rounded,
-                  color: C.amber,
-                  size: 36),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        '${appLabelForPackage(c.pkg)} · ${DateFormat('d MMM HH:mm', gDateLoc).format(c.time)}',
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: C.muted,
-                            fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 2),
-                    Text(c.fullText,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text('${isIncome ? '+' : '-'}${money(amount)}',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: isIncome ? C.income : C.redDark)),
-            ],
-          ),
-          Wrap(
-            alignment: WrapAlignment.end,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 4,
-            children: [
-              if (store.canIgnoreCaptureApp(c.pkg))
-                TextButton(
-                  onPressed: () {
-                    final pkg = c.pkg;
-                    store.ignoreCaptureApp(pkg);
-                    snack(
-                        context,
-                        tr('Notifikasi dari {0} tidak ditangkap lagi.',
-                            [appLabelForPackage(pkg)]),
-                        action: SnackBarAction(
-                            label: tr('Urungkan'),
-                            onPressed: () => store.allowCaptureApp(pkg)));
-                  },
-                  child: const Text('Jangan tangkap aplikasi ini'),
-                ),
-              TextButton(
-                onPressed: () => store.dismissCapture(c.id),
-                child: const Text('Abaikan'),
-              ),
-              FilledButton.tonal(
-                onPressed: () => openTxForm(context, store,
-                    prefill: store.draftFromCapture(c),
-                    keepPrefillDate: true,
-                    onSaved: () => store.dismissCapture(c.id)),
-                child: const Text('Catat'),
-              ),
-            ],
-          ),
+                      _push(context, CaptureQueuePage(store: store)),
+                  child: Text(
+                      tr('Semua ({0})', [store.pendingCaptures.length])))),
+          for (final c in items)
+            CaptureRow(key: ValueKey(c.id), store: store, capture: c),
         ],
       ),
     );
@@ -1274,10 +1195,7 @@ class DashboardTab extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton.icon(
-                          onPressed: () => openTxForm(context, store,
-                              type: TxType.transfer,
-                              toAccountId: a.id,
-                              amount: debt),
+                          onPressed: () => payCardBill(context, store, a),
                           icon: const Icon(Icons.payments_rounded, size: 18),
                           label: const Text('Bayar tagihan'),
                         ),
@@ -1416,7 +1334,15 @@ class DashboardTab extends StatelessWidget {
             const SizedBox(height: 10),
             const SmallLabel('Per kategori'),
             const SizedBox(height: 6),
-            for (final e in catRows) _catBudgetRow(e.key, e.value, range, elapsed),
+            // Tiap baris ke transaksinya (v7.10.0); sisa kartunya tetap
+            // membuka form anggaran.
+            for (final e in catRows)
+              InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => openCategoryTx(context, store, e.key,
+                    mode: s.budgetPeriod),
+                child: _catBudgetRow(e.key, e.value, range, elapsed),
+              ),
           ],
         ],
       ),

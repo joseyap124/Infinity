@@ -1166,12 +1166,17 @@ class UnderlineTabs<T> extends StatelessWidget {
     required this.selected,
     required this.labelOf,
     required this.onChanged,
+    this.alertOf,
   });
 
   final List<T> values;
   final T selected;
   final String Function(T) labelOf;
   final ValueChanged<T> onChanged;
+
+  /// Titik merah di samping nama tab kalau hasilnya bukan null; isinya
+  /// dibacakan TalkBack (mis. "ada yang jatuh tempo").
+  final String? Function(T)? alertOf;
 
   @override
   Widget build(BuildContext context) {
@@ -1195,17 +1200,38 @@ class UnderlineTabs<T> extends StatelessWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        Text(labelOf(v),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: v == selected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: v == selected
-                                    ? C.accentDark
-                                    : C.muted)),
+                        // Mengecil kalau tidak muat (mis. "Installments"
+                        // di layar 360), bukan terpotong.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(labelOf(v),
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: v == selected
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
+                                      color: v == selected
+                                          ? C.accentDark
+                                          : C.muted)),
+                              if (alertOf?.call(v) case final alert?)
+                                Semantics(
+                                  label: alert,
+                                  child: Container(
+                                    width: 7,
+                                    height: 7,
+                                    margin: const EdgeInsets.only(left: 5),
+                                    decoration: BoxDecoration(
+                                        color: C.redDark,
+                                        shape: BoxShape.circle),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                         if (v == selected)
                           Positioned(
                             left: 12,
@@ -1268,6 +1294,16 @@ class ChoiceChipRow<T> extends StatelessWidget {
                 onTap: () {
                   HapticFeedback.selectionClick();
                   onChanged(v);
+                  // Di deretan yang bisa digeser, chip yang terpotong di tepi
+                  // ikut ditarik ke tengah.
+                  final box = context.findRenderObject();
+                  if (box != null) {
+                    Scrollable.maybeOf(context, axis: Axis.horizontal)
+                        ?.position
+                        .ensureVisible(box,
+                            alignment: 0.5,
+                            duration: const Duration(milliseconds: 200));
+                  }
                 },
                 // Tanpa `alignment`: Container beralignment melebar memenuhi
                 // baris, jadi chip harus menyusut ke isinya.

@@ -460,7 +460,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
               if (store.pendingCaptures.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 TextButton(
-                  onPressed: store.clearCaptures,
+                  onPressed: () => confirmClearCaptures(context, store),
                   style: TextButton.styleFrom(foregroundColor: C.redDark),
                   child: Text(
                       tr('Kosongkan antrean ({0})', [store.pendingCaptures.length])),

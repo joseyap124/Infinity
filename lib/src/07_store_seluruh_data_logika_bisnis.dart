@@ -888,13 +888,19 @@ class AppStore extends ChangeNotifier {
     final total = amountIDR(t);
     if (t.splits.isEmpty) return [(t.categoryId, total)];
     final rate = t.amount == 0 ? 0.0 : total / t.amount;
+    return [for (final (cid, v) in ownCategoryParts(t)) (cid, v * rate)];
+  }
+
+  /// Seperti [categoryParts], tapi dalam mata uang akunnya.
+  List<(String?, double)> ownCategoryParts(Transaction t) {
+    if (t.splits.isEmpty) return [(t.categoryId, t.amount)];
     final out = <(String?, double)>[];
     var rest = t.amount;
     for (final s in t.splits) {
-      out.add((s.categoryId, s.amount * rate));
+      out.add((s.categoryId, s.amount));
       rest -= s.amount;
     }
-    if (rest.abs() > 0.004) out.add((t.categoryId, rest * rate));
+    if (rest.abs() > 0.004) out.add((t.categoryId, rest));
     return out;
   }
 
@@ -921,7 +927,7 @@ class AppStore extends ChangeNotifier {
     for (final t in transactions) {
       if (t.type != type || !inRange(t.date, r)) continue;
       for (final (cid, v) in categoryParts(t)) {
-        final key = cid == null ? '_none' : topCategoryId(cid);
+        final key = cid == null ? kNoCategory : topCategoryId(cid);
         m[key] = (m[key] ?? 0) + v;
       }
     }

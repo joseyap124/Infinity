@@ -38,34 +38,8 @@ class _StatsTabState extends State<StatsTab> {
     }
   }
 
-  void _shift(int dir) {
-    setState(() {
-      switch (_mode) {
-        case BudgetPeriod.weekly:
-          _anchor = DateTime(_anchor.year, _anchor.month, _anchor.day + 7 * dir);
-        case BudgetPeriod.monthly:
-          final l = periodLabelOf(_anchor);
-          _anchor = periodRange(DateTime(l.year, l.month + dir)).start;
-        case BudgetPeriod.yearly:
-          _anchor = DateTime(_anchor.year + dir, 1, 1);
-      }
-    });
-  }
-
-  String _rangeLabel() {
-    final r = _range;
-    switch (_mode) {
-      case BudgetPeriod.weekly:
-        final last = r.end.subtract(const Duration(days: 1));
-        return '${DateFormat('d MMM', gDateLoc).format(r.start)} - ${DateFormat('d MMM yyyy', gDateLoc).format(last)}';
-      case BudgetPeriod.monthly:
-        final l = periodLabelOf(_anchor);
-        final span = periodSpanText(l);
-        return '${DateFormat('MMMM yyyy', gDateLoc).format(l)}${span.isEmpty ? '' : ' ($span)'}';
-      case BudgetPeriod.yearly:
-        return '${r.start.year}';
-    }
-  }
+  void _shift(int dir) =>
+      setState(() => _anchor = shiftPeriod(_mode, _anchor, dir));
 
   List<TrendBucket> _buckets() {
     final out = <TrendBucket>[];
@@ -454,7 +428,7 @@ class _StatsTabState extends State<StatsTab> {
                   for (final e in (_legendAll || byCat.length <= 5
                       ? byCat
                       : byCat.take(4).toList()))
-                    _legendRow(context, e.key, e.value, total, r),
+                    _legendRow(context, e.key, e.value, total),
                   if (byCat.length > 5)
                     InkWell(
                       borderRadius: BorderRadius.circular(16),
@@ -589,7 +563,7 @@ class _StatsTabState extends State<StatsTab> {
                   onPressed: () => _shift(-1),
                   icon: const Icon(Icons.chevron_left_rounded)),
               Expanded(
-                child: Text(_rangeLabel(),
+                child: Text(periodNavText(_mode, _anchor),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         fontWeight: FontWeight.w600, fontSize: 16)),
@@ -645,18 +619,17 @@ class _StatsTabState extends State<StatsTab> {
     );
   }
 
-  Widget _legendRow(BuildContext context, String catId, double value,
-      double total, DateTimeRange r) {
+  Widget _legendRow(
+      BuildContext context, String catId, double value, double total) {
     final cat = store.categoryById(catId);
     final pct = total > 0 ? value / total : 0.0;
     final color = cat?.colorValue ?? C.muted;
-    final hasChildren = cat != null && store.childrenOf(cat.id).isNotEmpty;
+    // v7.10.0: langsung ke transaksinya, juga untuk kategori tanpa sub. Dulu
+    // berhenti di lembar rincian sub-kategori.
     return InkWell(
       borderRadius: BorderRadius.circular(16),
-      onTap: hasChildren
-          ? () => showSheet<void>(context,
-              _SubCategorySheet(store: store, top: cat, type: _type, range: r))
-          : null,
+      onTap: () => openCategoryTx(context, store, catId,
+          type: _type, mode: _mode, anchor: _anchor),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
         child: Row(
@@ -703,11 +676,8 @@ class _StatsTabState extends State<StatsTab> {
                                 fontFeatures: kTabular,
                                 color: C.muted)),
                       ),
-                      // Panah menandakan ada rincian; tidak perlu diulang
-                      // dengan tulisan di tiap baris.
-                      if (hasChildren)
-                        Icon(Icons.chevron_right_rounded,
-                            size: 18, color: C.muted),
+                      Icon(Icons.chevron_right_rounded,
+                          size: 18, color: C.muted),
                     ],
                   ),
                 ],
@@ -715,74 +685,6 @@ class _StatsTabState extends State<StatsTab> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SubCategorySheet extends StatelessWidget {
-  const _SubCategorySheet(
-      {required this.store,
-      required this.top,
-      required this.type,
-      required this.range});
-
-  final AppStore store;
-  final TxCategory top;
-  final TxType type;
-  final DateTimeRange range;
-
-  @override
-  Widget build(BuildContext context) {
-    final data = store.bySubCategory(top.id, type, range).entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final total = data.fold(0.0, (s, e) => s + e.value);
-    return SheetFrame(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              CatIcon(icon: top.iconData, art: top.art, color: top.colorValue, size: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(tr('Rincian {0}', [top.name]),
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          for (final e in data)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                            e.key == top.id
-                                ? tr('{0} (umum)', [top.name])
-                                : (store.categoryById(e.key)?.name ?? '-'),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600, fontSize: 13)),
-                      ),
-                      Text(money(e.value),
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w600, fontSize: 13)),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  FunProgressBar(
-                      value: total > 0 ? e.value / total : 0,
-                      color: store.categoryById(e.key)?.colorValue ?? C.muted,
-                      height: 7),
-                ],
-              ),
-            ),
-        ],
       ),
     );
   }

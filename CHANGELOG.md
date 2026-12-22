@@ -3,6 +3,37 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.10.0)
+
+Bagian kedua dari mockup "Perbaikan alur Kept": setiap peringatan dan angka punya jalan lanjut.
+
+### Ditambah
+- **Halaman transaksi per kategori.** Ketuk baris kategori di Statistik, Per kategori di Rencana, atau "lagi tinggi" di Beranda. Isinya total, anggaran dengan penanda ritme, pilihan sub-kategori, dan semua transaksinya per hari; panah pindah periode. Dulu Statistik berhenti di jumlah per sub-kategori dan kategori tanpa sub tidak bisa diketuk. Belanja yang dibagi ke beberapa kategori hanya dihitung bagiannya, nominal utuhnya ditulis di bawahnya.
+- **Halaman Dari Notifikasi** berisi semua notifikasi yang menunggu, dibuka dari "Semua (12)" di kartu Beranda. Dulu hanya 3 terbaru yang terlihat, dan tombol "Cek" saat antrean hampir penuh tidak melakukan apa pun.
+- **Titik merah di tab Tagihan** (Rencana) kalau ada yang jatuh tempo dalam 3 hari.
+- Satu entri baru di Bantuan, dua diperbarui.
+
+### Diubah
+- **Perlu perhatian: setiap baris bisa ditindak.** Tagihan kartu kredit mendapat "Bayar" yang membuka transfer berisi kartu dan nominalnya. Tagihan rutin menulis "Tercatat otomatis 3 hari lagi" supaya tidak dicatat dua kali. "Lagi tinggi" membuka transaksinya.
+- **Rencana: empat tab di atas** (Anggaran, Tagihan, Cicilan, Target) yang tidak ikut bergulir. Dulu tiga tab ada di bawah kartu anggaran dan berpindah tempat kalau isinya lebih pendek. "Tambah" dan "Buat" langsung membuka form.
+- **Tombol kembali** di Riwayat, Rencana, dan Statistik menuju Beranda dulu, baru keluar dari aplikasi. Di Riwayat, pilihan atau pencarian yang terbuka ditutup lebih dulu.
+- **Abaikan semua / Kosongkan antrean** bertanya dulu. Dulu langsung menghapus.
+- Tagihan kartu tidak lagi diulang sebagai Saran di Rencana; sudah ada di tab sebelahnya.
+- Ikon di kartu Dari Notifikasi mengikuti jenis akunnya. Tombol Atur pindah ke ikon gerigi di halaman antreannya.
+
+### Dihapus
+- Lembar "Rincian" sub-kategori di Statistik, digantikan halaman transaksi per kategori.
+
+### Diperbaiki
+- Pencarian atau pilihan yang ditinggal terbuka di Riwayat menahan tombol kembali di tab lain.
+- Baris "Terpakai" dan "Jatah" di kartu utama saling menempel di layar sempit kalau nominalnya jutaan.
+- Nama kategori berujung emoji tertentu (misalnya Shopping) menyisakan spasi ganda di tempat namanya ditulis ringkas.
+- Build rilis mencoba lagi kalau unduhan Gradle ditolak server Maven (terjadi saat merilis v7.9.0).
+
+### Belum terbukti
+- Halaman Dari Notifikasi baru dilihat di web dengan contoh buatan; notifikasi asli hanya ada di HP.
+- Belum dilihat di HP: gestur kembali (Android 14 ke atas) dari tab lain ke Beranda, dan empat tab Rencana dengan huruf besar.
+
 ## v7.9.0 (22 Des 2026)
 
 Bagian pertama dari mockup "Perbaikan alur Kept" (disetujui Jose 22 Des, 12 usulan): tidak kehilangan data.

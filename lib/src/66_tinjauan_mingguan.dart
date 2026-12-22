@@ -170,7 +170,7 @@ extension WeekReviewStore on AppStore {
     String? topId;
     var topAmount = 0.0;
     for (final e in cur.entries) {
-      if (e.key == '_none') continue;
+      if (e.key == kNoCategory) continue;
       if (e.value > topAmount) {
         topAmount = e.value;
         topId = e.key;

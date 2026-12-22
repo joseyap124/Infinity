@@ -99,6 +99,38 @@ String budgetPeriodText(BudgetPeriod period, DateTime now) {
   }
 }
 
+/// Awal periode yang [dir] langkah dari [anchor]: panah kiri dan kanan di
+/// Statistik dan di halaman transaksi per kategori.
+DateTime shiftPeriod(BudgetPeriod mode, DateTime anchor, int dir) {
+  switch (mode) {
+    case BudgetPeriod.weekly:
+      return DateTime(anchor.year, anchor.month, anchor.day + 7 * dir);
+    case BudgetPeriod.monthly:
+      final l = periodLabelOf(anchor);
+      return periodRange(DateTime(l.year, l.month + dir)).start;
+    case BudgetPeriod.yearly:
+      return DateTime(anchor.year + dir, 1, 1);
+  }
+}
+
+/// Tulisan di antara kedua panah itu: "21 Des - 27 Des 2026",
+/// "Desember 2026" (dengan rentangnya kalau awal bulan bukan tanggal 1),
+/// atau "2026".
+String periodNavText(BudgetPeriod mode, DateTime anchor) {
+  final r = mode.range(anchor);
+  switch (mode) {
+    case BudgetPeriod.weekly:
+      final last = r.end.subtract(const Duration(days: 1));
+      return '${DateFormat('d MMM', gDateLoc).format(r.start)} - ${DateFormat('d MMM yyyy', gDateLoc).format(last)}';
+    case BudgetPeriod.monthly:
+      final l = periodLabelOf(anchor);
+      final span = periodSpanText(l);
+      return '${DateFormat('MMMM yyyy', gDateLoc).format(l)}${span.isEmpty ? '' : ' ($span)'}';
+    case BudgetPeriod.yearly:
+      return '${r.start.year}';
+  }
+}
+
 /// "25 Sep - 24 Okt" (kosong kalau periode = bulan kalender).
 String periodSpanText(DateTime label) {
   if (gPeriodStartDay <= 1) return '';

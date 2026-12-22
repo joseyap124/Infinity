@@ -117,6 +117,8 @@ part 'src/64_kalender_kalau.dart';
 part 'src/66_tinjauan_mingguan.dart';
 part 'src/67_logo_gerak.dart';
 part 'src/68_pratinjau_web.dart';
+part 'src/69_transaksi_kategori.dart';
+part 'src/70_dari_notifikasi.dart';
 // WIDGET-IMPORTS-END
 
 void main() {

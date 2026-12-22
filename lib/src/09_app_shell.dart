@@ -570,39 +570,88 @@ class _RootPageState extends State<RootPage> with WidgetsBindingObserver {
             onUnlocked: _unlock,
           );
         }
-        final pages = <Widget>[
-          DashboardTab(
-              store: store,
-              onSeeAll: () => setState(() => _tab = 1),
-              onOpenPlan: () => setState(() => _tab = 2)),
-          HistoryTab(store: store),
-          PlanTab(store: store),
-          StatsTab(store: store),
-        ];
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          // Beranda tidak lagi punya pita warna, jadi ikon status bar sama
-          // dengan tab lain (gelap di tema terang, terang di tema gelap).
-          value: (C.isDark
-                  ? SystemUiOverlayStyle.light
-                  : SystemUiOverlayStyle.dark)
-              .copyWith(statusBarColor: Colors.transparent),
-          child: Scaffold(
-            backgroundColor: C.bg,
-            body: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: IndexedStack(index: _tab, children: pages),
+        return HomeTabs(
+            store: store,
+            tab: _tab,
+            onTab: (i) => setState(() => _tab = i));
+      },
+    );
+  }
+}
+
+/// Empat tab utama dengan bar bawahnya. Tab yang aktif dipegang pemiliknya,
+/// karena notifikasi dan widget juga memindahkannya.
+class HomeTabs extends StatefulWidget {
+  const HomeTabs(
+      {super.key, required this.store, required this.tab, required this.onTab});
+
+  final AppStore store;
+  final int tab;
+  final ValueChanged<int> onTab;
+
+  @override
+  State<HomeTabs> createState() => _HomeTabsState();
+}
+
+class _HomeTabsState extends State<HomeTabs> {
+  final _history = GlobalKey<_HistoryTabState>();
+  final _plan = GlobalKey<_PlanTabState>();
+
+  /// Tombol kembali di tab lain ke Beranda dulu, baru keluar dari aplikasi
+  /// (v7.10.0, anjuran navigasi Android). Satu PopScope untuk semua tab:
+  /// IndexedStack membiarkan tab yang tidak terlihat tetap hidup, jadi
+  /// PopScope milik Riwayat dulu ikut menahan tombol kembali di tab lain.
+  void _back() {
+    if (widget.tab == 1 && (_history.currentState?.handleBack() ?? false)) {
+      return;
+    }
+    widget.onTab(0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = widget.store;
+    return PopScope<Object?>(
+      canPop: widget.tab == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        // Beranda tidak lagi punya pita warna, jadi ikon status bar sama
+        // dengan tab lain (gelap di tema terang, terang di tema gelap).
+        value:
+            (C.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+                .copyWith(statusBarColor: Colors.transparent),
+        child: Scaffold(
+          backgroundColor: C.bg,
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: IndexedStack(
+                index: widget.tab,
+                children: [
+                  DashboardTab(
+                      store: store,
+                      onSeeAll: () => widget.onTab(1),
+                      onOpenPlan: () {
+                        _plan.currentState?.show(_PlanSub.anggaran);
+                        widget.onTab(2);
+                      }),
+                  HistoryTab(key: _history, store: store),
+                  PlanTab(key: _plan, store: store),
+                  StatsTab(store: store),
+                ],
               ),
             ),
-            bottomNavigationBar: _BottomBar(
-              tab: _tab,
-              onTab: (i) => setState(() => _tab = i),
-              onAdd: () => openTxForm(context, store),
-            ),
           ),
-        );
-      },
+          bottomNavigationBar: _BottomBar(
+            tab: widget.tab,
+            onTab: widget.onTab,
+            onAdd: () => openTxForm(context, store),
+          ),
+        ),
+      ),
     );
   }
 }

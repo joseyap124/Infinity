@@ -164,7 +164,7 @@ class _HomeCardsSheetState extends State<HomeCardsSheet> {
 
 // ----------------------------------------------------------------- Tab Rencana
 
-enum _PlanSub { tagihan, cicilan, target }
+enum _PlanSub { anggaran, tagihan, cicilan, target }
 
 class PlanTab extends StatefulWidget {
   const PlanTab({super.key, required this.store});
@@ -176,8 +176,12 @@ class PlanTab extends StatefulWidget {
 
 class _PlanTabState extends State<PlanTab> {
   AppStore get store => widget.store;
-  _PlanSub _sub = _PlanSub.tagihan;
+  _PlanSub _sub = _PlanSub.anggaran;
   bool _tips = false;
+
+  /// Dipanggil dari Beranda: baris anggaran di kartu utama membuka tab
+  /// Anggaran, bukan tab yang terakhir dilihat.
+  void show(_PlanSub sub) => setState(() => _sub = sub);
 
   /// Satu tautan di bawah tab, tanpa mengulang judul yang sudah ada di tab.
   Widget _linkRow(String action, VoidCallback onAction) => Align(
@@ -185,8 +189,8 @@ class _PlanTabState extends State<PlanTab> {
         child: TextButton(onPressed: onAction, child: Text(action)),
       );
 
-  Widget _empty(BuildContext context, IconData icon, String text,
-          String button, VoidCallback onTap) =>
+  Widget _empty(IconData icon, String text, String button,
+          VoidCallback onTap) =>
       AppCard(
         onTap: onTap,
         child: Row(
@@ -196,6 +200,7 @@ class _PlanTabState extends State<PlanTab> {
             Expanded(
                 child: Text(text,
                     style: TextStyle(fontSize: 13, color: C.muted))),
+            const SizedBox(width: 12),
             Text(button,
                 style: TextStyle(
                     fontWeight: FontWeight.w600, color: C.accentDark)),
@@ -224,157 +229,183 @@ class _PlanTabState extends State<PlanTab> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final label = periodLabelOf(now);
-    final r = currentPeriod(now);
-    final daysLeft = r.end.difference(dayOnly(now)).inDays;
-    final span = periodSpanText(label);
-    // Kartu yang sudah ada di Beranda dipakai ulang supaya tampilannya sama.
-    final home = DashboardTab(store: store, onSeeAll: () {});
-    final credits =
-        store.accounts.where((a) => a.type == AccountType.credit).toList();
-    final upcoming = store.recurring.where((x) => x.active).toList()
-      ..sort((a, b) => a.nextDate.compareTo(b.nextDate));
-    final soon = upcoming
-        .where((x) => x.nextDate.isBefore(now.add(const Duration(days: 31))))
-        .toList();
+  Widget _simulasi(BuildContext context) => AppCard(
+        onTap: () => _pushPage(context, WhatIfPage(store: store)),
+        child: Row(
+          children: [
+            CatIcon(icon: Icons.tune_rounded, color: C.income, size: 38),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tr('Simulasi'),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(tr('Lihat efek hemat atau tabung ke target dan cicilan'),
+                      style: TextStyle(fontSize: 12, color: C.muted)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: C.muted),
+          ],
+        ),
+      );
 
-    final subs = <_PlanSub>[
-      _PlanSub.tagihan,
-      if (store.feature('cicilan')) _PlanSub.cicilan,
-      if (store.feature('target')) _PlanSub.target,
-    ];
-    final sub = subs.contains(_sub) ? _sub : _PlanSub.tagihan;
+  List<Widget> _anggaran(BuildContext context, DateTime now) {
     final tipCount = store
         .insights(now)
         .where((i) => kPlanInsights.contains(i.kind))
         .length;
+    return [
+      // Kartu yang sudah ada di Beranda dipakai ulang supaya tampilannya sama.
+      DashboardTab(store: store, onSeeAll: () {})._budgetCard(context),
+      if (tipCount > 0) ...[
+        const SizedBox(height: 10),
+        _tipsRow(tipCount),
+        if (_tips) ...[
+          const SizedBox(height: 10),
+          InsightStrip(store: store, kinds: kPlanInsights, title: 'Saran'),
+        ],
+      ],
+    ];
+  }
 
-    final List<Widget> body;
-    switch (sub) {
-      case _PlanSub.tagihan:
-        // v7.6.0: tanpa tautan "Semua tagihan" di atas kartu. "Kelola" di
-        // kartu Akan datang dan tombol Tambah di keadaan kosong sudah membuka
-        // halaman yang sama.
-        body = [
-          const SizedBox(height: 8),
-          if (soon.isEmpty)
-            _empty(context, Icons.event_repeat_rounded,
-                'Belum ada tagihan atau langganan rutin 30 hari ke depan.',
-                'Tambah', () => _pushPage(context, RecurringPage(store: store)))
-          else
-            home._upcomingCard(context, soon.take(6).toList()),
-          // Judul "Kartu kredit" cukup sekali, di dalam kartunya (v7.6.0).
-          if (credits.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            home._creditCard(context, credits),
-          ],
-        ];
-      case _PlanSub.cicilan:
-        body = [
-          if (store.installments.isEmpty)
-            const SizedBox(height: 8)
-          else
-            _linkRow('Semua cicilan',
-                () => _pushPage(context, InstallmentsPage(store: store))),
-          if (store.activeInstallments.isEmpty)
-            _empty(context, Icons.credit_score_rounded,
-                'Belum ada cicilan 0%. Misalnya SPayLater atau Kredivo.',
-                'Tambah', () => _pushPage(context, InstallmentsPage(store: store)))
-          else
-            InstallmentSummaryCard(store: store),
-        ];
-      case _PlanSub.target:
-        body = [
-          if (store.goals.isEmpty)
-            const SizedBox(height: 8)
-          else
-            _linkRow('Semua target',
-                () => _pushPage(context, GoalsPage(store: store))),
-          if (store.goals.isEmpty)
-            _empty(context, Icons.savings_rounded,
-                'Belum ada target. Misalnya dana darurat atau liburan.',
-                'Buat', () => _pushPage(context, GoalsPage(store: store)))
-          else
-            for (final g in store.goals.take(3))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: GoalCard(store: store, goal: g, compact: true),
-              ),
-        ];
-    }
+  // "Tambah" dan "Buat" membuka form-nya langsung (v7.10.0). Dulu membuka
+  // halaman kosong yang tombolnya masih harus diketuk sekali lagi.
+  List<Widget> _tagihan(BuildContext context, DateTime now) {
+    final home = DashboardTab(store: store, onSeeAll: () {});
+    final credits =
+        store.accounts.where((a) => a.type == AccountType.credit).toList();
+    final end = now.add(const Duration(days: 31));
+    final soon = store.recurring
+        .where((x) => x.active && x.nextDate.isBefore(end))
+        .toList()
+      ..sort((a, b) => a.nextDate.compareTo(b.nextDate));
+    return [
+      if (soon.isEmpty)
+        _empty(
+            Icons.event_repeat_rounded,
+            'Belum ada tagihan atau langganan rutin 30 hari ke depan.',
+            'Tambah',
+            () => openRecurringForm(context, store))
+      else
+        home._upcomingCard(context, soon.take(6).toList()),
+      // Judul "Kartu kredit" cukup sekali, di dalam kartunya (v7.6.0).
+      if (credits.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        home._creditCard(context, credits),
+      ],
+    ];
+  }
+
+  List<Widget> _cicilan(BuildContext context) => [
+        if (store.installments.isNotEmpty)
+          _linkRow('Semua cicilan',
+              () => _pushPage(context, InstallmentsPage(store: store))),
+        if (store.activeInstallments.isEmpty)
+          _empty(
+              Icons.credit_score_rounded,
+              'Belum ada cicilan 0%. Misalnya SPayLater atau Kredivo.',
+              'Tambah',
+              () => showSheet<void>(
+                  context, InstallmentEditorSheet(store: store)))
+        else
+          InstallmentSummaryCard(store: store),
+        const SizedBox(height: 10),
+        _simulasi(context),
+      ];
+
+  List<Widget> _target(BuildContext context) => [
+        if (store.goals.isEmpty)
+          _empty(
+              Icons.savings_rounded,
+              'Belum ada target. Misalnya dana darurat atau liburan.',
+              'Buat',
+              () => showSheet<void>(context, GoalEditorSheet(store: store)))
+        else ...[
+          _linkRow('Semua target',
+              () => _pushPage(context, GoalsPage(store: store))),
+          for (final g in store.goals.take(3))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: GoalCard(store: store, goal: g, compact: true),
+            ),
+        ],
+        const SizedBox(height: 10),
+        _simulasi(context),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final label = periodLabelOf(now);
+    final daysLeft = currentPeriod(now).end.difference(dayOnly(now)).inDays;
+    final span = periodSpanText(label);
+    final subs = <_PlanSub>[
+      _PlanSub.anggaran,
+      _PlanSub.tagihan,
+      if (store.feature('cicilan')) _PlanSub.cicilan,
+      if (store.feature('target')) _PlanSub.target,
+    ];
+    final sub = subs.contains(_sub) ? _sub : _PlanSub.anggaran;
+    final due = store.billDueSoon(now);
 
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Rencana',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
-          Text(
-              tr('{0}{1} · {2} hari lagi', [
-                DateFormat('MMMM yyyy', gDateLoc).format(label),
-                span.isEmpty ? '' : ' ($span)',
-                daysLeft
-              ]),
-              style: TextStyle(fontSize: 12.5, color: C.muted)),
-          const SizedBox(height: 14),
-          home._budgetCard(context),
-          if (tipCount > 0) ...[
-            const SizedBox(height: 10),
-            _tipsRow(tipCount),
-            if (_tips) ...[
-              const SizedBox(height: 10),
-              InsightStrip(
-                  store: store,
-                  onOpenCaptures: () {},
-                  kinds: kPlanInsights,
-                  title: 'Saran'),
-            ],
-          ],
-          if (subs.length > 1) ...[
-            const SizedBox(height: 16),
-            Segmented<_PlanSub>(
-              values: subs,
-              selected: sub,
-              labelOf: (t) => switch (t) {
-                _PlanSub.tagihan => tr('Tagihan'),
-                _PlanSub.cicilan => tr('Cicilan'),
-                _PlanSub.target => tr('Target'),
+          // v7.10.0: empat tab di atas dan tidak ikut bergulir. Dulu Tagihan,
+          // Cicilan, dan Target ada di bawah kartu anggaran, dan deretan
+          // tabnya berpindah tempat saat isinya lebih pendek.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Rencana',
+                    style:
+                        TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(
+                    tr('{0}{1} · {2} hari lagi', [
+                      DateFormat('MMMM yyyy', gDateLoc).format(label),
+                      span.isEmpty ? '' : ' ($span)',
+                      daysLeft
+                    ]),
+                    style: TextStyle(fontSize: 12.5, color: C.muted)),
+                const SizedBox(height: 8),
+                UnderlineTabs<_PlanSub>(
+                  values: subs,
+                  selected: sub,
+                  labelOf: (t) => switch (t) {
+                    _PlanSub.anggaran => tr('Anggaran'),
+                    _PlanSub.tagihan => tr('Tagihan'),
+                    _PlanSub.cicilan => tr('Cicilan'),
+                    _PlanSub.target => tr('Target'),
+                  },
+                  alertOf: (t) => t == _PlanSub.tagihan && due
+                      ? tr('ada yang jatuh tempo')
+                      : null,
+                  onChanged: show,
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              // Kunci per tab: tiap tab mulai dari atas.
+              key: ValueKey(sub),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: switch (sub) {
+                _PlanSub.anggaran => _anggaran(context, now),
+                _PlanSub.tagihan => _tagihan(context, now),
+                _PlanSub.cicilan => _cicilan(context),
+                _PlanSub.target => _target(context),
               },
-              dense: true,
-              onChanged: (t) => setState(() => _sub = t),
             ),
-          ],
-          ...body,
-          if (sub == _PlanSub.cicilan || sub == _PlanSub.target) ...[
-            const SizedBox(height: 10),
-            AppCard(
-              onTap: () => _pushPage(context, WhatIfPage(store: store)),
-              child: Row(
-                children: [
-                  CatIcon(icon: Icons.tune_rounded, color: C.income, size: 38),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(tr('Simulasi'),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600, fontSize: 14)),
-                        Text(tr('Lihat efek hemat atau tabung ke target dan cicilan'),
-                            style: TextStyle(fontSize: 12, color: C.muted)),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right_rounded, color: C.muted),
-                ],
-              ),
-            ),
-          ],
+          ),
         ],
       ),
     );

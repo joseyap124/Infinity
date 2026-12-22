@@ -62,6 +62,20 @@ class _HistoryTabState extends State<HistoryTab> {
     });
   }
 
+  /// Tombol kembali (dipanggil [HomeTabs]): menutup pilihan dulu, lalu kolom
+  /// cari. false kalau tidak ada yang perlu ditutup.
+  bool handleBack() {
+    if (_sel.isNotEmpty) {
+      _clearSel();
+      return true;
+    }
+    if (_showSearch) {
+      _closeSearch();
+      return true;
+    }
+    return false;
+  }
+
   void _closeSearch() {
     _searchCtrl.clear();
     _searchFocus.unfocus();
@@ -312,40 +326,28 @@ class _HistoryTabState extends State<HistoryTab> {
       ),
     );
 
-    return PopScope(
-      // Tombol kembali menutup pilihan dulu, lalu kolom cari.
-      canPop: !selecting && !_showSearch,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (selecting) {
-          _clearSel();
-        } else {
-          _closeSearch();
-        }
-      },
-      child: Stack(
-        children: [
-          content,
-          if (selecting)
-            Positioned(
-              left: 12,
-              right: 12,
-              top: 8,
-              child: SafeArea(
-                bottom: false,
-                child: SelectionBar(
-                  count: _sel.length,
-                  onClose: _clearSel,
-                  onSelectAll: () => setState(
-                      () => _sel.addAll(_shown.map((t) => t.id))),
-                  onCategory: _bulkCategory,
-                  onAccount: _bulkAccount,
-                  onDelete: _bulkDelete,
-                ),
+    return Stack(
+      children: [
+        content,
+        if (selecting)
+          Positioned(
+            left: 12,
+            right: 12,
+            top: 8,
+            child: SafeArea(
+              bottom: false,
+              child: SelectionBar(
+                count: _sel.length,
+                onClose: _clearSel,
+                onSelectAll: () => setState(
+                    () => _sel.addAll(_shown.map((t) => t.id))),
+                onCategory: _bulkCategory,
+                onAccount: _bulkAccount,
+                onDelete: _bulkDelete,
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 

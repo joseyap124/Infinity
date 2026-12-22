@@ -612,22 +612,28 @@ Future<void> openTemplateForm(BuildContext context, AppStore store,
 /// Baris transaksi gaya Gojek + swipe kiri untuk hapus.
 /// [forAccount]: tampilkan nominal dari sisi akun itu (transfer keluar
 /// minus, transfer masuk plus). [balanceAfter]: saldo akun setelah transaksi.
+/// [part]: hanya sebagian nominalnya (struk yang dipecah ke beberapa
+/// kategori); nominal utuhnya ditulis di bawahnya. [place]: keterangan di
+/// depan nama akun, mis. sub-kategorinya.
 Widget txTile(BuildContext context, AppStore store, Transaction t,
     {bool showDate = false,
     String? forAccount,
     double? balanceAfter,
+    double? part,
+    String? place,
     TxSelection? sel}) {
   final selecting = sel?.active ?? false;
   final picked = sel?.ids.contains(t.id) ?? false;
   final cur = store.currencyOf(t.accountId);
+  final partial = part != null && (part - t.amount).abs() > 0.004;
   String amountText;
   Color amountColor;
   switch (t.type) {
     case TxType.expense:
-      amountText = '-${money(t.amount, cur)}';
+      amountText = '-${money(part ?? t.amount, cur)}';
       amountColor = C.redDark;
     case TxType.income:
-      amountText = '+${money(t.amount, cur)}';
+      amountText = '+${money(part ?? t.amount, cur)}';
       amountColor = C.income;
     case TxType.transfer:
       amountText = money(t.amount, cur);
@@ -745,7 +751,12 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text('$accountText · $when',
+                      Text(
+                          [
+                            if (place != null && place.isNotEmpty) place,
+                            accountText,
+                            when,
+                          ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 13, color: C.muted)),
@@ -773,6 +784,15 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
                             fontWeight: FontWeight.w600,
                             fontFeatures: kTabular,
                             color: amountColor)),
+                    if (partial)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(tr('dari {0}', [money(t.amount, cur)]),
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontFeatures: kTabular,
+                                color: C.muted)),
+                      ),
                     if (balanceAfter != null && forAccount != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),

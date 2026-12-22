@@ -3636,8 +3636,10 @@ String shortCategoryName(String rawName) {
   return t.isEmpty ? name.trim() : t;
 }
 
+// FE0F dan 200D menempel di belakang emoji dan tidak terlihat; kalau tertinggal
+// jadi spasi ganda ("Shopping  Rp 450.000").
 final RegExp _emojiRe = RegExp(
-    r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]',
+    r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]',
     unicode: true);
 
 class CategoryPanel extends StatefulWidget {
