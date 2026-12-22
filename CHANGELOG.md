@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.9.0)
+## v7.9.0 (22 Des 2026)
 
 Bagian pertama dari mockup "Perbaikan alur Kept" (disetujui Jose 22 Des, 12 usulan): tidak kehilangan data.
 
