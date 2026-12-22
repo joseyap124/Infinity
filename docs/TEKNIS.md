@@ -21,6 +21,7 @@ Kode Dart adalah **satu library**: `lib/main.dart` memuat `lib/src/NN_nama.dart`
 | Warna, token desain, `AppCard`, `PrimaryButton` | `01_design_tokens.dart`, `10_shared_ui.dart` |
 | Gaya bersama sejak v7.6.0: `kSectionStyle` (judul bagian 16 w600), `kTabular` (digit uang), `TxGroup` (baris transaksi dalam satu kartu), `UnderlineTabs`, `ChoiceChipRow`, `PeriodMenuButton` | `01_design_tokens.dart`, `10_shared_ui.dart`. `txTile` sekarang hanya baris; pemanggil membungkusnya dengan `TxGroup`. Daftar per hari memakai `TxDaySection`, yang menyusun barisnya saat hari itu mendekati layar (v7.7.1). |
 | Daftar pengaturan sejak v7.8.0: `GroupRow` (baris di dalam `TxGroup`), `EditDeleteMenu` (menu ⋮ Edit/Hapus), `signedAmount` (teks nominal dengan tanda plus atau minus; warnanya dari `TxType.amountColor`), `CategoryGroup` (satu kartu per kategori utama) | `10_shared_ui.dart`, `12_aksi_transaksi.dart`, `21_halaman_kategori.dart`. Dipakai Transaksi berulang, Catat cepat, dan Kategori. Baris akun di `20_halaman_akun.dart` tidak memakai `TxGroup` karena harus bisa ditarik untuk diurutkan; sudutnya dibulatkan hanya di baris pertama dan terakhir. |
+| Tanda sentuh di dalam wadah berwarna: `TapLayer` (v7.8.1) | `10_shared_ui.dart`. Efek `InkWell` digambar di `Material` terdekat di atasnya. Kalau di antaranya ada `Container` atau `DecoratedBox` berwarna, efeknya tertutup dan ketukan terasa mati. Bungkus isi wadah berwarna dengan `TapLayer`. |
 | Skala ketebalan huruf sejak v7.7.0: w700 judul layar dan angka besar, w600 judul kecil, isian, dan pilihan terpilih, w500 pilihan tidak terpilih, w400 teks biasa. w800/w900 hanya di gambar Rekap cerita, gambar Bagikan ringkasan, isi PDF, dan logo; dijaga tes "w800 dan w900 hanya tersisa di ..." | semua file `lib/src` |
 | Enum jenis transaksi, akun, periode | `04_enums.dart` |
 | Model data dan JSON-nya | `05_models.dart` |
@@ -146,6 +147,8 @@ python3 -m http.server 8765 --directory /tmp/web   # lalu Playwright ke http://l
 ```
 
 Pilihan alamat (`68_pratinjau_web.dart`, hanya berlaku di web): `contoh` mengisi data contoh dari `resetDemo()` dan melewati panduan pertama, `tema=gelap|terang`, `bahasa=id|en|zh`. Pakai viewport 412x915 (vivo X100). Yang tidak teruji di web: font Roboto dari Google Fonts (diblokir di lingkungan kerja, jadi memakai font cadangan), notifikasi, widget, sidik jari, ikon launcher, dan splash bawaan Android. Error di web tidak muncul di console karena ditangkap `ErrorLog`; layar yang berhenti di krem biasanya berarti `store.load()` melempar.
+
+Emoji dan simbol (▲ ▼ ☆ ⋮ →) serta huruf 中文 juga diambil dari `fonts.gstatic.com`, jadi tampil kotak di tangkapan layar. Itu masalah lingkungan, bukan masalah app. Cara membuatnya benar: pasang `@fontsource/noto-color-emoji`, `noto-sans-symbols`, `noto-sans-symbols-2`, dan `noto-sans-sc` dari npm, lalu jawab permintaannya lewat `context.route('https://fonts.gstatic.com/**', ...)` di Playwright dengan berkas woff2 bernomor sama (nomor potongan ada di ujung alamatnya). Aplikasi yang "ditinggal ke latar belakang" ditiru dengan menimpa `document.visibilityState` lalu mengirim `visibilitychange`.
 
 ## Alur rilis
 

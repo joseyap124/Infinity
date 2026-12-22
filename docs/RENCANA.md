@@ -2,7 +2,7 @@
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 
-Terakhir diperbarui: v7.8.0 (22 Des 2026).
+Terakhir diperbarui: v7.8.1 (22 Des 2026).
 
 ## Cara membaca status
 
@@ -32,9 +32,17 @@ Terakhir diperbarui: v7.8.0 (22 Des 2026).
 - [x] v7.7.0: perapian lanjutan (mockup "Perapian lanjutan Kept", disetujui 21 Des): skala ketebalan huruf yang sama di semua layar, nominal pengeluaran merah di setiap transaksi, baris "Hari ke-" di Beranda dihapus, tombol tutup Perlu perhatian 40×48, cari di Riwayat jadi ikon, ringkasan Riwayat satu kartu (pemasukan tidak lagi ikut warna aksen), menu berlatar kartu. Beranda, Riwayat, form Catat, detail, menu periode, dan Pengaturan sudah terlihat di web. 302 tes lolos.
 - [x] v7.7.1: pemulihan backup aman kalau halaman ditutup di tengah proses, Riwayat disusun per hari sesuai layar, analyzer 0 catatan. 303 tes lolos.
 - [x] v7.8.0: halaman Transaksi berulang, Catat cepat, Kategori, dan Akun dalam kartu berkelompok, Edit/Hapus di menu ⋮ (mockup "Daftar pengaturan Kept", disetujui 22 Des). Keempatnya sudah terlihat di web, terang dan gelap. 307 tes lolos.
+- [x] v7.8.1: perbaikan dari audit alur (dilakukan dengan menjalankan prototipe web, 22 Des): kunci PIN menutup semua halaman, saldo akun baru langsung jadi saldo awal, nama bulan di kartu Anggaran ikut awal bulan keuangan, pilihan notifikasi tanpa nominal masuk antrean, dialog hapus akun lengkap, tanda sentuh terlihat di lembar. Kunci PIN, saldo awal, dan kartu Anggaran sudah dicoba di web. 315 tes lolos.
+
+## Berikutnya: "Perbaikan alur Kept" (mockup disetujui 22 Des, 12 usulan)
+
+- [ ] v7.9.0, tidak kehilangan data: (1) saldo kurang diperingatkan, tidak ditolak, dan saldo terlihat di baris Akun; (2) isian form yang tertutup bisa dilanjutkan, pesan simpan menyebut kategori dan akun; (3) Anggaran dan Kurs bertanya kalau ditinggal tanpa menyimpan, tombol simpannya menempel.
+- [ ] v7.10.0, sampai tujuan lebih cepat: (4) setiap baris Perlu perhatian menjalankan isinya; (5) halaman "Dari Notifikasi"; (6) halaman transaksi per kategori; (7) Rencana dengan empat tab di atas. Ditambah: tombol kembali dari Riwayat, Rencana, dan Statistik ke Beranda dulu.
+- [ ] v7.11.0, layar yang belum ikut dirapikan: (8) form Transfer; (9) pemilih tanggal dan jam berbahasa Indonesia, sekaligus teks bernilai yang belum diterjemahkan; (10) halaman Backup; (11) layar PIN; (12) isi saldo di panduan pertama kali.
 
 ## Perlu dicek di HP (urutkan dari yang paling mungkin meleset)
 
+- [ ] v7.8.1: kunci PIN dengan sidik jari setelah aplikasi ditinggal lebih dari 30 detik di halaman Akun atau form Catat, tombol dan gestur kembali saat terkunci (seharusnya aplikasi ke latar belakang), tombol Keluar/Masuk di notifikasi yang nominalnya tidak terbaca, dan TalkBack di Perlu perhatian.
 - [ ] v7.8.0: mengurutkan akun (tahan pegangannya, lalu tarik) di dalam kartu yang menyambung, nominal panjang di Akun saat ukuran huruf diperbesar, dan menu ⋮ yang bersebelahan dengan sakelar di Transaksi berulang.
 - [ ] v7.7.1: Riwayat "Semua" digulir lancar, dan hapus transaksi terakhir di satu hari lalu "Urungkan" tetap jalan.
 - [ ] v7.7.0: ketebalan huruf baru dengan font sistem vivo (w500 dan w600 bisa tampil sama), ikon cari dan tombol kembali di Riwayat, menu periode Statistik, dan merah di detail transaksi.

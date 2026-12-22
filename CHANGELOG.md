@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.8.1)
+## v7.8.1 (22 Des 2026)
 
 Perbaikan dari audit alur. Tata letak dan warna tidak berubah.
 
