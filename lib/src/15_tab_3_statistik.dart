@@ -49,7 +49,7 @@ class _StatsTabState extends State<StatsTab> {
         for (var i = 0; i < 7; i++) {
           final d = DateTime(s.year, s.month, s.day + i);
           final r = dayRange(d);
-          out.add(TrendBucket(DateFormat('E', gDateLoc).format(d),
+          out.add(TrendBucket(dfmt('E').format(d),
               store.sumIDR(TxType.income, r), store.sumIDR(TxType.expense, r)));
         }
       case BudgetPeriod.monthly:
@@ -57,14 +57,14 @@ class _StatsTabState extends State<StatsTab> {
         for (var i = 5; i >= 0; i--) {
           final d = DateTime(l.year, l.month - i);
           final r = periodRange(d);
-          out.add(TrendBucket(DateFormat('MMM', gDateLoc).format(d),
+          out.add(TrendBucket(dfmt('MMM').format(d),
               store.sumIDR(TxType.income, r), store.sumIDR(TxType.expense, r)));
         }
       case BudgetPeriod.yearly:
         for (var mo = 1; mo <= 12; mo++) {
           final d = DateTime(_anchor.year, mo, 1);
           final r = monthRange(d);
-          out.add(TrendBucket(DateFormat('MMM', gDateLoc).format(d).substring(0, 1),
+          out.add(TrendBucket(monthInitial(d),
               store.sumIDR(TxType.income, r), store.sumIDR(TxType.expense, r)));
         }
     }
@@ -337,10 +337,10 @@ class _StatsTabState extends State<StatsTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionTitle(_mode == BudgetPeriod.monthly
-              ? 'Tren 6 Bulan'
+              ? 'Tren 6 bulan'
               : (_mode == BudgetPeriod.weekly
                   ? 'Tren harian'
-                  : 'Tren Bulanan ${_anchor.year}')),
+                  : tr('Tren bulanan {0}', [_anchor.year]))),
           const SizedBox(height: 16),
           TrendChart(buckets: _buckets()),
         ],
@@ -444,10 +444,10 @@ class _StatsTabState extends State<StatsTab> {
                                       ? 'Ringkas'
                                       : tr('{0} kategori lainnya · {1}%', [
                                           byCat.length - 4,
-                                          (byCat.skip(4).fold(0.0, (a, e) => a + e.value) /
-                                                  total *
-                                                  100)
-                                              .toStringAsFixed(1)
+                                          dec1(byCat.skip(4).fold(
+                                                  0.0, (a, e) => a + e.value) /
+                                              total *
+                                              100)
                                         ]),
                                   style: TextStyle(
                                       fontSize: 13,
@@ -474,7 +474,7 @@ class _StatsTabState extends State<StatsTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionTitle('Saldo per Akun'),
+                const SectionTitle('Saldo per akun'),
                 const SizedBox(height: 8),
                 for (final a in store.accounts)
                   Padding(
@@ -656,7 +656,7 @@ class _StatsTabState extends State<StatsTab> {
                       // v7.6.0: warna teks biasa. Warna kategori yang
                       // digelapkan masih di bawah 4,5:1 untuk oranye dan
                       // kuning; warnanya tetap ada di ikon dan bar.
-                      Text('${(pct * 100).toStringAsFixed(1)}%',
+                      Text('${dec1(pct * 100)}%',
                           style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,

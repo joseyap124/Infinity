@@ -246,11 +246,11 @@ class _ReportPager {
 Future<Uint8List> buildMonthReportPdf(MonthReportData d,
     {bool withTransactions = true}) async {
   final store = d.store;
-  final label = DateFormat('MMMM yyyy', gDateLoc).format(d.month);
+  final label = dfmt('MMMM yyyy').format(d.month);
   final pg = _ReportPager('Kept · $label');
   const mx = _ReportPager.mx;
   const cw = _ReportPager.w - mx * 2;
-  String dmy(DateTime x) => DateFormat('d MMM yyyy', gDateLoc).format(x);
+  String dmy(DateTime x) => dfmt('d MMM yyyy').format(x);
 
   // Judul
   pg.y += pg.text(tr('Laporan keuangan'), mx, cw,
@@ -329,7 +329,7 @@ Future<Uint8List> buildMonthReportPdf(MonthReportData d,
     for (final t in bigTx.take(5)) {
       pg.ensure(22);
       final hgt = pg.text(
-          '${DateFormat('d MMM', gDateLoc).format(t.date)}  ${t.title.isEmpty ? tr(store.categoryById(t.categoryId ?? '')?.name ?? 'Tanpa kategori') : t.title}',
+          '${dfmt('d MMM').format(t.date)}  ${t.title.isEmpty ? tr(store.categoryById(t.categoryId ?? '')?.name ?? 'Tanpa kategori') : t.title}',
           mx,
           cw * 0.65,
           size: 10.5);
@@ -381,7 +381,7 @@ Future<Uint8List> buildMonthReportPdf(MonthReportData d,
       };
       final cur = store.currencyOf(t.accountId);
       final sign = t.type == TxType.income ? '+' : (isTransfer ? '' : '-');
-      pg.text(DateFormat('d/M', gDateLoc).format(t.date), mx, cDate, size: 8.5);
+      pg.text(dfmt('d/M').format(t.date), mx, cDate, size: 8.5);
       pg.text(note, mx + cDate, cNote - 6, size: 8.5);
       pg.text(cat, mx + cDate + cNote, cCat - 6, size: 8.5, color: _ReportPager.soft);
       pg.text(store.accountName(t.accountId), mx + cDate + cNote + cCat, cAcc - 6, size: 8.5, color: _ReportPager.soft);
@@ -464,7 +464,7 @@ class _MonthPdfSheetState extends State<MonthPdfSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final label = DateFormat('MMMM yyyy', gDateLoc).format(widget.month);
+    final label = dfmt('MMMM yyyy').format(widget.month);
     return SheetFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -6,7 +6,7 @@ part of '../main.dart';
 
 String _defaultTitle(AppStore store, TxDraft d) {
   if (d.type == TxType.transfer) {
-    return 'Transfer ke ${store.accountName(d.toAccountId)}';
+    return tr('Transfer ke {0}', [store.accountName(d.toAccountId)]);
   }
   return store.categoryById(d.categoryId)?.name ?? d.type.label;
 }
@@ -393,7 +393,7 @@ Future<bool> confirmDeleteTx(
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontWeight: FontWeight.w600, color: C.carbon)),
-                  Text(DateFormat('d MMM yyyy · HH:mm', gDateLoc).format(t.date),
+                  Text(dfmt('d MMM yyyy · HH:mm').format(t.date),
                       style: TextStyle(fontSize: 12, color: C.muted)),
                 ],
               ),
@@ -486,7 +486,7 @@ void deleteWithUndo(BuildContext context, AppStore store, Transaction t) {
       ],
     ),
     action: SnackBarAction(
-      label: 'Urungkan',
+      label: tr('Urungkan'),
       textColor: const Color(0xFF7CFC8A),
       onPressed: () => store.restoreTransaction(removed),
     ),
@@ -648,7 +648,7 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
       ? '${store.accountName(t.accountId)} → ${store.accountName(t.toAccountId)}'
       : store.accountName(t.accountId);
   final when = showDate
-      ? DateFormat('d MMM · HH:mm', gDateLoc).format(t.date)
+      ? dfmt('d MMM · HH:mm').format(t.date)
       : DateFormat('HH:mm').format(t.date);
 
   // v7.6.0: baris di dalam [TxGroup], bukan kartu sendiri. Pemanggil yang

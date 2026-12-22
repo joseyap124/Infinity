@@ -88,7 +88,7 @@ class TemplatesPage extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: C.carbon)),
-          Text('${t.type.label} · ${store.accountName(t.accountId)}',
+          Text('${tr(t.type.label)} · ${store.accountName(t.accountId)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 13, color: C.muted)),

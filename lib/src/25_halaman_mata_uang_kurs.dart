@@ -56,7 +56,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
         e.value.text = rateToInput(kDefaultRates[e.key] ?? 1);
       }
     });
-    snack(context, tr('Diisi kurs BI {0}. Ketuk Simpan kurs.', [DateFormat('d MMM yyyy', gDateLoc).format(kDefaultRatesDate)]));
+    snack(context, tr('Diisi kurs BI {0}. Ketuk Simpan kurs.', [dfmt('d MMM yyyy').format(kDefaultRatesDate)]));
   }
 
   @override
@@ -106,7 +106,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
                 Text(
                   at == null
                       ? 'Kurs belum pernah kamu perbarui.'
-                      : tr('Terakhir diperbarui {0} ({1}).', [DateFormat('d MMM yyyy', gDateLoc).format(at), days == 0 ? tr('hari ini') : tr('{0} hari lalu', [days])]),
+                      : tr('Terakhir diperbarui {0} ({1}).', [dfmt('d MMM yyyy').format(at), days == 0 ? tr('hari ini') : tr('{0} hari lalu', [days])]),
                   style: TextStyle(fontSize: 12.5, color: C.carbon),
                 ),
               ],
@@ -117,7 +117,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
             onPressed: _fillDefaults,
             icon: const Icon(Icons.account_balance_rounded),
             label: Text(
-                tr('Isi kurs BI {0}', [DateFormat('d MMM yyyy', gDateLoc).format(kDefaultRatesDate)])),
+                tr('Isi kurs BI {0}', [dfmt('d MMM yyyy').format(kDefaultRatesDate)])),
             style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(46),
                 shape: RoundedRectangleBorder(
@@ -136,7 +136,9 @@ class _CurrencyPageState extends State<CurrencyPage> {
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [RateFormatter()],
                     decoration: fieldDeco(
-                      '1 ${e.key} = ... Rupiah${used.contains(e.key) ? ' (dipakai)' : ''}',
+                      used.contains(e.key)
+                          ? tr('1 {0} = … Rupiah (dipakai)', [e.key])
+                          : tr('1 {0} = … Rupiah', [e.key]),
                       icon: Icons.currency_exchange_rounded,
                       prefix: 'Rp ',
                     ),

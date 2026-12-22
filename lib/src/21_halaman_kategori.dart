@@ -23,7 +23,11 @@ class CategoriesPage extends StatelessWidget {
             bottom: TabBar(
               labelColor: C.accentDark,
               indicatorColor: C.accentDark,
-              tabs: [Tab(text: 'Pengeluaran'), Tab(text: 'Pemasukan')],
+              // Tab memakai Text bawaan Flutter, yang tidak menerjemahkan.
+              tabs: [
+                Tab(text: tr('Pengeluaran')),
+                Tab(text: tr('Pemasukan')),
+              ],
             ),
           ),
           floatingActionButton: FloatingActionButton.extended(
@@ -270,7 +274,7 @@ class _CategoryEditorSheetState extends State<CategoryEditorSheet> {
                 child: Text(
                     _editing
                         ? 'Edit kategori'
-                        : tr('Kategori {0} Baru', [tr(widget.type.label)]),
+                        : tr('Kategori {0} baru', [tr(widget.type.label).toLowerCase()]),
                     style: const TextStyle(
                         fontSize: 19, fontWeight: FontWeight.w700)),
               ),

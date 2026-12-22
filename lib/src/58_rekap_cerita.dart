@@ -431,7 +431,7 @@ class StoryCard extends StatelessWidget {
           children: [
             _label('Hari terboros bulan ini'),
             const SizedBox(height: 6),
-            _big(DateFormat('EEEE, d MMM', gDateLoc).format(d), size: 34),
+            _big(dfmt('EEEE, d MMM').format(d), size: 34),
             const SizedBox(height: 8),
             _label(tr('{0} dalam sehari', [_m(s.peakAmount)])),
             const Spacer(),
@@ -522,7 +522,7 @@ class StoryCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                    tr('Rekap bulan {0}', [DateFormat('MMMM yyyy', gDateLoc).format(story.month)]),
+                    tr('Rekap bulan {0}', [dfmt('MMMM yyyy').format(story.month)]),
                     style: TextStyle(
                         color: _soft, fontSize: 13, fontWeight: FontWeight.w800)),
               ),

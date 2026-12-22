@@ -308,15 +308,15 @@ class MonthCompareCard extends StatelessWidget {
 }
 
 /// Kartu di halaman Backup: ekspor transaksi ke Excel (Download/Infinity).
-class ExportExcelCard extends StatefulWidget {
-  const ExportExcelCard({super.key, required this.store});
+class ExportExcelSheet extends StatefulWidget {
+  const ExportExcelSheet({super.key, required this.store});
   final AppStore store;
 
   @override
-  State<ExportExcelCard> createState() => _ExportExcelCardState();
+  State<ExportExcelSheet> createState() => _ExportExcelSheetState();
 }
 
-class _ExportExcelCardState extends State<ExportExcelCard> {
+class _ExportExcelSheetState extends State<ExportExcelSheet> {
   String _range = 'month';
   bool _busy = false;
 
@@ -330,18 +330,19 @@ class _ExportExcelCardState extends State<ExportExcelCard> {
     setState(() => _busy = true);
     final ok = await widget.store.exportExcel(r, label);
     if (!mounted) return;
-    setState(() => _busy = false);
     snack(context,
         ok ? 'Excel tersimpan di Download/Infinity ✅' : 'Gagal menyimpan file Excel.');
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return SheetFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionTitle('Ekspor ke Excel'),
+          const Text('Ekspor ke Excel',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(
               'Kolom sama seperti ekspor Money Manager, jadi bisa dibuka di Excel/Google Sheets atau diimpor ulang ke Kept.',
@@ -358,16 +359,11 @@ class _ExportExcelCardState extends State<ExportExcelCard> {
             dense: true,
             onChanged: (v) => setState(() => _range = v),
           ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _export,
-            icon: const Icon(Icons.table_view_rounded),
-            label: Text(_busy ? 'Menyimpan…' : 'Ekspor .xlsx'),
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20))),
-          ),
+          const SizedBox(height: 14),
+          PrimaryButton(
+              label: _busy ? 'Menyimpan…' : 'Ekspor .xlsx',
+              icon: Icons.table_view_rounded,
+              onPressed: _busy ? null : _export),
         ],
       ),
     );

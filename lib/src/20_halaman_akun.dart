@@ -113,7 +113,12 @@ class AccountsPage extends StatelessWidget {
                     ],
                   ),
                   Text(
-                      '${a.type.label} · ${a.currency}${a.type == AccountType.credit ? ' · jatuh tempo tgl ${a.dueDay}' : ''}',
+                      [
+                        tr(a.type.label),
+                        a.currency,
+                        if (a.type == AccountType.credit)
+                          tr('jatuh tempo tgl {0}', [a.dueDay]),
+                      ].join(' · '),
                       style: TextStyle(fontSize: 12, color: C.muted)),
                 ],
               ),
@@ -406,7 +411,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
         title: tr('Hapus akun "{0}"?', [a.name]),
         message: notes.isEmpty
             ? tr('Akun kosong, aman dihapus.')
-            : tr('{0}\n\nTidak bisa dibatalkan. Salin backup dulu kalau ragu.', [notes.join('\n\n')]),
+            : tr('{0}\n\nTidak bisa dibatalkan. Backup dulu kalau ragu.', [notes.join('\n\n')]),
         confirmLabel: txCount > 0 ? 'Hapus semua' : 'Hapus',
         destructive: true);
     if (!ok || !mounted) return;
@@ -643,7 +648,7 @@ class _ColorPicker extends StatelessWidget {
           Semantics(
             button: true,
             selected: c == selected,
-            label: 'Warna',
+            label: tr('Warna'),
             child: GestureDetector(
               onTap: () => onSelected(c),
               child: Container(

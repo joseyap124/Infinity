@@ -162,7 +162,7 @@ String runOutSentence(AppStore store, SafeSpend s, DateTime now) {
     return 'Dengan kecepatan sekarang, uangmu cukup sampai akhir periode.';
   }
   return tr('Dengan kecepatan sekarang, uang habis sekitar {0}.',
-      [DateFormat('d MMM', gDateLoc).format(out)]);
+      [dfmt('d MMM').format(out)]);
 }
 
 /// Label ritme kecil berlatar tipis: "▼ Hemat", "● Pas", "▲ Cepat" (v7.6.0).

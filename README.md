@@ -129,10 +129,11 @@ Beranda → gerigi → **Backup & pindah HP**:
 - **Simpan ke Google Drive**: lewat layar simpan Android (Drive yang meng-upload, Kept tetap tanpa internet). Selalu `.infb` terkunci kata sandi.
 - **Pulihkan dari file**: pilih `.infb` atau `.json` dari HP atau Google Drive.
 - **Ekspor ke Excel** (bulan ini, tahun ini, atau semua) dengan kolom seperti ekspor Money Manager.
-- **Salin backup**: data sebagai teks JSON ke clipboard (dihapus otomatis dari clipboard setelah 60 detik).
-- **Pulihkan**: tempel isi JSON. PIN dan setelan keamanan tidak ikut ditimpa.
-- **Reset semua data**: harus mengetik `HAPUS` dulu supaya tidak terpencet.
+- **Salin atau tempel sebagai teks**: data sebagai teks JSON ke clipboard (dihapus otomatis setelah 60 detik), atau pulihkan dengan menempelnya. Tidak terkunci, jadi hanya untuk keadaan khusus.
+- PIN dan setelan keamanan tidak ikut ditimpa saat memulihkan.
 - **Pindah HP**: langkahnya ada di halaman Backup & Pulihkan dan di Bantuan.
+
+**Reset semua data** ada di Beranda → gerigi, dan meminta mengetik `HAPUS` dulu supaya tidak terpencet.
 
 ## Perawatan
 

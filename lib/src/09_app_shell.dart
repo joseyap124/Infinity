@@ -164,6 +164,24 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
         ),
       ),
       dialogTheme: DialogThemeData(backgroundColor: C.surface),
+      // Bawaannya hijau keabuan (surfaceContainerHigh), beda sendiri.
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: C.surface,
+        surfaceTintColor: Colors.transparent,
+        dividerColor: C.line,
+        headerForegroundColor: C.carbon,
+        weekdayStyle: TextStyle(
+            fontSize: 13, fontWeight: FontWeight.w500, color: C.muted),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: C.surface,
+        dialBackgroundColor: C.bg,
+        hourMinuteColor: WidgetStateColor.resolveWith((s) =>
+            s.contains(WidgetState.selected)
+                ? C.accent.withValues(alpha: 0.18)
+                : C.bg),
+        entryModeIconColor: C.muted,
+      ),
       bottomSheetTheme: BottomSheetThemeData(backgroundColor: C.surface),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -181,6 +199,7 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
       title: 'Kept',
       debugShowCheckedModeBanner: false,
       theme: _theme(),
+      localizationsDelegates: kKeptLocalizations,
       onNavigationNotification: _onNavigation,
       builder: (context, child) => ValueListenableBuilder<double>(
         valueListenable: appTextScale,

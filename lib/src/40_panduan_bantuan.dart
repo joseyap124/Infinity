@@ -98,7 +98,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
             Expanded(
               child: PageView(
                 controller: _pages,
-                onPageChanged: (i) => setState(() => _index = i),
+                onPageChanged: (i) {
+                  // Papan ketik dari kolom saldo tidak ikut ke halaman lain.
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  setState(() => _index = i);
+                },
                 children: [
                   _page(
                     logo: true,
@@ -116,12 +120,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     color: C.blueDark,
                     title: 'Isi akun & saldo',
                     body:
-                        'Buat akun sesuai dompetmu (mis. BCA, GoPay, Tunai) dan isi saldo sekarang. Semua angka dihitung dari saldo ini.\n\n'
-                        'Tips: beri nama akun yang memuat nama aplikasinya ("GoPay", "BCA") supaya catat otomatis bisa menebak akunnya.',
-                    actions: [
-                      _action('Atur akun sekarang', Icons.edit_rounded,
-                          () => _push(AccountsPage(store: store))),
-                    ],
+                        'Isi saldo yang ada sekarang. Boleh dikosongkan dan diisi nanti.',
+                    actions: [StartBalances(store: store)],
                   ),
                   _page(
                     icon: Icons.notifications_active_rounded,
@@ -192,10 +192,237 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 }
 
+/// Halaman kedua panduan awal (v7.11.0): saldo tiap akun diketik di tempat dan
+/// langsung tersimpan. Dulu halaman ini hanya teks, dan pengguna baru harus
+/// membuka tiap akun satu per satu di halaman Akun & dompet.
+class StartBalances extends StatefulWidget {
+  const StartBalances({super.key, required this.store});
+  final AppStore store;
+
+  @override
+  State<StartBalances> createState() => _StartBalancesState();
+}
+
+class _StartBalancesState extends State<StartBalances> {
+  AppStore get store => widget.store;
+  final _ctrls = <String, TextEditingController>{};
+  final _focus = <String, FocusNode>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+    store.addListener(_onStore);
+  }
+
+  @override
+  void dispose() {
+    store.removeListener(_onStore);
+    for (final c in _ctrls.values) {
+      c.dispose();
+    }
+    for (final f in _focus.values) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  void _onStore() {
+    if (mounted) setState(_sync);
+  }
+
+  /// Saldo hanya bisa diketik di sini selama akunnya belum punya transaksi.
+  /// Sesudah itu (panduan dibuka lagi dari Bantuan) mengubahnya perlu pilihan
+  /// "catat transaksi" atau "ubah saldo awal", jadi lewat edit akun.
+  bool _typable(Account a) =>
+      a.type != AccountType.credit &&
+      a.initialBalance >= 0 &&
+      !store.accountHasTx(a.id);
+
+  double _typed(Account a) =>
+      parseAmount(_ctrls[a.id]!.text, decimals: hasDecimals(a.currency));
+
+  /// Samakan kolom dengan data, mis. sesudah akunnya diubah lewat edit akun.
+  void _sync() {
+    for (final a in store.accounts) {
+      final c = _ctrls.putIfAbsent(a.id, TextEditingController.new);
+      _focus.putIfAbsent(a.id, FocusNode.new);
+      if (_typed(a) != a.initialBalance) {
+        c.text = a.initialBalance <= 0
+            ? ''
+            : amountToInput(a.initialBalance, a.currency);
+      }
+    }
+  }
+
+  void _edit([Account? a]) => showSheet<void>(
+      context, AccountEditorSheet(store: store, account: a));
+
+  void _nextField(Account a) {
+    final typable = store.accounts.where(_typable).toList();
+    final i = typable.indexWhere((x) => x.id == a.id);
+    if (i >= 0 && i + 1 < typable.length) {
+      _focus[typable[i + 1].id]!.requestFocus();
+    } else {
+      _focus[a.id]!.unfocus();
+    }
+  }
+
+  Widget _field(Account a) {
+    final dec = hasDecimals(a.currency);
+    OutlineInputBorder border(Color c, double w) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: c, width: w));
+    return Semantics(
+      label: tr('Saldo {0}', [a.name]),
+      child: TextField(
+        controller: _ctrls[a.id],
+        focusNode: _focus[a.id],
+        keyboardType: TextInputType.numberWithOptions(decimal: dec),
+        inputFormatters: [AmountFormatter(decimals: dec)],
+        textInputAction: TextInputAction.next,
+        onEditingComplete: () => _nextField(a),
+        onChanged: (_) => store.setInitialBalance(a.id, _typed(a)),
+        // Tanpa jarak huruf: "125.000.000" masih utuh di layar 360 dp.
+        style: TextStyle(
+            fontSize: 15,
+            letterSpacing: 0,
+            color: C.carbon,
+            fontFeatures: kTabular),
+        decoration: InputDecoration(
+          isDense: true,
+          filled: true,
+          fillColor: C.bg,
+          hintText: '0',
+          hintStyle: TextStyle(color: C.muted),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 12, right: 4),
+            child: Text(currencySymbol(a.currency),
+                style: TextStyle(fontSize: 15, color: C.muted)),
+          ),
+          prefixIconConstraints: const BoxConstraints(),
+          contentPadding: const EdgeInsets.fromLTRB(0, 14, 10, 14),
+          border: border(C.line, 1),
+          enabledBorder: border(C.line, 1),
+          focusedBorder: border(C.accentDark, 2),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(Account a, double fieldWidth) {
+    final balance = store.balanceOf(a.id);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: () => _edit(a),
+              borderRadius: BorderRadius.circular(14),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    CatIcon(
+                        icon: a.type.icon,
+                        art: a.type.art,
+                        color: a.colorValue,
+                        size: 40),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(a.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: C.carbon)),
+                          Text(a.type.label,
+                              style: TextStyle(fontSize: 12, color: C.muted)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: fieldWidth,
+            child: _typable(a)
+                ? _field(a)
+                : Text(money(balance, a.currency),
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: kTabular,
+                        color: balance < 0 ? C.redDark : C.carbon)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fieldWidth = MediaQuery.sizeOf(context).width < 400 ? 136.0 : 160.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TxGroup(
+          dividerIndent: 14,
+          children: [for (final a in store.accounts) _row(a, fieldWidth)],
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            TextButton.icon(
+              onPressed: _edit,
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: const Text('Tambah akun',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: m.Text.rich(
+                TextSpan(
+                  text: '${tr('Total')} ',
+                  style: TextStyle(fontSize: 13, color: C.muted),
+                  children: [
+                    TextSpan(
+                        text: money(store.netWorthIDR),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: kTabular,
+                            color: C.carbon)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+            'Nama akun yang memuat nama aplikasinya ("GoPay", "BCA") membuat catat otomatis bisa menebak akunnya. Ketuk nama akun untuk mengubahnya.',
+            style: TextStyle(fontSize: 13, height: 1.45, color: C.muted)),
+      ],
+    );
+  }
+}
+
 /// Langkah pindah HP (dipakai di Bantuan dan Backup & Pulihkan).
 const List<String> kMoveSteps = [
   'Di HP lama: Beranda → gerigi → Backup & pindah HP. Atur kata sandi '
-  'backup kalau belum, lalu ketuk "Simpan backup ke Drive…" (atau "Backup '
+  'backup kalau belum, lalu ketuk "Simpan ke Google Drive…" (atau "Backup '
   'sekarang" lalu kirim file .infb dari folder Download/Infinity ke HP '
   'baru).',
   'Di HP baru: pasang APK Kept versi terbaru dari halaman Releases.',
@@ -204,6 +431,42 @@ const List<String> kMoveSteps = [
   'keamanan sengaja tidak ikut backup).',
   'Cek saldo tiap akun. Kalau sudah cocok, data di HP lama boleh dihapus.',
 ];
+
+/// [kMoveSteps] bernomor.
+class MoveSteps extends StatelessWidget {
+  const MoveSteps({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < kMoveSteps.length; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 11,
+                  backgroundColor: C.accent.withValues(alpha: 0.2),
+                  child: Text('${i + 1}',
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: C.accentDark)),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(kMoveSteps[i],
+                      style: const TextStyle(fontSize: 13, height: 1.35)),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
 
 class _Faq {
   const _Faq(this.q, this.a);
@@ -251,14 +514,12 @@ const List<_Faq> _faqs = [
   _Faq('Nominal dari notifikasi salah',
       'Pembacaan notifikasi memakai pola umum dan bisa meleset untuk format bank tertentu. Koreksi transaksinya, lalu kirim contoh teks notifikasinya (tanpa nomor rekening) ke yang merawat Kept supaya polanya diperbaiki.'),
   _Faq('Bagaimana backup bekerja?',
-      'Setiap hari (kalau ada perubahan) Kept menyimpan backup ke Download/Infinity ($kKeepBackups terakhir disimpan). Dengan kata sandi backup, file berformat .infb terkunci AES-256 dan ikut menyimpan foto struk. Simpan juga salinan ke Google Drive lewat tombol "Simpan backup ke Drive…" seminggu sekali; Kept mengingatkan kalau sudah lewat 7 hari. Tanpa kata sandi itu, backup .infb tidak bisa dibuka siapa pun.'),
+      // Angka 14 ditulis langsung (bukan $kKeepBackups) supaya kalimatnya bisa
+      // diterjemahkan; ada tes yang mencocokkannya.
+      'Setiap hari (kalau ada perubahan) Kept menyimpan backup ke Download/Infinity, 14 terakhir disimpan, dan file itu tetap ada walau aplikasi dihapus. Dengan kata sandi backup, file berformat .infb terkunci AES-256 dan ikut menyimpan foto struk; tanpa kata sandi itu tidak bisa dibuka siapa pun. Simpan juga salinannya seminggu sekali: ketuk "Simpan ke Google Drive…", lalu pilih Drive di layar simpan Android. Unggahnya dikerjakan aplikasi Drive, Kept tetap tanpa internet, dan Kept mengingatkan kalau sudah lewat 7 hari.'),
   _Faq('Perbarui aplikasi tanpa kehilangan data',
       'Pasang APK versi baru langsung di atas versi lama. Jangan uninstall dulu: uninstall menghapus semua data di HP.'),
-  _Faq('Lupa PIN',
-      'Kalau sidik jari/wajah aktif, pakai itu lalu ganti PIN di Keamanan. '
-      'Kalau tidak, PIN tidak bisa dibuka; satu-satunya jalan adalah hapus '
-      'data aplikasi (Info aplikasi → Penyimpanan → Hapus data) lalu pulihkan '
-      'dari backup. Karena itu backup rutin penting.'),
+  _Faq('Lupa PIN', kForgotPin),
   _Faq('Kurs mata uang asing',
       'Kurs tidak diperbarui otomatis karena Kept tidak memakai internet. Cek '
       'kurs di aplikasi bank atau bi.go.id sebulan sekali, lalu ubah di '
@@ -289,29 +550,7 @@ class HelpPage extends StatelessWidget {
               children: [
                 const SectionTitle('Pindah HP'),
                 const SizedBox(height: 6),
-                for (var i = 0; i < kMoveSteps.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CircleAvatar(
-                          radius: 11,
-                          backgroundColor: C.accent.withValues(alpha: 0.2),
-                          child: Text('${i + 1}',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: C.accentDark)),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(kMoveSteps[i],
-                              style: const TextStyle(fontSize: 13, height: 1.35)),
-                        ),
-                      ],
-                    ),
-                  ),
+                const MoveSteps(),
               ],
             ),
           ),

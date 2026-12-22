@@ -243,9 +243,12 @@ class _HistoryTabState extends State<HistoryTab> {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
           child: Text(
-              '${results.length} hasil'
-              '${outSum > 0 ? ' · keluar ${hide ? '••••' : money(outSum)}' : ''}'
-              '${inSum > 0 ? ' · masuk ${hide ? '••••' : money(inSum)}' : ''}',
+              [
+                tr('{0} hasil', [results.length]),
+                if (outSum > 0)
+                  tr('keluar {0}', [hide ? '••••' : money(outSum)]),
+                if (inSum > 0) tr('masuk {0}', [hide ? '••••' : money(inSum)]),
+              ].join(' · '),
               style: TextStyle(
                   color: C.carbon, fontSize: 13, fontWeight: FontWeight.w600)),
         ),
@@ -467,7 +470,6 @@ class _HistoryTabState extends State<HistoryTab> {
         .where((t) => sameDay(t.date, _selectedDay))
         .toList();
     _shown = dayTx;
-    const weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
     Widget dot(Color c) => Container(
         width: 6,
@@ -494,7 +496,7 @@ class _HistoryTabState extends State<HistoryTab> {
       return Semantics(
         button: true,
         selected: selected,
-        label: [DateFormat('d MMMM', gDateLoc).format(date), ...notes].join(', '),
+        label: [dfmt('d MMMM').format(date), ...notes].join(', '),
         child: GestureDetector(
           onTap: () => setState(() => _selectedDay = date),
           child: AnimatedContainer(
@@ -597,7 +599,7 @@ class _HistoryTabState extends State<HistoryTab> {
                 ),
                 Expanded(
                   child: Text(
-                      DateFormat('MMMM yyyy', gDateLoc).format(_calMonth),
+                      dfmt('MMMM yyyy').format(_calMonth),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                           fontWeight: FontWeight.w700, fontSize: 16)),
@@ -621,9 +623,9 @@ class _HistoryTabState extends State<HistoryTab> {
             ),
             Row(
               children: [
-                for (final w in weekdays)
+                for (var i = 0; i < 7; i++)
                   Expanded(
-                    child: Text(w,
+                    child: Text(weekdayName(i),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 11,

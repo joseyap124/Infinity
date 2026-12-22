@@ -17,6 +17,7 @@ import 'package:flutter/material.dart'
         Dismissible,
         Center,
         Divider,
+        FilledButton,
         FittedBox,
         Icons,
         ListView,
@@ -32,10 +33,12 @@ import 'package:flutter/material.dart'
         StatefulBuilder,
         TextButton,
         TextField,
+        TimeOfDay,
         Widget,
         showDialog;
 import 'package:flutter/material.dart' as m show Text;
-import 'package:flutter/services.dart' show MethodCall, SystemChannels;
+import 'package:flutter/services.dart'
+    show MethodCall, MethodChannel, SystemChannels, TextInputAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:infinity/main.dart';
@@ -4276,7 +4279,8 @@ void main() {
     });
 
     test('tidak ada teks yang dibuka dengan emoji', () {
-      final emoji = RegExp(r'^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}]', unicode: true);
+      // 23E9 sampai 23FF memuat jam weker, yang dulu lolos dari tes ini.
+      final emoji = RegExp(r'^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{23E9}-\u{23FF}]', unicode: true);
       for (final k in kEnStrings.keys) {
         expect(emoji.hasMatch(k), isFalse, reason: k);
       }
@@ -5231,6 +5235,385 @@ void main() {
       await tester.pumpAndSettle();
       await kembali();
       expect(tab, 0);
+    });
+  });
+
+  group('Layar yang belum dirapikan (v7.11.0)', () {
+    tearDown(() {
+      gLang.value = AppLang.id;
+      appLock.value = null;
+    });
+
+    test('tanggal dan angka berkoma mengikuti kebiasaan tiap bahasa', () {
+      final d = DateTime(2026, 12, 22, 9, 5);
+      expect(dfmt('EEE, d MMM').format(d), 'Sel, 22 Des');
+      expect(dfmt('d MMM yyyy').format(d), '22 Des 2026');
+      expect(monthInitial(d), 'D');
+      expect(dec1(93.46), '93,5');
+      gLang.value = AppLang.en;
+      expect(dfmt('d MMM yyyy').format(d), '22 Dec 2026');
+      expect(dec1(93.46), '93.5');
+      gLang.value = AppLang.zh;
+      // Dulu "22 12月 2026".
+      expect(dfmt('d MMM yyyy').format(d), '2026年12月22日');
+      expect(dfmt('d MMM yyyy, HH.mm').format(d), '2026年12月22日 09:05');
+      expect(dfmt('MMMM yyyy').format(d), '2026年12月');
+      expect(monthInitial(d), '12');
+    });
+
+    test('nama hari, nominal singkat, dan kategori ikut bahasa', () {
+      final s = toko([acc('a')], [tx('1', TxType.expense, 55000, 'a', cat: 'makan')]);
+      List<String> hari() => [for (var i = 0; i < 7; i++) weekdayName(i)];
+      expect(hari(), ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']);
+      expect(weekdayName(6, 'EEEE'), 'Minggu');
+      expect(compactMoney(55000), endsWith('rb'));
+      expect(s.categoryLabel(s.transactions.single), 'Makan dan Minum 🍲');
+
+      gLang.value = AppLang.en;
+      expect(hari(), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+      // Dulu "Week": di kamus "Minggu" berarti pekan.
+      expect(weekdayName(6, 'EEEE'), 'Sunday');
+      expect([for (var i = 0; i < 7; i++) weekdayInitial(i)].join(), 'MTWTFSS');
+      expect(compactMoney(55000), '55K');
+      expect(dayLabel(DateTime.now()), 'Today');
+      expect(s.categoryLabel(s.transactions.single), 'Food & Drinks 🍲');
+      // Bisa dicari dengan nama yang tampil dan nama aslinya.
+      expect(s.search('food'), hasLength(1));
+      expect(s.search('makan'), hasLength(1));
+
+      gLang.value = AppLang.zh;
+      expect(weekdayName(6), '周日');
+      expect(compactMoney(55000), '5.5万');
+    });
+
+    test('pemilih tanggal: minggu mulai Senin, tanggal dulu baru bulan', () {
+      const l = KeptMaterialLocalizations();
+      final d = DateTime(2026, 12, 22);
+      expect(l.formatMediumDate(d), 'Sel, 22 Des');
+      expect(l.formatMonthYear(d), 'Desember 2026');
+      String week() => [
+            for (var i = 0; i < 7; i++)
+              l.narrowWeekdays[(l.firstDayOfWeekIndex + i) % 7]
+          ].join(' ');
+      expect(week(), 'S S R K J S M');
+      expect(l.cancelButtonLabel, 'Batal');
+      expect(l.formatCompactDate(d), '22/12/2026');
+      expect(l.parseCompactDate('22/12/2026'), d);
+      expect(l.parseCompactDate(' 3-1-2027 '), DateTime(2027, 1, 3));
+      // Salah ketik ditolak, tidak digeser jadi 3 Maret.
+      expect(l.parseCompactDate('31/02/2026'), isNull);
+      expect(l.parseCompactDate('12/2026'), isNull);
+      expect(l.parseCompactDate('22/12/26'), isNull);
+      expect(l.parseCompactDate(''), isNull);
+      expect(l.parseCompactDate(null), isNull);
+      expect(l.formatTimeOfDay(const TimeOfDay(hour: 19, minute: 5)), '19:05');
+
+      gLang.value = AppLang.en;
+      expect(l.datePickerHelpText, 'Select date');
+      expect(l.cancelButtonLabel, 'Cancel');
+      expect(week(), 'M T W T F S S');
+      gLang.value = AppLang.zh;
+      expect(l.formatCompactDate(d), '2026/12/22');
+      expect(l.parseCompactDate('2026/12/22'), d);
+      expect(l.formatMonthYear(d), '2026年12月');
+    });
+
+    testWidgets('pemilih tanggal di form Catat memakai bahasa aplikasi', (tester) async {
+      final s = toko([acc('gopay', initial: 100000)]);
+      phone(tester);
+      await tester.pumpWidget(InfinityApp(
+          home: Builder(
+              builder: (c) => Scaffold(
+                  body: TextButton(
+                      onPressed: () => openTxForm(c, s),
+                      child: const m.Text('mulai'))))));
+      await tester.tap(find.text('mulai'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tanggal'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pilih tanggal'), findsOneWidget);
+      expect(find.text(dfmt('EEE, d MMM').format(DateTime.now())), findsOneWidget);
+      expect(find.text(dfmt('MMMM yyyy').format(DateTime.now())), findsWidgets);
+      expect(find.text('Cancel'), findsNothing);
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pilih tanggal'), findsNothing);
+      expect(find.text('Hari ini'), findsOneWidget);
+    });
+
+    testWidgets('form Transfer: kartu yang sama, Dari dan Ke bisa ditukar', (tester) async {
+      final s = toko([acc('gopay', initial: 509000), acc('jago', initial: 2000000)]);
+      await open(tester, s, (c) => openTxForm(c, s, type: TxType.transfer));
+      for (final t in ['Tanggal', 'Jumlah', 'Dari', 'Ke', 'Detail']) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      // Tanpa kategori dan tanpa deretan kategori di atas tombol angka.
+      expect(find.text('Kategori'), findsNothing);
+      expect(find.text('Semua'), findsNothing);
+      expect(find.text('Diterima'), findsNothing);
+      expect(find.text(money(509000)), findsOneWidget);
+
+      await ketik(tester, ['5', '0', '000']);
+      await tester.tap(find.text('Dari'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dari akun'), findsOneWidget);
+      // Yang dipilih adalah akun tujuan sekarang: keduanya bertukar.
+      await tester.tap(find.text('JAGO').last);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('JAGO')).dy,
+          lessThan(tester.getTopLeft(find.text('GOPAY')).dy));
+      await tester.tap(find.text('Simpan ${money(50000)}'));
+      await tester.pumpAndSettle();
+      final t = s.transactions.single;
+      expect((t.type, t.accountId, t.toAccountId, t.amount),
+          (TxType.transfer, 'jago', 'gopay', 50000.0));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('form Transfer beda mata uang: Diterima terisi dari kurs, bisa diubah', (tester) async {
+      final s = toko([acc('jago', initial: 5000000), acc('usd', currency: 'USD')]);
+      await open(tester, s, (c) => openTxForm(c, s, type: TxType.transfer));
+      expect(find.text('Diterima'), findsOneWidget);
+      await ketik(tester, ['5', '0', '0', '000']);
+      final kolom = find.byType(TextField);
+      expect(tester.widget<TextField>(kolom).controller!.text,
+          amountToInput(500000 / s.rate('USD'), 'USD'));
+      await tester.enterText(kolom, '29.5');
+      await tester.pump();
+      await tester.tap(find.text('Simpan ${money(500000)}'));
+      await tester.pumpAndSettle();
+      expect(s.transactions.single.toAmount, 29.5);
+      expect(s.balanceOf('usd'), 29.5);
+    });
+
+    testWidgets('halaman Backup: urutannya, dan tidak ada Reset atau teks JSON', (tester) async {
+      final s = toko([acc('a')], [tx('1', TxType.expense, 1000, 'a')]);
+      phone(tester);
+      tester.view.physicalSize = const Size(412, 2400);
+      await tester.pumpWidget(MaterialApp(home: BackupPage(store: s)));
+      await tester.pumpAndSettle();
+      // Satu-satunya tombol hijau penuh.
+      expect(tester.widget<PrimaryButton>(find.byType(PrimaryButton)).label, 'Backup sekarang');
+      const urut = [
+        'Otomatis tiap hari',
+        'Belum terkunci kata sandi',
+        'Backup sekarang',
+        'Simpan ke Google Drive…',
+        'Pulihkan dari file',
+        'Pindah HP',
+        'Ekspor ke Excel',
+        'Impor dari Money Manager',
+        'Salin atau tempel sebagai teks',
+      ];
+      double y(String t) => tester.getTopLeft(find.text(t)).dy;
+      for (var i = 1; i < urut.length; i++) {
+        expect(y(urut[i]), greaterThan(y(urut[i - 1])), reason: urut[i]);
+      }
+      expect(find.text('Reset semua data'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+
+      await tester.tap(find.text('Pindah HP'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MoveSteps), findsOneWidget);
+      expect(find.text(kMoveSteps.first), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ekspor ke Excel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ekspor .xlsx'), findsOneWidget);
+    });
+
+    testWidgets('backup sebagai teks: isinya dibandingkan dulu, lalu dipulihkan', (tester) async {
+      final s = toko([acc('a')], [tx('1', TxType.expense, 1000, 'a')]);
+      final lain = toko([acc('b', initial: 7000)]);
+      // Menulis ke folder Download gagal sampai [bisaSimpan] menyala.
+      var bisaSimpan = false;
+      final tersimpan = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      const native = MethodChannel('infinity/native');
+      messenger.setMockMethodCallHandler(native, (c) async {
+        if (c.method != 'saveDownload') return null;
+        if (bisaSimpan) tersimpan.add((c.arguments as Map)['name'] as String);
+        return bisaSimpan;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(native, null));
+      // Kata sandi backup dibaca dari penyimpanan aman, yang di tes dijawab
+      // mesin Flutter asli di luar jam palsu.
+      Future<void> pulihkan() async {
+        await tester.tap(find.text('Pulihkan').last);
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pumpAndSettle();
+      }
+
+      phone(tester);
+      // Font tes jauh lebih lebar, jadi dialog perbandingannya butuh tinggi.
+      tester.view.physicalSize = const Size(412, 1800);
+      await tester.pumpWidget(MaterialApp(home: BackupTextPage(store: s)));
+      await tester.tap(find.text('Pulihkan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tempel data backup dulu.'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), lain.exportJson());
+      await tester.tap(find.text('Pulihkan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pulihkan backup?'), findsOneWidget);
+      expect(find.textContaining('Data sekarang'), findsOneWidget);
+      await pulihkan();
+      // Data lama tidak bisa disimpan dulu: bertanya, dan Batal tidak
+      // menyentuh apa pun.
+      expect(find.text('Data lama belum tersimpan'), findsOneWidget);
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+      expect(s.accounts.single.id, 'a');
+      expect(s.transactions, hasLength(1));
+
+      bisaSimpan = true;
+      await tester.tap(find.text('Pulihkan'));
+      await tester.pumpAndSettle();
+      await pulihkan();
+      expect(tersimpan.single, startsWith('infinity-sebelum-pulih-'));
+      expect(s.accounts.single.id, 'b');
+      expect(s.balanceOf('b'), 7000);
+      expect(s.transactions, isEmpty);
+    });
+
+    testWidgets('layar PIN: toples Kept dan jawaban Lupa PIN, tanpa jalan pintas', (tester) async {
+      phone(tester);
+      await tester.pumpWidget(const InfinityApp(home: Scaffold(body: m.Text('isi'))));
+      appLock.value = AppLock(pin: '1234', onUnlocked: () => appLock.value = null);
+      await tester.pumpAndSettle();
+      expect(find.byType(KeptLogo), findsOneWidget);
+      expect(find.byIcon(Icons.all_inclusive_rounded), findsNothing);
+      await tester.tap(find.text('Lupa PIN?'));
+      await tester.pumpAndSettle();
+      expect(find.text(kForgotPin), findsOneWidget);
+      expect(find.text('Masukkan PIN'), findsNothing);
+      expect(appLock.value, isNotNull);
+      await tester.ensureVisible(find.text('Kembali ke PIN'));
+      await tester.tap(find.text('Kembali ke PIN'));
+      await tester.pumpAndSettle();
+      expect(find.text('Masukkan PIN'), findsOneWidget);
+      await ketik(tester, ['1', '2', '3', '4']);
+      await tester.pumpAndSettle();
+      expect(appLock.value, isNull);
+      expect(find.text('isi'), findsOneWidget);
+      // Di HP pendek layarnya bisa digulir, tidak meluap.
+      tester.view.physicalSize = const Size(360, 640);
+      appLock.value = AppLock(pin: '1234', onUnlocked: () => appLock.value = null);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Lupa PIN?'));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('panduan awal: saldo diketik di tempat dan langsung jadi saldo awal', (tester) async {
+      final s = storeWith([acc('gopay', type: AccountType.ewallet), acc('jago')]);
+      phone(tester);
+      await tester.pumpWidget(MaterialApp(home: OnboardingPage(store: s, onDone: () {})));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lanjut'));
+      await tester.pumpAndSettle();
+      expect(find.text('Isi akun & saldo'), findsOneWidget);
+      expect(find.text('Total ${money(0)}'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).first, '250000');
+      await tester.pump();
+      expect(find.text('250.000'), findsOneWidget);
+      expect(s.balanceOf('gopay'), 250000);
+      expect(s.settings.balanceSetAt.keys, ['gopay']);
+      // Tombol lanjut di keyboard pindah ke kolom saldo berikutnya.
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pump();
+      final jago = tester.widget<TextField>(find.byType(TextField).last);
+      expect(jago.focusNode!.hasFocus, isTrue);
+      await tester.enterText(find.byType(TextField).last, '2000000');
+      await tester.pump();
+      expect(find.text('Total ${money(2250000)}'), findsOneWidget);
+      // Saldo awal, bukan transaksi: tidak masuk pemasukan bulan ini.
+      expect(s.transactions, isEmpty);
+
+      // Dikosongkan lagi: kembali nol.
+      await tester.enterText(find.byType(TextField).first, '');
+      await tester.pump();
+      expect(s.balanceOf('gopay'), 0);
+
+      // Ketuk nama akunnya: edit akun, dan kolomnya ikut berubah.
+      await tester.tap(find.text('GOPAY'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AccountEditorSheet), findsOneWidget);
+      s.setInitialBalance('gopay', 75000);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('75.000'), findsOneWidget);
+    });
+
+    testWidgets('panduan dibuka lagi: akun yang sudah punya transaksi tidak bisa diketik saldonya', (tester) async {
+      final s = storeWith([
+        acc('gopay', initial: 100000),
+        acc('jago'),
+        acc('cc', type: AccountType.credit, initial: -40000),
+      ], [
+        tx('1', TxType.expense, 30000, 'gopay')
+      ]);
+      phone(tester);
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: SingleChildScrollView(child: StartBalances(store: s)))));
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text(money(70000)), findsOneWidget);
+      expect(find.text(money(-40000)), findsOneWidget);
+      expect(find.text('Total ${money(30000)}'), findsOneWidget);
+    });
+
+    test('saldo awal lewat panduan tidak membuang setelan akun lain', () {
+      const a = Account(
+          id: 'tab',
+          name: 'Dana Darurat',
+          type: AccountType.bank,
+          color: 0xFF000000,
+          currency: 'USD',
+          excludeSafe: true,
+          reserve: 50);
+      final s = storeWith([a]);
+      s.setInitialBalance('tab', 120.5);
+      expect(s.accounts.single.toJson(), {...a.toJson(), 'initialBalance': 120.5});
+      s.setInitialBalance('tidak ada', 5);
+      expect(s.accounts, hasLength(1));
+    });
+
+    test('Bantuan menyebut jumlah backup yang benar, dan punya terjemahan', () {
+      final k = kEnStrings.keys.firstWhere(
+          (k) => k.startsWith('Setiap hari (kalau ada perubahan) Kept menyimpan backup'));
+      expect(k, contains('$kKeepBackups terakhir disimpan'));
+      expect(kEnStrings[k], contains('last $kKeepBackups'));
+      expect(kZhStrings[k], contains('$kKeepBackups 份'));
+      expect(kEnStrings[kForgotPin], isNotNull);
+      for (final step in kMoveSteps) {
+        expect(kEnStrings[step], isNotNull, reason: step);
+      }
+    });
+
+    testWidgets('konfirmasi reset menerima kata yang tampil di layar, juga dalam English', (tester) async {
+      gLang.value = AppLang.en;
+      await tester.pumpWidget(MaterialApp(
+          home: Builder(
+              builder: (c) => Scaffold(
+                  body: TextButton(
+                      onPressed: () => typedConfirmDialog(c,
+                          title: 'Reset semua data?', message: '', confirmLabel: 'Reset'),
+                      child: const m.Text('mulai'))))));
+      await tester.tap(find.text('mulai'));
+      await tester.pumpAndSettle();
+      expect(find.text('Type DELETE to continue:'), findsOneWidget);
+      FilledButton tombol() => tester.widget<FilledButton>(find.byType(FilledButton));
+      expect(tombol().onPressed, isNull);
+      // Dulu yang diterima hanya "HAPUS", walau kolomnya bertuliskan DELETE.
+      await tester.enterText(find.byType(TextField), 'delete');
+      await tester.pump();
+      expect(tombol().onPressed, isNotNull);
+      await tester.enterText(find.byType(TextField), 'delet');
+      await tester.pump();
+      expect(tombol().onPressed, isNull);
     });
   });
 }

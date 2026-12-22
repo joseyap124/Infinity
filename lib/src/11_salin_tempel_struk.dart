@@ -16,7 +16,7 @@ String txShareText(AppStore store, Transaction t) {
         ? '${store.accountName(t.accountId)} → ${store.accountName(t.toAccountId)}'
         : tr('Akun: {0}', [store.accountName(t.accountId)]))
     ..writeln(tr('Kategori: {0}', [store.categoryLabel(t)]))
-    ..write(DateFormat('EEEE, d MMM yyyy · HH:mm', gDateLoc).format(t.date));
+    ..write(dfmt('EEEE, d MMM yyyy · HH:mm').format(t.date));
   if (t.note.isNotEmpty) b.write(tr('\nCatatan: {0}', [t.note]));
   return b.toString();
 }

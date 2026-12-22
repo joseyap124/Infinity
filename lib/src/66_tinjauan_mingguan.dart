@@ -272,11 +272,9 @@ class WeekBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final mx = review.days.fold<double>(0, (a, b) => b > a ? b : a);
     final peak = review.peakDay;
-    final labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-    final short = ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
     return Semantics(
       label: tr('Pengeluaran per hari. Terbesar hari {0}, {1}.',
-          [labels[peak], money(review.days[peak])]),
+          [weekdayName(peak, 'EEEE'), money(review.days[peak])]),
       excludeSemantics: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -311,7 +309,7 @@ class WeekBars extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(names ? labels[i] : short[i],
+                    Text(names ? weekdayName(i) : weekdayInitial(i),
                         style: TextStyle(
                             fontSize: 12,
                             color: i == peak ? C.carbon : C.muted,
@@ -542,9 +540,6 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
           final now = DateTime.now();
           final w = store.weekReview(now);
           if (w == null) return _empty(now);
-          final dayNames = [
-            'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'
-          ];
           final pk = w.peakDay;
           final findings = <Widget>[];
           final rise = w.rise;
@@ -617,8 +612,8 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
                   children: [
                     Text(
                         tr('{0} sampai {1}', [
-                          DateFormat('EEEE d MMM', gDateLoc).format(w.range.start),
-                          DateFormat('EEEE d MMM', gDateLoc).format(w.lastDay)
+                          dfmt('EEEE d MMM').format(w.range.start),
+                          dfmt('EEEE d MMM').format(w.lastDay)
                         ]),
                         style: TextStyle(fontSize: 12.5, color: C.muted)),
                     const SizedBox(height: 2),
@@ -652,7 +647,7 @@ class _WeekReviewPageState extends State<WeekReviewPage> {
                           w.prevTotal > 0
                               ? tr('Minggu sebelumnya {0}. ', [money(w.prevTotal)])
                               : '',
-                          tr(dayNames[pk]),
+                          weekdayName(pk, 'EEEE'),
                           money(w.days[pk]),
                           w.dayCounts[pk]
                         ]),

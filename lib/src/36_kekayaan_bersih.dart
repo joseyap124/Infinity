@@ -87,7 +87,7 @@ class NetWorthCard extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: diff >= 0 ? C.income : C.redDark)),
               TextSpan(
-                  text: ' dari akhir bulan lalu · ',
+                  text: tr(' dari akhir bulan lalu · '),
                   style: TextStyle(color: C.muted)),
               TextSpan(
                   text: signed(yearDiff),
@@ -95,7 +95,7 @@ class NetWorthCard extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: yearDiff >= 0 ? C.income : C.redDark)),
               TextSpan(
-                  text: ' dalam 12 bulan',
+                  text: tr(' dalam 12 bulan'),
                   style: TextStyle(color: C.muted)),
             ]),
             style: const TextStyle(fontSize: 12),
@@ -227,11 +227,11 @@ class _NetWorthPainter extends CustomPainter {
     // Label bulan (huruf pertama), bulan terakhir ditulis lengkap.
     for (var i = 0; i < points.length; i++) {
       final isLast = i == points.length - 1;
-      final text = DateFormat('MMM', gDateLoc)
-          .format(points[i].month);
       final tp = TextPainter(
         text: TextSpan(
-            text: isLast ? text : text.substring(0, 1),
+            text: isLast
+                ? dfmt('MMM').format(points[i].month)
+                : monthInitial(points[i].month),
             style: TextStyle(
                 fontSize: 10,
                 color: label,

@@ -64,8 +64,8 @@ class _PinPadState extends State<PinPad> {
               height: 64,
               child: Center(
                 child: k == '⌫'
-                    ? const Icon(Icons.backspace_outlined,
-                        semanticLabel: 'Hapus')
+                    ? Icon(Icons.backspace_outlined,
+                        semanticLabel: tr('Hapus'))
                     : Text(k,
                         style: const TextStyle(
                             fontSize: 26, fontWeight: FontWeight.w600)),
@@ -90,7 +90,7 @@ class _PinPadState extends State<PinPad> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.all_inclusive_rounded, color: C.accentDark, size: 44),
+          const PinLogo(),
           const SizedBox(height: 12),
           Text(widget.title,
               textAlign: TextAlign.center,
@@ -134,6 +134,25 @@ class _PinPadState extends State<PinPad> {
     );
   }
 }
+
+/// Toples Kept di atas layar PIN. Kanvas logo punya tepi kosong lebar, jadi
+/// bagian atas dan bawahnya dipotong supaya layar PIN tetap muat di HP pendek.
+class PinLogo extends StatelessWidget {
+  const PinLogo({super.key});
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: const Alignment(0, 0.22),
+        heightFactor: 0.62,
+        child: KeptLogo(size: 104, dark: C.isDark),
+      );
+}
+
+/// Jawaban "Lupa PIN", sama di layar PIN dan di Bantuan (v7.11.0). PIN sengaja
+/// tidak punya jalan pintas.
+const String kForgotPin =
+    'Kalau sidik jari atau wajah aktif, buka Kept dengan itu, lalu ganti PIN di Beranda → gerigi → Preferensi → Keamanan.\n\n'
+    'Kalau tidak aktif, PIN tidak bisa dibuka. Jalan satu-satunya: pastikan ada backup di Download/Infinity atau Google Drive, hapus data aplikasi (Info aplikasi → Penyimpanan → Hapus data), lalu pulihkan dari backup itu. Yang dicatat sesudah backup terakhir ikut hilang.';
 
 /// Kunci yang menutup seluruh aplikasi saat kembali dari latar belakang
 /// (v7.8.1). null di [appLock] berarti tidak terkunci.
@@ -216,6 +235,10 @@ class _PinLockScreenState extends State<PinLockScreen> {
   DateTime? _lockedUntil;
   bool _bioAvailable = false;
 
+  /// Penjelasan "Lupa PIN" menggantikan tombol angka di layar yang sama. Bukan
+  /// lembar atau dialog, karena [LockGate] berada di atas Navigator.
+  bool _forgot = false;
+
   @override
   void initState() {
     super.initState();
@@ -239,7 +262,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
     final until = _lockedUntil;
     if (until != null && DateTime.now().isBefore(until)) {
       final sec = until.difference(DateTime.now()).inSeconds + 1;
-      return 'Terlalu banyak salah. Coba lagi dalam $sec detik.';
+      return tr('Terlalu banyak salah. Coba lagi dalam {0} detik.', [sec]);
     }
     if (p == widget.pin) {
       widget.onUnlocked();
@@ -251,8 +274,24 @@ class _PinLockScreenState extends State<PinLockScreen> {
       _lockedUntil = DateTime.now().add(const Duration(seconds: 30));
       return 'Salah 5 kali. Tunggu 30 detik.';
     }
-    return 'PIN salah (${5 - _wrong} kesempatan lagi)';
+    return tr('PIN salah ({0} kesempatan lagi)', [5 - _wrong]);
   }
+
+  Widget _help() => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 340),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const PinLogo(),
+            const SizedBox(height: 12),
+            const Text('Lupa PIN',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            Text(kForgotPin,
+                style: TextStyle(fontSize: 14, height: 1.45, color: C.muted)),
+          ],
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -265,11 +304,14 @@ class _PinLockScreenState extends State<PinLockScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                PinPad(
-                  title: 'Masukkan PIN',
-                  subtitle: 'Kept terkunci',
-                  onComplete: _check,
-                ),
+                if (_forgot)
+                  _help()
+                else
+                  PinPad(
+                    title: 'Masukkan PIN',
+                    subtitle: 'Kept terkunci',
+                    onComplete: _check,
+                  ),
                 if (_bioAvailable) ...[
                   const SizedBox(height: 12),
                   TextButton.icon(
@@ -279,6 +321,12 @@ class _PinLockScreenState extends State<PinLockScreen> {
                         style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ],
+                const SizedBox(height: 20),
+                TextButton(
+                  onPressed: () => setState(() => _forgot = !_forgot),
+                  child: Text(_forgot ? 'Kembali ke PIN' : 'Lupa PIN?',
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                ),
               ],
             ),
           ),
@@ -360,9 +408,18 @@ class SecurityPage extends StatelessWidget {
   const SecurityPage({super.key, required this.store});
   final AppStore store;
 
+  /// Sidik jari yang sudah bisa membuka Kept juga cukup untuk mengganti PIN.
+  /// Dulu selalu diminta PIN lama, jadi yang lupa PIN tetap buntu walau bisa
+  /// masuk dengan sidik jari.
   Future<bool> _verify(BuildContext context) async {
     final pin = store.settings.pin;
     if (pin == null) return true;
+    if (store.settings.biometric &&
+        await Biometric.available() &&
+        await Biometric.authenticate()) {
+      return true;
+    }
+    if (!context.mounted) return false;
     final ok = await Navigator.of(context).push<bool>(
         MaterialPageRoute(builder: (_) => PinVerifyPage(pin: pin)));
     return ok == true;

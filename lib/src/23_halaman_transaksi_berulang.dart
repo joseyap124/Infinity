@@ -127,7 +127,7 @@ class RecurringRowText extends StatelessWidget {
         Text(
             r.active
                 ? tr('Berikutnya {0}', [
-                    DateFormat('EEE, d MMM yyyy', gDateLoc).format(r.nextDate)
+                    dfmt('EEE, d MMM yyyy').format(r.nextDate)
                   ])
                 : 'Dijeda',
             style: TextStyle(fontSize: 13, color: C.muted)),

@@ -205,7 +205,14 @@ extension InsightStore on AppStore {
       final before = DateTimeRange(start: r.start, end: today);
       final hasBefore = r.start.isBefore(today);
       final special = math.min(s.specialBudget, s.globalBudget);
-      parts.add(('Anggaran ${s.budgetPeriod.label.toLowerCase()}', s.globalBudget));
+      parts.add((
+        switch (s.budgetPeriod) {
+          BudgetPeriod.weekly => 'Anggaran mingguan',
+          BudgetPeriod.monthly => 'Anggaran bulanan',
+          BudgetPeriod.yearly => 'Anggaran tahunan',
+        },
+        s.globalBudget
+      ));
       if (special > 0) {
         // Amplop disisihkan dulu. Belanja "di luar jatah" memakai amplop; kalau
         // sudah melebihi amplop, kelebihannya mengurangi sisa seperti belanja biasa.
@@ -530,8 +537,8 @@ extension InsightStore on AppStore {
     final todayKey = DateFormat('yyyy-MM-dd').format(now);
     bool hidden(String id) =>
         insightHidden(settings.dismissedInsights, id, todayKey);
-    final df = DateFormat('d MMM', gDateLoc);
-    final tf = DateFormat('d MMM HH:mm', gDateLoc);
+    final df = dfmt('d MMM');
+    final tf = dfmt('d MMM HH:mm');
 
     // Penyimpanan gagal: paling penting, tampil paling atas.
     if (!lastSaveOk) {
@@ -564,8 +571,13 @@ extension InsightStore on AppStore {
         id: 'bal_${m.accountId}',
         kind: InsightKind.balance,
         title: tr('Saldo {0} beda {1}', [acc.name, money(m.diff.abs(), acc.currency)]),
-        body: 'Menurut notifikasi (${tf.format(m.at)}) ${money(m.reported, acc.currency)}, '
-            'di Kept ${money(m.app, acc.currency)}. Ada transaksi yang belum dicatat?',
+        body: tr(
+            'Menurut notifikasi ({0}) {1}, di Kept {2}. Ada transaksi yang belum dicatat?',
+            [
+              tf.format(m.at),
+              money(m.reported, acc.currency),
+              money(m.app, acc.currency)
+            ]),
         icon: Icons.account_balance_wallet_rounded,
         color: C.amberDark,
         action: 'Samakan',
@@ -588,7 +600,7 @@ extension InsightStore on AppStore {
           id: id,
           kind: InsightKind.recap,
           title:
-              tr('Rekap {0} siap {1}', [DateFormat('MMMM', gDateLoc).format(last), tier?.emoji ?? '📋']),
+              tr('Rekap {0} siap {1}', [dfmt('MMMM').format(last), tier?.emoji ?? '📋']),
           body:
               tr('{0}{1} hal yang bisa diperbaiki bulan ini.', [tier == null ? '' : '${tr(tier.label)}. ', fixes]),
           icon: Icons.fact_check_rounded,
@@ -625,7 +637,7 @@ extension InsightStore on AppStore {
         title: 'Kurs mata uang sudah lama',
         body: stale < 0
             ? 'Kurs belum pernah diperbarui, jadi total saldo akun asing bisa meleset.'
-            : 'Terakhir diperbarui $stale hari lalu. Cek kurs terbaru supaya total saldo akurat.',
+            : tr('Terakhir diperbarui {0} hari lalu. Cek kurs terbaru supaya total saldo akurat.', [stale]),
         icon: Icons.currency_exchange_rounded,
         color: C.amberDark,
         action: 'Perbarui',
@@ -707,7 +719,7 @@ extension InsightStore on AppStore {
         id: id,
         kind: InsightKind.unusual,
         title: tr('{0} lagi tinggi', [shortCategoryName(name)]),
-        body: tr('7 hari terakhir {0}, biasanya ±{1} per minggu ({2}×).', [money(w), money(avg), (w / avg).toStringAsFixed(1)]),
+        body: tr('7 hari terakhir {0}, biasanya ±{1} per minggu ({2}×).', [money(w), money(avg), dec1(w / avg)]),
         icon: Icons.trending_up_rounded,
         color: C.redDark,
         action: 'Lihat',
@@ -813,7 +825,7 @@ class SafeSpendCard extends StatelessWidget {
                           ? 'Ketuk untuk rincian'
                           : tr('Jatah {0}/hari · {1} hari lagi{2}', [money(s.perDay), s.daysLeft, s.spentToday > 0 ? tr(' · keluar hari ini {0}', [money(s.spentToday)]) : '']) +
                               (s.installments > 0
-                                  ? '\n${tr('Sudah dikurangi cicilan {0} ({1})', [money(s.installments), DateFormat('d MMM', gDateLoc).format(s.installmentsOn!)])}'
+                                  ? '\n${tr('Sudah dikurangi cicilan {0} ({1})', [money(s.installments), dfmt('d MMM').format(s.installmentsOn!)])}'
                                   : ''),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
@@ -836,7 +848,7 @@ class SafeSpendSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = store.safeToSpend(DateTime.now());
-    final df = DateFormat('d MMM', gDateLoc);
+    final df = dfmt('d MMM');
     Widget line(String label, double v, {bool bold = false}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
@@ -888,7 +900,7 @@ class SafeSpendSheet extends StatelessWidget {
             ),
           Divider(color: C.line),
           line('Boleh dipakai sampai akhir periode', s.base, bold: true),
-          line('Dibagi ${s.daysLeft} hari (termasuk hari ini)', s.perDay, bold: true),
+          line(tr('Dibagi {0} hari (termasuk hari ini)', [s.daysLeft]), s.perDay, bold: true),
           line('Sudah keluar hari ini', -s.spentToday),
           if (s.outsideToday > 0)
             Padding(
@@ -1034,9 +1046,10 @@ class InsightStrip extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: Text(tr('Samakan saldo {0}?', [acc.name])),
         content: Text(
-            'Kept akan mencatat penyesuaian ${m.diff > 0 ? '+' : '-'}${money(m.diff.abs(), acc.currency)} '
-            'pada waktu notifikasi, supaya saldo saat itu jadi ${money(m.reported, acc.currency)}. '
-            'Kalau selisihnya karena transaksi yang lupa dicatat, lebih baik catat transaksinya saja.'),
+            tr('Kept akan mencatat penyesuaian {0} pada waktu notifikasi, supaya saldo saat itu jadi {1}. Kalau selisihnya karena transaksi yang lupa dicatat, lebih baik catat transaksinya saja.', [
+              '${m.diff > 0 ? '+' : '-'}${money(m.diff.abs(), acc.currency)}',
+              money(m.reported, acc.currency)
+            ])),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),

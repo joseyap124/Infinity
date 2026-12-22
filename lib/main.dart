@@ -24,7 +24,7 @@ import 'dart:typed_data';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show SynchronousFuture, kIsWeb;
 import 'package:flutter/material.dart' hide Text;
 // Text bawaan dipakai lewat m.Text; Text milik app (47_bahasa.dart) menerjemahkan isinya.
 import 'package:flutter/material.dart' as m show Text;
@@ -119,6 +119,7 @@ part 'src/67_logo_gerak.dart';
 part 'src/68_pratinjau_web.dart';
 part 'src/69_transaksi_kategori.dart';
 part 'src/70_dari_notifikasi.dart';
+part 'src/71_teks_flutter.dart';
 // WIDGET-IMPORTS-END
 
 void main() {

@@ -158,7 +158,10 @@ class SpendKindCard extends StatelessWidget {
       if (baseBefore <= 0 || (before[k] ?? 0) <= 0) return '';
       final d = (now[k]! / base * 100) - (before[k]! / baseBefore * 100);
       if (d.abs() < 0.5) return 'sama seperti periode lalu';
-      return '${d > 0 ? 'naik' : 'turun'} ${d.abs().toStringAsFixed(0)} poin dari periode lalu';
+      final p = d.abs().round();
+      return d > 0
+          ? tr('naik {0} poin dari periode lalu', [p])
+          : tr('turun {0} poin dari periode lalu', [p]);
     }
 
     return AppCard(

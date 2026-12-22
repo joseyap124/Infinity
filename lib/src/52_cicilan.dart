@@ -244,8 +244,8 @@ DateTime _nextDayOnOrAfter(int day, DateTime today) {
   return a.isBefore(today) ? at(today.year, today.month + 1) : a;
 }
 
-String _instDate(DateTime d) => DateFormat('d MMM yyyy', gDateLoc).format(d);
-String _instDateShort(DateTime d) => DateFormat('d MMM', gDateLoc).format(d);
+String _instDate(DateTime d) => dfmt('d MMM yyyy').format(d);
+String _instDateShort(DateTime d) => dfmt('d MMM').format(d);
 
 String _daysText(int days) {
   if (days < 0) return tr('lewat {0} hari', [-days]);

@@ -64,6 +64,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
   final _titleCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
   final _titleFocus = FocusNode();
+  final _toFocus = FocusNode();
   bool _catAuto = false; // kategori terisi otomatis dari riwayat catatan
   bool _catManual = false; // kategori dipilih sendiri di form ini
 
@@ -240,6 +241,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
     _titleCtrl.dispose();
     _noteCtrl.dispose();
     _titleFocus.dispose();
+    _toFocus.dispose();
     _noteFocus.dispose();
     for (final s in _splits) {
       s.$2.dispose();
@@ -287,6 +289,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
       if (t == TxType.transfer && _toId == _fromId) {
         _toId = _otherAccount(_fromId);
       }
+      if (t == TxType.transfer) _catPanel = false;
       _toTouched = false;
       _syncToAmount();
     });
@@ -294,11 +297,15 @@ class _TxFormSheetState extends State<TxFormSheet> {
 
   void _selectFrom(String id) {
     final oldCur = _fromCur;
+    final oldFrom = _fromId;
     final value = parseAmount(_amountCtrl.text, decimals: hasDecimals(oldCur));
     setState(() {
       _fromId = id;
       _error = null;
-      if (_type == TxType.transfer && _toId == id) _toId = _otherAccount(id);
+      // Akun yang tadinya tujuan dipilih jadi asal: keduanya bertukar.
+      if (_type == TxType.transfer && _toId == id) {
+        _toId = oldFrom == id ? _otherAccount(id) : oldFrom;
+      }
       if (oldCur != _fromCur) {
         _amountCtrl.text = value > 0 ? amountToInput(value, _fromCur) : '';
       }
@@ -414,7 +421,9 @@ class _TxFormSheetState extends State<TxFormSheet> {
       final cat = p.categoryId;
       if (cat != null && _type == TxType.expense) _categoryId = cat;
       _info =
-          'Terbaca dari struk: ${money(amount, _fromCur)}${merchant != null ? ' · $merchant' : ''}. Cek dulu sebelum simpan.';
+          tr('Terbaca dari struk: {0}. Cek dulu sebelum simpan.', [
+        [money(amount, _fromCur), ?merchant].join(' · ')
+      ]);
     });
   }
 
@@ -438,7 +447,8 @@ class _TxFormSheetState extends State<TxFormSheet> {
       _categoryId = cat;
       _catAuto = true;
       _info =
-          'Kategori ${store.categoryById(cat)?.name ?? ''} dipilih dari kebiasaanmu. Ketuk kategori untuk mengganti.';
+          tr('Kategori {0} dipilih dari kebiasaanmu. Ketuk kategori untuk mengganti.',
+              [shortCategoryName(store.categoryById(cat)?.name ?? '')]);
     });
   }
 
@@ -508,7 +518,9 @@ class _TxFormSheetState extends State<TxFormSheet> {
       if (title != null) _titleCtrl.text = title;
       _error = null;
       _info =
-          'Terisi dari struk: ${money(amount, _fromCur)}${title != null ? ' · $title' : ''}. Cek akun dan kategori sebelum simpan.';
+          tr('Terisi dari struk: {0}. Cek akun dan kategori sebelum simpan.', [
+        [money(amount, _fromCur), ?title].join(' · ')
+      ]);
     });
   }
 
@@ -673,7 +685,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
   String get _heading {
     switch (widget.mode) {
       case FormMode.transaction:
-        return widget.isEditing ? 'Edit transaksi' : 'Catat ${_type.label}';
+        return widget.isEditing ? 'Edit transaksi' : 'Catat transaksi';
       case FormMode.recurring:
         return widget.isEditing ? 'Edit transaksi berulang' : 'Transaksi berulang';
       case FormMode.template:
@@ -732,7 +744,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
     final c = store.categoryById(id);
     if (c == null) return 'Pilih kategori';
     final p = store.categoryById(c.parentId);
-    return p == null ? c.name : '${p.name} › ${c.name}';
+    return p == null ? c.name : '${tr(p.name)} › ${tr(c.name)}';
   }
 
   Widget _splitCard(Color accent) {
@@ -1055,7 +1067,9 @@ class _TxFormSheetState extends State<TxFormSheet> {
         disabledId: to ? _fromId : null,
         accent: _type.color,
         excludeTxId: widget.excludeTxId,
-        title: to ? 'Ke akun' : 'Akun',
+        title: to
+            ? 'Ke akun'
+            : (_type == TxType.transfer ? 'Dari akun' : 'Akun'),
       ),
     );
     if (id == null || !mounted) return;
@@ -1136,39 +1150,6 @@ class _TxFormSheetState extends State<TxFormSheet> {
     });
   }
 
-  /// Keypad angka bisa disembunyikan supaya daftar kategori lega. Pilihannya
-  /// diingat selama app terbuka.
-  static bool _numpadOpen = true;
-
-  Widget _numpadToggle() {
-    final label = _numpadOpen ? 'Sembunyikan angka' : 'Tampilkan angka';
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => setState(() => _numpadOpen = !_numpadOpen),
-        child: SizedBox(
-          height: 32,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                  _numpadOpen
-                      ? Icons.keyboard_arrow_down_rounded
-                      : Icons.keyboard_arrow_up_rounded,
-                  size: 22,
-                  color: C.muted),
-              const SizedBox(width: 4),
-              Text(tr(label), style: TextStyle(fontSize: 12, color: C.muted)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _numpad({double keyHeight = 42, Color? keyColor}) {
     final dec = hasDecimals(_fromCur);
     final keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', dec ? '.' : '000', '0', 'del'];
@@ -1179,7 +1160,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
           padding: const EdgeInsets.symmetric(horizontal: 3),
           child: Semantics(
             button: true,
-            label: isDel ? 'Hapus' : (k == '.' ? 'Koma' : k),
+            label: isDel ? tr('Hapus') : (k == '.' ? tr('Koma') : k),
             excludeSemantics: true,
             child: Material(
               color: keyColor ?? C.bg,
@@ -1226,54 +1207,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
         .inDays;
     if (diff == 0) return 'Hari ini';
     if (diff == 1) return 'Kemarin';
-    return DateFormat('d MMM yyyy', gDateLoc).format(_date);
-  }
-
-  Widget _pill({
-    required Widget leading,
-    required String label,
-    required VoidCallback onTap,
-    bool selected = false,
-    bool disabled = false,
-    Color? accent,
-    bool dropdown = false,
-  }) {
-    final a = accent ?? _type.color;
-    return Opacity(
-      opacity: disabled ? 0.35 : 1,
-      child: Material(
-        color: selected ? a.withValues(alpha: 0.08) : Colors.transparent,
-        shape: StadiumBorder(
-            side: BorderSide(
-                color: selected ? a : C.line, width: selected ? 1.6 : 1)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: disabled ? null : onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                leading,
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: selected ? a : C.carbon)),
-                ),
-                if (dropdown)
-                  Icon(Icons.keyboard_arrow_down_rounded,
-                      size: 18, color: C.muted),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    return dfmt('d MMM yyyy').format(_date);
   }
 
   Widget _accountLeading(String id, {double size = 22}) {
@@ -1282,245 +1216,12 @@ class _TxFormSheetState extends State<TxFormSheet> {
     return CatIcon(icon: a.type.icon, art: a.type.art, color: a.colorValue, size: size);
   }
 
-  Widget _accountRow({required bool to}) {
-    final selected = to ? _toId : _fromId;
-    final disabled = to ? _fromId : null;
-    return SizedBox(
-      height: 38,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: store.accounts.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 8),
-        itemBuilder: (_, i) {
-          final a = store.accounts[i];
-          return _pill(
-            leading: _accountLeading(a.id),
-            label: a.name,
-            selected: a.id == selected,
-            disabled: a.id == disabled,
-            onTap: () => to ? _selectTo(a.id) : _selectFrom(a.id),
-          );
-        },
-      ),
-    );
-  }
-
   /// Induk kategori yang sub-nya sedang terbuka di form (null = tertutup).
   String? _openParent;
 
   /// Panel bawah form (jenis pengeluaran dan pemasukan): false = keypad angka,
   /// true = daftar kategori. Seperti Money Manager, panelnya berganti.
   bool _catPanel = false;
-
-  String _plainName(String raw) =>
-      tr(raw).replaceAll(_emojiRe, '').replaceAll(RegExp(r'\s+'), ' ').trim();
-
-  void _tapParent(TxCategory c) {
-    if (store.childrenOf(c.id).isEmpty) {
-      _chooseCategory1(c.id);
-      setState(() {
-        _openParent = null;
-        _catPanel = false;
-      });
-      return;
-    }
-    HapticFeedback.selectionClick();
-    setState(() => _openParent = _openParent == c.id ? null : c.id);
-  }
-
-  Widget _parentTile(TxCategory c, Color accent, {required bool sel}) {
-    final hasSubs = store.childrenOf(c.id).isNotEmpty;
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: () => _tapParent(c),
-      child: Semantics(
-        button: true,
-        selected: sel,
-        label: c.name,
-        excludeSemantics: true,
-        child: Container(
-          decoration: BoxDecoration(
-            color: sel ? accent.withValues(alpha: 0.08) : null,
-            border: sel ? Border.all(color: accent, width: 1.6) : null,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          padding: const EdgeInsets.fromLTRB(2, 8, 2, 4),
-          // Column langsung di sel grid: terpusat. (Dulu dibungkus Stack yang
-          // menaruh isinya di kiri atas, jadi ikon antar kolom tidak sejajar.)
-          child: Column(
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  CatIcon(
-                      icon: c.iconData,
-                      art: c.art,
-                      color: c.colorValue,
-                      size: 42),
-                  if (hasSubs)
-                    Positioned(
-                      right: -5,
-                      top: -4,
-                      child: Container(
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          color: C.surface,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: C.line),
-                        ),
-                        child: Icon(
-                            _openParent == c.id
-                                ? Icons.expand_less_rounded
-                                : Icons.expand_more_rounded,
-                            size: 14,
-                            color: C.muted),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(shortCategoryName(c.name),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 10.5,
-                      height: 1.15,
-                      fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
-                      color: sel ? accent : C.carbon)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Sub-kategori yang muncul tepat di bawah baris induknya.
-  Widget _subPanel(TxCategory parent, Color accent) {
-    Widget chip(String label, String id) {
-      final sel = id == _categoryId;
-      return InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          _chooseCategory1(id);
-          setState(() {
-            _openParent = null;
-            _catPanel = false;
-          });
-        },
-        child: Semantics(
-          button: true,
-          selected: sel,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: sel ? accent.withValues(alpha: 0.10) : C.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: sel ? Border.all(color: accent, width: 1.6) : null,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
-                          color: sel ? accent : C.carbon)),
-                ),
-                if (sel) ...[
-                  const SizedBox(width: 4),
-                  Icon(Icons.check_rounded, size: 16, color: accent),
-                ],
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(top: 6, bottom: 2),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-          color: C.bg, borderRadius: BorderRadius.circular(14)),
-      child: LayoutBuilder(builder: (context, box) {
-        // Dua kolom sama lebar supaya tepinya rata, bukan chip selebar teks.
-        final w = (box.maxWidth - 6) / 2;
-        return Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            SizedBox(
-                width: w,
-                child: chip(
-                    tr('Umum ({0})', [shortCategoryName(parent.name)]),
-                    parent.id)),
-            for (final sub in store.childrenOf(parent.id))
-              SizedBox(width: w, child: chip(_plainName(sub.name), sub.id)),
-          ],
-        );
-      }),
-    );
-  }
-
-  /// Kategori langsung di form (v5.12): pintasan sering dipakai, lalu semua
-  /// kategori induk dengan sub-kategori yang terbuka di tempat. Tanpa sheet.
-  Widget _categoryArea(Color accent) {
-    final tops = store.topCategories(_type);
-    final selTop = _categoryId == null ? null : store.topCategoryId(_categoryId!);
-    final rows = <Widget>[];
-    for (var i = 0; i < tops.length; i += 4) {
-      final chunk = tops.sublist(i, math.min(i + 4, tops.length));
-      rows.add(GridView.count(
-        crossAxisCount: 4,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
-        childAspectRatio: 0.86,
-        children: [
-          for (final c in chunk) _parentTile(c, accent, sel: c.id == selTop),
-        ],
-      ));
-      for (final c in chunk) {
-        if (c.id == _openParent) rows.add(_subPanel(c, accent));
-      }
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Text(tr('SERING DIPAKAI'),
-                style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                    color: C.muted)),
-            const Spacer(),
-            Text(tr('tahan untuk pin'),
-                style: TextStyle(fontSize: 12, color: C.muted)),
-          ],
-        ),
-        const SizedBox(height: 4),
-        _frequentGrid(accent, limit: 4, withAll: false),
-        const SizedBox(height: 6),
-        Text(tr('SEMUA KATEGORI'),
-            style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
-                color: C.muted)),
-        const SizedBox(height: 4),
-        ...rows,
-      ],
-    );
-  }
 
   /// Nominal yang paling sering dipakai di kategori terpilih (maks. 3, minimal
   /// dua kali dipakai dalam 180 hari terakhir), urut dari yang kecil.
@@ -1668,118 +1369,6 @@ class _TxFormSheetState extends State<TxFormSheet> {
         store.showInFrequent(id);
     }
     setState(() {});
-  }
-
-  Widget _frequentGrid(Color accent, {int? limit, bool withAll = true}) {
-    final ids = limit == null
-        ? store.frequentCategories(_type, ensure: _categoryId)
-        : store.frequentCategories(_type, ensure: _categoryId, limit: limit);
-    final cells = <Widget>[];
-    for (final id in ids) {
-      final c = store.categoryById(id);
-      if (c == null) continue;
-      final sel = id == _categoryId;
-      cells.add(InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () {
-          _chooseCategory1(id);
-          setState(() {
-            _openParent = null;
-            _catPanel = false;
-          });
-        },
-        onLongPress: () => _categoryMenu(id),
-        child: Semantics(
-          button: true,
-          selected: sel,
-          label: c.name,
-          excludeSemantics: true,
-          child: Container(
-            decoration: BoxDecoration(
-              color: sel ? accent.withValues(alpha: 0.08) : null,
-              border: sel ? Border.all(color: accent, width: 1.6) : null,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            padding: const EdgeInsets.fromLTRB(2, 8, 2, 4),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    CatIcon(icon: c.iconData, art: c.art, color: c.colorValue, size: 42),
-                    if (store.isPinned(id))
-                      Positioned(
-                        right: -4,
-                        top: -4,
-                        child: Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                              color: C.surface,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: C.line)),
-                          child: Icon(Icons.push_pin_rounded,
-                              size: 11, color: accent),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(shortCategoryName(c.name),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 10.5,
-                        height: 1.15,
-                        fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
-                        color: sel ? accent : C.carbon)),
-              ],
-            ),
-          ),
-        ),
-      ));
-    }
-    if (withAll) {
-      cells.add(InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: _pickCategory,
-      child: Semantics(
-        button: true,
-        label: 'Semua kategori',
-        excludeSemantics: true,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(2, 8, 2, 4),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              CatIcon(
-                  icon: Icons.apps_rounded,
-                  art: 'other',
-                  color: C.muted,
-                  size: 42),
-              const SizedBox(height: 4),
-              Text('Semua',
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: C.carbon)),
-            ],
-          ),
-        ),
-      ),
-    ));
-    }
-    return GridView.count(
-      crossAxisCount: 4,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      mainAxisSpacing: 4,
-      crossAxisSpacing: 4,
-      childAspectRatio: 0.86,
-      children: cells,
-    );
   }
 
   /// Foto struk (dipakai di layar detail).
@@ -2021,12 +1610,9 @@ class _TxFormSheetState extends State<TxFormSheet> {
     if (widget.isEditing) return 'Simpan perubahan';
     final a = _amount;
     if (a <= 0) return 'Simpan';
-    final m = money(a, _fromCur);
-    return switch (_type) {
-      TxType.expense => 'Simpan $m',
-      TxType.income => 'Simpan pemasukan $m',
-      TxType.transfer => 'Simpan transfer $m',
-    };
+    // Jenisnya sudah terlihat di segmen dan warna tombolnya. "Simpan transfer
+    // Rp 504.990" terlalu panjang untuk setengah lebar layar.
+    return tr('Simpan {0}', [money(a, _fromCur)]);
   }
 
   TextStyle get _fieldValue =>
@@ -2182,15 +1768,24 @@ class _TxFormSheetState extends State<TxFormSheet> {
 
   Widget _fDivider() => Divider(height: 1, thickness: 1, color: C.line);
 
-  /// Bagian atas form (pengeluaran dan pemasukan): jenis, lalu satu kartu
-  /// berlabel: tanggal, jumlah, kategori, akun, dan detail. Pengisiannya lewat
-  /// panel bawah yang berganti. Merah hanya di segmen jenis dan tombol Simpan.
+  /// Bagian atas form: jenis, lalu satu kartu berlabel: tanggal, jumlah,
+  /// kategori, akun, dan detail. Transfer (sejak v7.11.0) memakai kartu yang
+  /// sama dengan Dari dan Ke sebagai ganti kategori dan akun. Pengisiannya
+  /// lewat panel bawah yang berganti. Merah hanya di segmen jenis dan tombol
+  /// Simpan.
   Widget _mmTop(Color accent,
       {required String shown, required bool empty, required String title}) {
     final cid = _categoryId;
     final c = cid == null ? null : store.categoryById(cid);
     final outsideOn = _outsideApplies && _outside;
     final detailEmpty = title.isEmpty && !outsideOn && !_hasDetails;
+    final transfer = _type == TxType.transfer;
+    Widget account(String label, {required bool to}) => _fRow(
+          label: label,
+          value: _accountFieldValue(to ? _toId : _fromId),
+          trailing: Icon(Icons.expand_more_rounded, color: C.muted),
+          onTap: () => _pickAccount(to: to),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2219,7 +1814,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                   key: _amountRowKey,
                   label: 'Jumlah',
                   value: Semantics(
-                    label: 'Nominal $shown',
+                    label: tr('Nominal {0}', [shown]),
                     excludeSemantics: true,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -2258,7 +1853,9 @@ class _TxFormSheetState extends State<TxFormSheet> {
                   onTap: _closeCatPanel,
                 ),
                 _fDivider(),
-                if (_splitting && _canSplit)
+                if (transfer)
+                  account('Dari', to: false)
+                else if (_splitting && _canSplit)
                   Padding(
                     padding: const EdgeInsets.all(10),
                     child: _splitCard(accent),
@@ -2289,12 +1886,14 @@ class _TxFormSheetState extends State<TxFormSheet> {
                     onTap: _toggleCatPanel,
                   ),
                 _fDivider(),
-                _fRow(
-                  label: 'Akun',
-                  value: _accountFieldValue(_fromId),
-                  trailing: Icon(Icons.expand_more_rounded, color: C.muted),
-                  onTap: () => _pickAccount(to: false),
-                ),
+                if (transfer)
+                  account('Ke', to: true)
+                else
+                  account('Akun', to: false),
+                if (_crossCurrency) ...[
+                  _fDivider(),
+                  _receivedRow(),
+                ],
                 _fDivider(),
                 _fRow(
                   label: 'Detail',
@@ -2323,14 +1922,60 @@ class _TxFormSheetState extends State<TxFormSheet> {
     );
   }
 
+  /// Jumlah yang diterima, hanya kalau kedua akun beda mata uang. Diketik
+  /// lewat keyboard HP: tombol angka di bawah tetap untuk baris Jumlah.
+  Widget _receivedRow() {
+    final dec = hasDecimals(_toCur);
+    return _fRow(
+      label: 'Diterima',
+      value: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Text(currencySymbol(_toCur),
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: C.muted)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: TextField(
+                  controller: _toAmountCtrl,
+                  focusNode: _toFocus,
+                  keyboardType: TextInputType.numberWithOptions(decimal: dec),
+                  inputFormatters: [AmountFormatter(decimals: dec)],
+                  onChanged: (_) => setState(() {
+                    _toTouched = true;
+                    _error = null;
+                  }),
+                  style: _fieldValue,
+                  decoration: const InputDecoration.collapsed(hintText: '0'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text('Otomatis dari kurs, ubah kalau beda.',
+              style: TextStyle(fontSize: 12, color: C.muted)),
+        ],
+      ),
+      trailing: Icon(Icons.edit_outlined, size: 20, color: C.muted),
+      onTap: _toFocus.requestFocus,
+    );
+  }
+
   /// Panel bawah: keypad angka, atau daftar kategori bila baris Kategori aktif.
   /// Panel keypad setinggi isinya (deretan kategori + keypad, ditambah chip
   /// nominal kalau fiturnya menyala) dan tingginya tetap selama mengetik, jadi
   /// form tidak bergeser. Panel kategori minimal setinggi panel keypad.
   Widget _mmPanel(Color accent, double height) {
-    final chips = store.feature('nominal');
+    // Transfer tidak punya kategori, jadi panelnya hanya tombol angka.
+    final strip = _type != TxType.transfer;
+    final chips = strip && store.feature('nominal');
     final keyH = height < 300 ? 42.0 : 48.0;
-    final keypadH = amountPanelHeight(keyH: keyH, chips: chips);
+    final keypadH = amountPanelHeight(keyH: keyH, chips: chips, strip: strip);
     final h = _catPanel ? math.max(height, keypadH) : keypadH;
     return Container(
       height: h,
@@ -2341,7 +1986,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
       ),
       child: _catPanel
           ? _categoryPanelBody(accent)
-          : _amountPanelBody(accent, chips: chips, keyH: keyH),
+          : _amountPanelBody(accent, chips: chips, strip: strip, keyH: keyH),
     );
   }
 
@@ -2349,7 +1994,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
   /// nominal yang biasa dipakai (fitur "Nominal biasa", mati bawaannya) ada di
   /// ruang paling atas, hanya saat nominal masih kosong.
   Widget _amountPanelBody(Color accent,
-      {required bool chips, required double keyH}) {
+      {required bool chips, required bool strip, required double keyH}) {
     final showChips = chips &&
         _amountCtrl.text.isEmpty &&
         !widget.isEditing &&
@@ -2364,8 +2009,10 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 alignment: Alignment.centerLeft,
                 child: _usualAmountChips(accent)),
           const Spacer(),
-          _categoryStrip(accent),
-          const SizedBox(height: 8),
+          if (strip) ...[
+            _categoryStrip(accent),
+            const SizedBox(height: 8),
+          ],
           _numpad(keyHeight: keyH, keyColor: C.surface),
         ],
       ),
@@ -2432,7 +2079,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
       if (c == null) continue;
       cells.add(cell(
         label: shortCategoryName(c.name),
-        semantics: c.name,
+        semantics: tr(c.name),
         sel: id == _categoryId,
         onTap: () => _chooseCategory1(id),
         onLongPress: () => _categoryMenu(id),
@@ -2487,7 +2134,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
       return Semantics(
         button: true,
         selected: sel,
-        label: c.name,
+        label: tr(c.name),
         excludeSemantics: true,
         child: Material(
           color: sel ? C.surface : Colors.transparent,
@@ -2529,7 +2176,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
         child: Semantics(
           button: true,
           selected: sel,
-          label: c.name,
+          label: tr(c.name),
           excludeSemantics: true,
           child: Material(
             color: sel ? accent.withValues(alpha: 0.10) : Colors.transparent,
@@ -2603,7 +2250,6 @@ class _TxFormSheetState extends State<TxFormSheet> {
   }
 
   Widget _buildOnePage(BuildContext context) {
-    final isTransfer = _type == TxType.transfer;
     // Sorotan form mengikuti warna jenis (pengeluaran merah, pemasukan hijau,
     // transfer biru). Dicoba memakai aksen tema, tapi pengeluaran hijau terasa salah.
     final accent = _type.color;
@@ -2612,168 +2258,9 @@ class _TxFormSheetState extends State<TxFormSheet> {
     final empty = raw.isEmpty;
     final shown = empty ? '0' : (dec ? raw.replaceAll('.', ',') : raw);
     final title = _titleCtrl.text.trim();
-    final mm = !isTransfer;
     final funds = _shownFunds;
     final panelH =
         (MediaQuery.of(context).size.height * 0.36).clamp(280.0, 340.0).toDouble();
-
-    final Widget top = mm
-        ? _mmTop(accent, shown: shown, empty: empty, title: title)
-        : Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Segmented<TxType>(
-          values: const [TxType.expense, TxType.income, TxType.transfer],
-          selected: _type,
-          labelOf: (t) => t.label,
-          colorOf: (t) => t.color,
-          dense: true,
-          onChanged: _changeType,
-        ),
-        const SizedBox(height: 10),
-        // Nominal besar (diisi lewat tombol angka di bawah).
-        Row(
-          children: [
-            const SizedBox(width: 44),
-            Expanded(
-              child: Semantics(
-                label: 'Nominal $shown',
-                excludeSemantics: true,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(currencySymbol(_fromCur),
-                          style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: C.muted)),
-                      const SizedBox(width: 6),
-                      Text(shown,
-                          style: TextStyle(
-                              fontSize: 40,
-                              fontWeight: FontWeight.w700,
-                              color: empty ? C.muted.withValues(alpha: 0.45) : C.carbon)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: tr('Kalkulator'),
-              onPressed: _openCalculator,
-              icon: Icon(Icons.calculate_rounded, color: accent),
-            ),
-          ],
-        ),
-        InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: () => _openDetails(focusTitle: true),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-            child: Text(title.isEmpty ? '+ Tambah judul atau catatan' : title,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: title.isEmpty ? FontWeight.w500 : FontWeight.w600,
-                    color: title.isEmpty ? C.muted : C.carbon)),
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (!isTransfer && _amountCtrl.text.isEmpty && !widget.isEditing)
-          _usualAmountChips(accent),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (!isTransfer)
-              _pill(
-                leading: _accountLeading(_fromId, size: 22),
-                label: store.accountName(_fromId),
-                dropdown: true,
-                onTap: () => _pickAccount(to: false),
-              ),
-            _pill(
-              leading: ArtIcon(Icons.calendar_month_rounded,
-                  color: accent, size: 16),
-              label: _dateLabel(),
-              dropdown: true,
-              onTap: _pickDate,
-            ),
-            _pill(
-              leading: Icon(
-                  _hasDetails ? Icons.edit_note_rounded : Icons.add_rounded,
-                  size: 18,
-                  color: _hasDetails ? accent : C.muted),
-              label: _hasDetails ? 'Detail terisi' : 'Catatan',
-              selected: _hasDetails,
-              onTap: _openDetails,
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (isTransfer) ...[
-          Text('DARI AKUN',
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
-                  color: C.muted)),
-          const SizedBox(height: 6),
-          _accountRow(to: false),
-          const SizedBox(height: 10),
-          Text('KE AKUN',
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
-                  color: C.muted)),
-          const SizedBox(height: 6),
-          _accountRow(to: true),
-          if (_crossCurrency) ...[
-            const SizedBox(height: 6),
-            FormRow(
-              label: 'Diterima',
-              accent: accent,
-              child: TextField(
-                controller: _toAmountCtrl,
-                keyboardType:
-                    TextInputType.numberWithOptions(decimal: hasDecimals(_toCur)),
-                inputFormatters: [AmountFormatter(decimals: hasDecimals(_toCur))],
-                onChanged: (_) => setState(() {
-                  _toTouched = true;
-                  _error = null;
-                }),
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: Text(currencySymbol(_toCur),
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
-                  ),
-                  prefixIconConstraints:
-                      const BoxConstraints(minWidth: 0, minHeight: 0),
-                  helperText: tr('Otomatis dari kurs, ubah kalau beda.'),
-                ),
-              ),
-            ),
-          ],
-        ] else if (_splitting && _canSplit)
-          _splitCard(accent)
-        else
-          _categoryArea(accent),
-        const SizedBox(height: 6),
-      ],
-    );
 
     return _accentTheme(
       accent,
@@ -2824,10 +2311,11 @@ class _TxFormSheetState extends State<TxFormSheet> {
                   Flexible(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: top,
+                      child: _mmTop(accent,
+                          shown: shown, empty: empty, title: title),
                     ),
                   ),
-                  if (mm) _mmPanel(accent, panelH),
+                  _mmPanel(accent, panelH),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(17, 8, 17, 14),
                     child: Column(
@@ -2859,11 +2347,6 @@ class _TxFormSheetState extends State<TxFormSheet> {
                               onFix: () => _fixFunds(funds.account),
                             ),
                           ),
-                        if (!mm) ...[
-                          _numpadToggle(),
-                          if (_numpadOpen) _numpad(),
-                          const SizedBox(height: 8),
-                        ],
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 3),
                           child: Row(
@@ -3015,7 +2498,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 accent: accent,
                 onTap: _pickDate,
                 child: FormValue(
-                    DateFormat('EEE, dd/MM/yyyy', gDateLoc).format(_date)),
+                    dfmt('EEE, dd/MM/yyyy').format(_date)),
               ),
             FormRow(
               label: 'Jumlah',
@@ -3575,8 +3058,13 @@ const double kCatStripCellH = 40;
 /// Tinggi panel keypad form Catat: keypad 4 baris (jarak 6), deretan kategori
 /// 2 baris (jarak 6) + 8 ke keypad, padding 10 atas-bawah, dan 52 untuk chip
 /// nominal kalau fitur "Nominal biasa" menyala. Tetap selama mengetik.
-double amountPanelHeight({required double keyH, required bool chips}) =>
-    (4 * keyH + 18) + (2 * kCatStripCellH + 6 + 8) + 20 + (chips ? 52 : 0);
+/// [strip] mati untuk transfer, yang tidak punya kategori.
+double amountPanelHeight(
+        {required double keyH, required bool chips, bool strip = true}) =>
+    (4 * keyH + 18) +
+    (strip ? 2 * kCatStripCellH + 6 + 8 : 0) +
+    20 +
+    (chips ? 52 : 0);
 
 /// Grup yang sub-nya tampil di kolom kanan panel kategori (v7.1.0): grup yang
 /// terakhir diketuk; kalau belum ada, grup kategori yang sedang terpilih;
@@ -3779,7 +3267,9 @@ class _CategoryPanelState extends State<CategoryPanel> {
               padding: EdgeInsets.zero,
               children: [
                 _subTile(
-                    parent == null ? 'Umum' : 'Umum (${parent.name})',
+                    parent == null
+                        ? 'Umum'
+                        : tr('Umum ({0})', [shortCategoryName(parent.name)]),
                     open,
                     widget.selectedId == open),
                 for (final s in subs)

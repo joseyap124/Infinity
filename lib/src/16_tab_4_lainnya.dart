@@ -88,7 +88,7 @@ class MoreTab extends StatelessWidget {
                       Text(
                           s.lastAutoBackup == null
                               ? 'Belum pernah backup'
-                              : tr('Backup terakhir {0}', [DateFormat('d MMM, HH.mm', gDateLoc).format(s.lastAutoBackup!)]),
+                              : tr('Backup terakhir {0}', [dfmt('d MMM, HH.mm').format(s.lastAutoBackup!)]),
                           style: TextStyle(fontSize: 12, color: C.muted)),
                     ],
                   ),
@@ -199,7 +199,7 @@ class MoreTab extends StatelessWidget {
                     title: 'Laporan error',
                     subtitle: ErrorLog.count() == 0
                         ? 'Tidak ada error tercatat'
-                        : '${ErrorLog.count()} error tercatat',
+                        : tr('{0} error tercatat', [ErrorLog.count()]),
                     onTap: () => _push(context, const ErrorLogPage())),
               ],
             ),
@@ -218,8 +218,7 @@ class MoreTab extends StatelessWidget {
           Center(
             child: Column(
               children: [
-                Icon(Icons.all_inclusive_rounded, color: C.muted),
-                SizedBox(height: 4),
+                KeptLogo(size: 48, dark: C.isDark),
                 Text(tr('Kept v{0} · data tersimpan di perangkat ini', [kAppVersion]),
                     style: TextStyle(fontSize: 12, color: C.muted)),
               ],

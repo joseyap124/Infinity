@@ -29,11 +29,11 @@ bool sameDay(DateTime a, DateTime b) =>
 
 String dayLabel(DateTime day) {
   final now = DateTime.now();
-  if (sameDay(day, now)) return 'Hari ini';
+  if (sameDay(day, now)) return tr('Hari ini');
   if (sameDay(day, DateTime(now.year, now.month, now.day - 1))) {
-    return 'Kemarin';
+    return tr('Kemarin');
   }
-  return DateFormat('EEEE, d MMM yyyy', gDateLoc).format(day);
+  return dfmt('EEEE, d MMM yyyy').format(day);
 }
 
 DateTime nextDueDate(int dueDay, DateTime now) {
@@ -91,9 +91,9 @@ String budgetPeriodText(BudgetPeriod period, DateTime now) {
     case BudgetPeriod.weekly:
       final r = period.range(now);
       final last = r.end.subtract(const Duration(days: 1));
-      return '${DateFormat('d MMM', gDateLoc).format(r.start)} - ${DateFormat('d MMM yyyy', gDateLoc).format(last)}';
+      return '${dfmt('d MMM').format(r.start)} - ${dfmt('d MMM yyyy').format(last)}';
     case BudgetPeriod.monthly:
-      return DateFormat('MMMM yyyy', gDateLoc).format(periodLabelOf(now));
+      return dfmt('MMMM yyyy').format(periodLabelOf(now));
     case BudgetPeriod.yearly:
       return tr('Tahun {0}', [now.year]);
   }
@@ -121,11 +121,11 @@ String periodNavText(BudgetPeriod mode, DateTime anchor) {
   switch (mode) {
     case BudgetPeriod.weekly:
       final last = r.end.subtract(const Duration(days: 1));
-      return '${DateFormat('d MMM', gDateLoc).format(r.start)} - ${DateFormat('d MMM yyyy', gDateLoc).format(last)}';
+      return '${dfmt('d MMM').format(r.start)} - ${dfmt('d MMM yyyy').format(last)}';
     case BudgetPeriod.monthly:
       final l = periodLabelOf(anchor);
       final span = periodSpanText(l);
-      return '${DateFormat('MMMM yyyy', gDateLoc).format(l)}${span.isEmpty ? '' : ' ($span)'}';
+      return '${dfmt('MMMM yyyy').format(l)}${span.isEmpty ? '' : ' ($span)'}';
     case BudgetPeriod.yearly:
       return '${r.start.year}';
   }
@@ -136,5 +136,5 @@ String periodSpanText(DateTime label) {
   if (gPeriodStartDay <= 1) return '';
   final r = periodRange(label);
   final last = r.end.subtract(const Duration(days: 1));
-  return '${DateFormat('d MMM', gDateLoc).format(r.start)} - ${DateFormat('d MMM', gDateLoc).format(last)}';
+  return '${dfmt('d MMM').format(r.start)} - ${dfmt('d MMM').format(last)}';
 }

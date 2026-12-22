@@ -112,7 +112,7 @@ class _DataLockedScreenState extends State<DataLockedScreen> {
             ],
             if (DataFile.lastFailure.isNotEmpty) ...[
               const SizedBox(height: 14),
-              SelectableText('Kode: ${DataFile.lastFailure}',
+              SelectableText(tr('Kode: {0}', [DataFile.lastFailure]),
                   style: TextStyle(fontSize: 12, height: 1.35, color: C.muted)),
             ],
             const SizedBox(height: 24),

@@ -9,9 +9,9 @@ part of '../main.dart';
 String agoLabel(DateTime at, DateTime now) {
   final d = now.difference(at);
   if (d.inMinutes < 1) return 'baru saja';
-  if (d.inMinutes < 60) return '${d.inMinutes} menit lalu';
-  if (d.inHours < 24) return '${d.inHours} jam lalu';
-  return '${d.inDays} hari lalu';
+  if (d.inMinutes < 60) return tr('{0} menit lalu', [d.inMinutes]);
+  if (d.inHours < 24) return tr('{0} jam lalu', [d.inHours]);
+  return tr('{0} hari lalu', [d.inDays]);
 }
 
 enum BackupLevel {
@@ -159,17 +159,19 @@ class _BackupHealthCardState extends State<BackupHealthCard> {
           final last = st.lastLocal;
           title = last == null
               ? 'Belum ada backup'
-              : 'Backup terakhir ${now.difference(last).inDays} hari lalu';
+              : tr('Backup terakhir {0} hari lalu',
+                  [now.difference(last).inDays]);
           body = last == null
               ? 'Data hanya ada di HP ini. Simpan backup supaya aman kalau terjadi sesuatu.'
               : st.newTx > 0
-                  ? 'Ada ${st.newTx} transaksi baru sejak itu.'
+                  ? tr('Ada {0} transaksi baru sejak itu.', [st.newTx])
                   : 'Ada perubahan data sejak itu.';
         } else {
           final d = st.lastDrive;
           title = d == null
               ? 'Belum ada salinan di luar HP'
-              : 'Salinan di luar HP ${now.difference(d).inDays} hari lalu';
+              : tr('Salinan di luar HP {0} hari lalu',
+                  [now.difference(d).inDays]);
           body = d == null
               ? 'Backup otomatis ada, tapi hanya di HP ini. Kalau HP hilang, data ikut hilang.'
               : 'Kalau HP hilang atau rusak, data hanya kembali dari salinan di luar HP.';

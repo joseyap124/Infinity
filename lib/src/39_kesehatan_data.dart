@@ -57,7 +57,7 @@ extension DataHealth on AppStore {
     if (lostCat.isNotEmpty) {
       out.add(HealthIssue(
         HealthLevel.warn,
-        '${lostCat.length} transaksi kategorinya sudah dihapus',
+        tr('{0} transaksi kategorinya sudah dihapus', [lostCat.length]),
         'Transaksi ini tidak masuk statistik kategori mana pun.',
         fixLabel: 'Pindah ke kategori lain-lain',
         fix: () => _reassignLostCategories(),
@@ -70,7 +70,7 @@ extension DataHealth on AppStore {
     if (dups.isNotEmpty) {
       out.add(HealthIssue(
         HealthLevel.warn,
-        '${dups.length} kemungkinan transaksi dobel',
+        tr('{0} kemungkinan transaksi dobel', [dups.length]),
         'Tipe, akun, nominal, dan catatan sama dalam selang 2 menit. Cek di Riwayat; kalau memang dobel, hapus salah satunya.',
         items: [for (final (_, b) in dups.take(5)) b],
       ));
@@ -83,7 +83,7 @@ extension DataHealth on AppStore {
       if (bal < -0.5) {
         out.add(HealthIssue(
           HealthLevel.warn,
-          'Saldo ${a.name} minus ${money(-bal, a.currency)}',
+          tr('Saldo {0} minus {1}', [a.name, money(-bal, a.currency)]),
           'Kemungkinan ada pemasukan yang belum dicatat, atau saldo awal kurang. Samakan lewat edit akun kalau perlu.',
         ));
       }
@@ -96,7 +96,8 @@ extension DataHealth on AppStore {
     if (future.isNotEmpty) {
       out.add(HealthIssue(
         HealthLevel.info,
-        '${future.length} transaksi bertanggal lebih dari sebulan ke depan',
+        tr('{0} transaksi bertanggal lebih dari sebulan ke depan',
+            [future.length]),
         'Mungkin salah pilih tahun/bulan saat mencatat.',
         items: future.take(5).toList(),
       ));
@@ -110,7 +111,8 @@ extension DataHealth on AppStore {
         HealthLevel.warn,
         last == null
             ? 'Belum pernah backup'
-            : 'Backup terakhir ${now.difference(last).inDays} hari lalu',
+            : tr('Backup terakhir {0} hari lalu',
+                [now.difference(last).inDays]),
         'Buka Backup & Pulihkan lalu ketuk Backup sekarang. Simpan juga salinannya ke Google Drive.',
       ));
     }
@@ -122,8 +124,9 @@ extension DataHealth on AppStore {
         HealthLevel.info,
         drive == null
             ? 'Belum pernah simpan backup ke Google Drive'
-            : 'Simpan ke Google Drive terakhir ${now.difference(drive).inDays} hari lalu',
-        'Backup di Download/Infinity ikut hilang kalau HP hilang atau rusak. Buka Backup & Pulihkan lalu Simpan backup ke Drive.',
+            : tr('Simpan ke Google Drive terakhir {0} hari lalu',
+                [now.difference(drive).inDays]),
+        'Backup di Download/Infinity ikut hilang kalau HP hilang atau rusak. Buka Backup & Pulihkan lalu ketuk "Simpan ke Google Drive…".',
       ));
     }
 
@@ -131,16 +134,18 @@ extension DataHealth on AppStore {
     if (settings.droppedCaptures > 0) {
       out.add(HealthIssue(
         HealthLevel.warn,
-        '${settings.droppedCaptures} notifikasi lama terbuang',
-        'Antrean "Perlu dicek" sempat penuh ($kMaxPendingCaptures). Cocokkan saldo dengan aplikasi bank kalau ada yang terlewat.',
+        tr('{0} notifikasi lama terbuang', [settings.droppedCaptures]),
+        tr('Antrean Dari Notifikasi sempat penuh ({0}). Cocokkan saldo dengan aplikasi bank kalau ada yang terlewat.',
+            [kMaxPendingCaptures]),
         fixLabel: 'Sudah dicek',
         fix: () => updateSettings((x) => x.droppedCaptures = 0),
       ));
     } else if (pendingCaptures.length >= kMaxPendingCaptures - 60) {
       out.add(HealthIssue(
         HealthLevel.warn,
-        '${pendingCaptures.length} notifikasi menunggu dicek',
-        'Batasnya $kMaxPendingCaptures; kalau lewat, yang paling lama terbuang.',
+        tr('{0} notifikasi menunggu dicek', [pendingCaptures.length]),
+        tr('Batasnya {0}; kalau lewat, yang paling lama terbuang.',
+            [kMaxPendingCaptures]),
       ));
     }
 
@@ -222,8 +227,14 @@ class DataHealthPage extends StatelessWidget {
                               style: const TextStyle(
                                   fontWeight: FontWeight.w700, fontSize: 16)),
                           Text(
-                              '${store.transactions.length} transaksi · ${store.accounts.length} akun'
-                              '${oldest == null ? '' : ' · sejak ${DateFormat('MMM yyyy', gDateLoc).format(oldest)}'}',
+                              [
+                                tr('{0} transaksi',
+                                    [store.transactions.length]),
+                                tr('{0} akun', [store.accounts.length]),
+                                if (oldest != null)
+                                  tr('sejak {0}',
+                                      [dfmt('MMM yyyy').format(oldest)]),
+                              ].join(' · '),
                               style: TextStyle(fontSize: 12.5, color: C.muted)),
                         ],
                       ),
@@ -263,7 +274,7 @@ class DataHealthPage extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
-                                '• ${DateFormat('d MMM yyyy HH:mm', gDateLoc).format(t.date)} · ${t.title} · ${money(t.amount, store.currencyOf(t.accountId))}',
+                                '• ${dfmt('d MMM yyyy HH:mm').format(t.date)} · ${t.title} · ${money(t.amount, store.currencyOf(t.accountId))}',
                                 style: const TextStyle(fontSize: 12)),
                           ),
                         if (i.fix != null) ...[

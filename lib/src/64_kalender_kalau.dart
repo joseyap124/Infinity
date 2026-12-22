@@ -242,7 +242,7 @@ class _SpendCalendarState extends State<SpendCalendar> {
                     Expanded(
                       child: Center(
                         child: Text(
-                            DateFormat('E', gDateLoc)
+                            dfmt('E')
                                 .format(DateTime(2024, 1, 1 + i)),
                             style: TextStyle(
                                 fontSize: 11,
@@ -291,7 +291,7 @@ class _SpendCalendarState extends State<SpendCalendar> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(DateFormat('EEEE, d MMM', gDateLoc).format(sel),
+                    child: Text(dfmt('EEEE, d MMM').format(sel),
                         style: const TextStyle(
                             fontWeight: FontWeight.w600, fontSize: 14)),
                   ),
@@ -345,7 +345,7 @@ class _SpendCalendarState extends State<SpendCalendar> {
                   tr('Paling boros'),
                   worstDay == null
                       ? '-'
-                      : DateFormat('E d MMM', gDateLoc).format(worstDay),
+                      : dfmt('E d MMM').format(worstDay),
                   C.redDark),
               stat(
                   ref.fromBudget
@@ -417,7 +417,7 @@ class _WhatIfPageState extends State<WhatIfPage> {
   String _monthText(int n) {
     if (n > 600) return tr('lebih dari 50 tahun');
     final now = DateTime.now();
-    return DateFormat('MMM yyyy', gDateLoc)
+    return dfmt('MMM yyyy')
         .format(DateTime(now.year, now.month + n));
   }
 

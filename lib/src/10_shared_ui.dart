@@ -49,7 +49,8 @@ Future<bool> confirmDialog(
   return r ?? false;
 }
 
-/// Konfirmasi berbahaya: tombol baru aktif setelah user mengetik [word].
+/// Konfirmasi berbahaya: tombol baru aktif setelah user mengetik [word], atau
+/// terjemahannya, yaitu kata yang tampil di layar.
 Future<bool> typedConfirmDialog(
   BuildContext context, {
   required String title,
@@ -58,11 +59,15 @@ Future<bool> typedConfirmDialog(
   String confirmLabel = 'Hapus',
 }) async {
   final ctrl = TextEditingController();
+  final shown = tr(word);
+  // Dipecah di {0} supaya katanya bisa berwarna di ketiga bahasa.
+  final ask = tr('Ketik {0} untuk melanjutkan:').split('{0}');
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setLocal) {
-        final ok = ctrl.text.trim().toUpperCase() == word;
+        final typed = ctrl.text.trim().toUpperCase();
+        final ok = typed == word || typed == shown.toUpperCase();
         return AlertDialog(
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -75,12 +80,12 @@ Future<bool> typedConfirmDialog(
               Text(message),
               const SizedBox(height: 14),
               Text.rich(TextSpan(children: [
-                const TextSpan(text: 'Ketik '),
+                TextSpan(text: ask.first),
                 TextSpan(
-                    text: word,
+                    text: shown,
                     style: TextStyle(
                         fontWeight: FontWeight.w700, color: C.redDark)),
-                const TextSpan(text: ' untuk melanjutkan:'),
+                TextSpan(text: ask.last),
               ])),
               const SizedBox(height: 8),
               TextField(
@@ -113,7 +118,7 @@ Future<bool> typedConfirmDialog(
   return r ?? false;
 }
 
-/// Reset total: dipakai dari Pengaturan dan dari Backup.
+/// Reset total, dari Pengaturan.
 Future<void> confirmResetAll(BuildContext context, AppStore store) async {
   final ok = await typedConfirmDialog(context,
       title: 'Reset semua data?',

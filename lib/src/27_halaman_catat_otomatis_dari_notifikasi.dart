@@ -162,7 +162,7 @@ class _AutoCapturePageState extends State<AutoCapturePage>
   String _healthLine(Object? ms, Object? pkg) {
     final v = ms is num ? ms.toInt() : 0;
     if (v == 0) return 'Belum ada';
-    final when = DateFormat('d MMM HH:mm').format(DateTime.fromMillisecondsSinceEpoch(v));
+    final when = dfmt('d MMM HH:mm').format(DateTime.fromMillisecondsSinceEpoch(v));
     final p = '${pkg ?? ''}';
     return p.isEmpty ? when : '${appLabelForPackage(p)} ($p), $when';
   }

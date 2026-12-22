@@ -154,7 +154,7 @@ class _YearRecapPageState extends State<YearRecapPage> {
     String m(double v) => hide ? '••••' : money(v);
     final monthNames = [
       for (var i = 1; i <= 12; i++)
-        DateFormat('MMMM', gDateLoc).format(DateTime(_year, i))
+        dfmt('MMMM').format(DateTime(_year, i))
     ];
     int? maxMonth, minMonth;
     for (var i = 0; i < 12; i++) {
@@ -209,7 +209,7 @@ class _YearRecapPageState extends State<YearRecapPage> {
         );
 
     return Scaffold(
-      appBar: pageBar('Rekap $_year'),
+      appBar: pageBar(tr('Rekap {0}', [_year])),
       body: ListView(
         padding: pagePad(context, 32),
         children: [
@@ -266,7 +266,11 @@ class _YearRecapPageState extends State<YearRecapPage> {
                   const SectionTitle('Ringkasan'),
                   const SizedBox(height: 4),
                   line('Jumlah transaksi', '${r.txCount}'),
-                  line(r.days < 365 ? 'Rata-rata keluar per hari (${r.days} hari)' : 'Rata-rata keluar per hari', m(r.expense / r.days)),
+                  line(
+                      r.days < 365
+                          ? tr('Rata-rata keluar per hari ({0} hari)', [r.days])
+                          : 'Rata-rata keluar per hari',
+                      m(r.expense / r.days)),
                   if (maxMonth != null)
                     line('Bulan paling boros',
                         '${monthNames[maxMonth]} · ${m(r.monthlyExpense[maxMonth])}',
@@ -300,7 +304,7 @@ class _YearRecapPageState extends State<YearRecapPage> {
                   const SizedBox(height: 12),
                   TrendChart(buckets: [
                     for (var i = 0; i < 12; i++)
-                      TrendBucket(monthNames[i].substring(0, 1),
+                      TrendBucket(monthInitial(DateTime(_year, i + 1)),
                           r.monthlyIncome[i], r.monthlyExpense[i]),
                   ]),
                 ],

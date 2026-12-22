@@ -52,7 +52,7 @@ bool hasDecimals(String currency) =>
     currency != 'IDR' && currency != 'JPY' && currency != 'TWD';
 
 final NumberFormat _plain = NumberFormat.decimalPattern('id_ID');
-final NumberFormat _compact = NumberFormat.compact(locale: 'id_ID');
+final Map<String, NumberFormat> _compact = {};
 final Map<String, NumberFormat> _moneyFormats = {};
 
 /// Format uang: Rp 1.250.000 / US$ 12,50 (minus di depan simbol).
@@ -69,7 +69,9 @@ String money(double v, [String currency = 'IDR']) {
   return (v < 0 && s != f.format(0)) ? '-$s' : s;
 }
 
-String compactMoney(double v) => _compact.format(v);
+/// Nominal singkat: "55 rb", "1,2 jt"; English "55K", 中文 "5.5万".
+String compactMoney(double v) =>
+    (_compact[gDateLoc] ??= NumberFormat.compact(locale: gDateLoc)).format(v);
 
 /// Teks input -> angka. Mode desimal memakai '.' atau ',' sebagai pemisah.
 double parseAmount(String text, {bool decimals = false}) {
@@ -79,6 +81,13 @@ double parseAmount(String text, {bool decimals = false}) {
   final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
   if (digits.isEmpty) return 0;
   return double.tryParse(digits) ?? 0;
+}
+
+/// Satu angka di belakang koma, mis. untuk persen: "93,5" dalam bahasa
+/// Indonesia, "93.5" dalam English dan 中文.
+String dec1(double v) {
+  final s = v.toStringAsFixed(1);
+  return gLang.value == AppLang.id ? s.replaceAll('.', ',') : s;
 }
 
 /// Angka -> teks untuk diisi ke kolom input.

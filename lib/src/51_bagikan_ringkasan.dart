@@ -84,7 +84,7 @@ class MonthShareCard extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                         color: ink)),
                 const Spacer(),
-                Text(DateFormat('MMMM yyyy', gDateLoc).format(r.month),
+                Text(dfmt('MMMM yyyy').format(r.month),
                     style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,

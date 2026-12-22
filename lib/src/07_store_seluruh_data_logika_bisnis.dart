@@ -840,17 +840,20 @@ class AppStore extends ChangeNotifier {
       ? C.blue
       : (categoryById(t.categoryId)?.colorValue ?? C.muted);
 
-  String categoryLabel(Transaction t) {
-    if (t.type == TxType.transfer) return 'Transfer';
+  /// Kategori transaksi seperti yang tampil di layar. [raw]: nama di data, tanpa
+  /// diterjemahkan.
+  String categoryLabel(Transaction t, {bool raw = false}) {
+    String n(String s) => raw ? s : tr(s);
+    if (t.type == TxType.transfer) return n('Transfer');
     if (t.splits.isNotEmpty) {
       return t.splits
-          .map((s) => categoryById(s.categoryId)?.name ?? 'Tanpa kategori')
+          .map((s) => n(categoryById(s.categoryId)?.name ?? 'Tanpa kategori'))
           .join(' + ');
     }
     final c = categoryById(t.categoryId);
-    if (c == null) return 'Tanpa kategori';
+    if (c == null) return n('Tanpa kategori');
     final parent = categoryById(c.parentId);
-    return parent == null ? c.name : '${parent.name} › ${c.name}';
+    return parent == null ? n(c.name) : '${n(parent.name)} › ${n(c.name)}';
   }
 
   // ---------------------------------------------------------------- saldo
@@ -994,6 +997,11 @@ class AppStore extends ChangeNotifier {
       if (t.title.toLowerCase().contains(w)) return true;
       if (t.note.toLowerCase().contains(w)) return true;
       if (categoryLabel(t).toLowerCase().contains(w)) return true;
+      // Dalam English dan 中文 nama aslinya tetap bisa dicari.
+      if (gLang.value != AppLang.id &&
+          categoryLabel(t, raw: true).toLowerCase().contains(w)) {
+        return true;
+      }
       if (accountName(t.accountId).toLowerCase().contains(w)) return true;
       if (t.toAccountId != null &&
           accountName(t.toAccountId).toLowerCase().contains(w)) {
@@ -1071,6 +1079,20 @@ class AppStore extends ChangeNotifier {
     _commit();
   }
 
+  /// Saldo awal akun yang belum punya transaksi, diketik di panduan awal
+  /// (v7.11.0). Notifikasi bank sebelum saat ini dianggap sudah termasuk.
+  void setInitialBalance(String id, double value) {
+    final i = accounts.indexWhere((a) => a.id == id);
+    if (i < 0 || accounts[i].initialBalance == value) return;
+    accounts[i] =
+        Account.fromJson({...accounts[i].toJson(), 'initialBalance': value});
+    settings.balanceSetAt = {
+      ...settings.balanceSetAt,
+      id: DateTime.now().toIso8601String(),
+    };
+    _commit();
+  }
+
   bool accountHasTx(String id) =>
       transactions.any((t) => t.accountId == id || t.toAccountId == id);
 
@@ -1123,7 +1145,7 @@ class AppStore extends ChangeNotifier {
       categoryId: fallbackCategory(type),
       accountId: a.id,
       date: DateTime.now(),
-      note: 'Saldo ${a.name} diubah manual',
+      note: tr('Saldo {0} diubah manual', [a.name]),
     ));
     _commit();
   }
@@ -1432,7 +1454,7 @@ class AppStore extends ChangeNotifier {
                 ? tr('Buka Kept untuk menandainya dibayar.')
                 : tr('{0} dari {1}. Buka Kept untuk menandainya dibayar.', [amount, accountName(x.accountId)]));
         add(DateTime(due.year, due.month, due.day - 1, 19),
-            tr('⏰ Besok: cicilan {0}', [x.name]),
+            tr('Besok: cicilan {0}', [x.name]),
             hide
                 ? tr('Pastikan saldonya cukup ya.')
                 : tr('{0} dari {1}. Pastikan saldonya cukup ya.', [amount, accountName(x.accountId)]));
@@ -1452,7 +1474,7 @@ class AppStore extends ChangeNotifier {
           if (r.frequency == Frequency.monthly ||
               r.frequency == Frequency.yearly) {
             add(DateTime(due.year, due.month, due.day - 1, 19),
-                tr('⏰ Besok: {0}', [r.title]),
+                tr('Besok: {0}', [r.title]),
                 hide
                     ? tr('Pastikan saldonya cukup ya.')
                     : tr('{0} dari {1}. Pastikan saldonya cukup ya.', [amount, accountName(r.accountId)]));
@@ -1470,8 +1492,8 @@ class AppStore extends ChangeNotifier {
         add(DateTime(due.year, due.month, due.day - 3, 9),
             tr('Tagihan {0} 3 hari lagi', [a.name]),
             hide
-                ? tr('Jatuh tempo {0}. Cek nominalnya di Kept.', [DateFormat('d MMM', gDateLoc).format(due)])
-                : tr('Tagihan {0} jatuh tempo {1}.', [debt, DateFormat('d MMM', gDateLoc).format(due)]));
+                ? tr('Jatuh tempo {0}. Cek nominalnya di Kept.', [dfmt('d MMM').format(due)])
+                : tr('Tagihan {0} jatuh tempo {1}.', [debt, dfmt('d MMM').format(due)]));
         add(DateTime(due.year, due.month, due.day, 8),
             tr('Hari ini jatuh tempo {0}', [a.name]),
             hide
@@ -2070,12 +2092,13 @@ class AppStore extends ChangeNotifier {
       // Isi saldo e-wallet: uang pindah dari rekening ke e-wallet.
       return TxDraft(
         type: TxType.transfer,
-        title: p.title ?? 'Isi saldo ${appLabelForPackage(c.pkg)}',
+        title: p.title ??
+            tr('Isi saldo {0}', [appLabelForPackage(c.pkg)]),
         amount: p.amount ?? 0,
         accountId: topUpSource(target),
         toAccountId: target,
         date: c.time,
-        note: 'Dari notifikasi ${appLabelForPackage(c.pkg)}',
+        note: tr('Dari notifikasi {0}', [appLabelForPackage(c.pkg)]),
       );
     }
     return TxDraft(
@@ -2087,7 +2110,7 @@ class AppStore extends ChangeNotifier {
           fallbackCategory(type),
       accountId: target,
       date: c.time,
-      note: 'Dari notifikasi ${appLabelForPackage(c.pkg)}',
+      note: tr('Dari notifikasi {0}', [appLabelForPackage(c.pkg)]),
     );
   }
 
@@ -2182,13 +2205,13 @@ class AppStore extends ChangeNotifier {
           !p.isTopUp) {
         transactions.add(Transaction(
           id: 'ntf_${time.millisecondsSinceEpoch}_${newId()}',
-          title: p.title ?? 'Transaksi ${appLabelForPackage(pkg)}',
+          title: p.title ?? tr('Transaksi {0}', [appLabelForPackage(pkg)]),
           amount: amount,
           type: type,
           categoryId: categoryId,
           accountId: accountId,
           date: time,
-          note: 'Otomatis dari notifikasi ${appLabelForPackage(pkg)}',
+          note: tr('Otomatis dari notifikasi {0}', [appLabelForPackage(pkg)]),
         ));
         auto++;
         logCapture(c, 'auto', accountName(accountId));
@@ -2285,13 +2308,13 @@ class AppStore extends ChangeNotifier {
       }
       transactions.add(Transaction(
         id: 'ntf_${time.millisecondsSinceEpoch}_${newId()}',
-        title: p.title ?? 'Transaksi ${appLabelForPackage(pkg)}',
+        title: p.title ?? tr('Transaksi {0}', [appLabelForPackage(pkg)]),
         amount: amount,
         type: type,
         categoryId: categoryId,
         accountId: accountId,
         date: time,
-        note: 'Dari notifikasi ${appLabelForPackage(pkg)}',
+        note: tr('Dari notifikasi {0}', [appLabelForPackage(pkg)]),
       ));
       recorded++;
     }
@@ -2312,7 +2335,7 @@ class AppStore extends ChangeNotifier {
     final hide = s.hideBalance;
     // Angka utama: sisa aman dibelanjakan hari ini (ditandai tanggal, karena
     // widget tidak diperbarui tengah malam kalau app tidak dibuka).
-    final day = DateFormat('d MMM', gDateLoc).format(now);
+    final day = dfmt('d MMM').format(now);
     final safe = safeToSpend(now);
     final left = safe.leftToday;
     final over = left < 0;

@@ -119,7 +119,7 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
     }
     counts.putIfAbsent(DateTime(now.year, now.month), () => 0);
     final months = counts.keys.toList()..sort((a, b) => b.compareTo(a));
-    final fmt = DateFormat('MMMM yyyy', gDateLoc);
+    final fmt = dfmt('MMMM yyyy');
     final picked = await showSheet<DateTime>(
       context,
       SheetFrame(
@@ -277,7 +277,7 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
                                   Text(
                                       _all
                                           ? 'Semua transaksi'
-                                          : DateFormat('MMMM yyyy', gDateLoc)
+                                          : dfmt('MMMM yyyy')
                                               .format(_month),
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w600)),
@@ -319,9 +319,9 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
                 )
               else
                 for (final day in days.keys) ...[
-                  txDayHeader(DateFormat(
-                          _all ? 'EEEE, d MMM yyyy' : 'EEEE, d MMM', gDateLoc)
-                      .format(day)),
+                  txDayHeader(
+                      dfmt(_all ? 'EEEE, d MMM yyyy' : 'EEEE, d MMM')
+                          .format(day)),
                   TxGroup(children: [
                     for (final (t, after) in days[day]!)
                       txTile(context, store, t,
@@ -343,7 +343,7 @@ class _AccountHistoryPageState extends State<AccountHistoryPage> {
     if (items.isEmpty) return const SizedBox.shrink();
     final proj = store.projectedMonthEnd(a.id, now);
     final hide = store.settings.hideBalance;
-    final df = DateFormat('d MMM', gDateLoc);
+    final df = dfmt('d MMM');
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: InkWell(

@@ -367,7 +367,7 @@ extension MonthRecapStore on AppStore {
       }
     }
     final months = liquid / monthlyExp;
-    final m1 = months.toStringAsFixed(1).replaceAll('.', ',');
+    final m1 = dec1(months);
     if (months < 3) {
       final target3 = niceRound(monthlyExp * 3);
       final perMonth = niceRound(math.max(0, target3 - liquid) / 12);
@@ -451,7 +451,7 @@ class MonthAdviceCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    tr('Rekap & saran {0}', [DateFormat('MMMM', gDateLoc).format(r.month)]),
+                    tr('Rekap & saran {0}', [dfmt('MMMM').format(r.month)]),
                     style: const TextStyle(
                         fontWeight: FontWeight.w600, fontSize: 15)),
                 Text(
@@ -586,7 +586,7 @@ class _MonthRecapPageState extends State<MonthRecapPage> {
               Expanded(
                 child: Column(
                   children: [
-                    Text(DateFormat('MMMM yyyy', gDateLoc).format(_month),
+                    Text(dfmt('MMMM yyyy').format(_month),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 16)),

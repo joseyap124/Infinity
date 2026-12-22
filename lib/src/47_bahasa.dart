@@ -43,6 +43,55 @@ String get gDateLoc => switch (gLang.value) {
       AppLang.id => 'id_ID',
     };
 
+/// Format tanggal dalam bahasa aplikasi. Pakai ini, bukan `DateFormat` dengan
+/// [gDateLoc] langsung: polanya ditulis dalam urutan Indonesia ("d MMM yyyy"),
+/// dan 中文 punya urutannya sendiri (2026年12月22日, bukan "22 12月 2026").
+DateFormat dfmt(String pattern) => DateFormat(
+    gLang.value == AppLang.zh ? (_kZhDates[pattern] ?? pattern) : pattern,
+    gDateLoc);
+
+const Map<String, String> _kZhDates = {
+  'd MMM': 'M月d日',
+  'd MMMM': 'M月d日',
+  'd/M': 'M/d',
+  'd MMM yyyy': 'y年M月d日',
+  'd MMMM yyyy': 'y年M月d日',
+  'MMMM': 'M月',
+  'MMM': 'M月',
+  'MMMM yyyy': 'y年M月',
+  'MMM yyyy': 'y年M月',
+  'E d MMM': 'M月d日 E',
+  'EEE, d MMM': 'M月d日 E',
+  'EEE, d MMM yyyy': 'y年M月d日 E',
+  'EEE, dd/MM/yyyy': 'yyyy/MM/dd E',
+  'EEEE d MMM': 'M月d日 EEEE',
+  'EEEE, d MMM': 'M月d日 EEEE',
+  'EEEE, d MMM yyyy': 'y年M月d日 EEEE',
+  'EEEE, d MMMM yyyy': 'y年M月d日 EEEE',
+  'EEEE, d MMM yyyy · HH:mm': 'y年M月d日 EEEE · HH:mm',
+  'd MMM HH:mm': 'M月d日 HH:mm',
+  'd MMM · HH:mm': 'M月d日 · HH:mm',
+  'd MMM, HH.mm': 'M月d日 HH:mm',
+  'd MMM yyyy HH:mm': 'y年M月d日 HH:mm',
+  'd MMM yyyy · HH:mm': 'y年M月d日 · HH:mm',
+  'd MMM yyyy, HH.mm': 'y年M月d日 HH:mm',
+};
+
+/// Bulan untuk sumbu grafik yang sempit: huruf pertamanya, atau angkanya di
+/// 中文 (huruf pertama "10月" sampai "12月" sama-sama "1").
+String monthInitial(DateTime month) => gLang.value == AppLang.zh
+    ? '${month.month}'
+    : dfmt('MMM').format(month).substring(0, 1);
+
+/// Nama hari, [i] 0 = Senin. Lewat intl, bukan [tr]: di kamus "Minggu" berarti
+/// pekan, jadi hari Minggu pernah tampil sebagai "Week".
+String weekdayName(int i, [String pattern = 'EEE']) =>
+    dfmt(pattern).format(DateTime(2024, 1, 1 + i)); // 1 Jan 2024 = Senin
+
+/// Huruf pertama nama hari, 0 = Senin.
+String weekdayInitial(int i) =>
+    dfmt('E').dateSymbols.NARROWWEEKDAYS[(i + 1) % 7];
+
 /// Pola untuk teks yang berisi angka atau nama, mis. "12 transaksi".
 /// [from] mencocokkan seluruh teks Indonesia; $1, $2 dst diisi dari grup.
 class _Pat {

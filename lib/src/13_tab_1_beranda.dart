@@ -473,7 +473,7 @@ class AccentPickerSheet extends StatelessWidget {
     Widget swatch(int i) => Semantics(
           button: true,
           selected: i == sel,
-          label: C.accents[i].$1,
+          label: tr(C.accents[i].$1),
           child: GestureDetector(
             onTap: () {
               store.updateSettings((x) => x.accentIndex = i);
@@ -920,7 +920,7 @@ class DashboardTab extends StatelessWidget {
                                     usedWhenZero >= 1
                                         ? tr('Anggaran sudah terpakai {0}%. Jatah kembali {1}.', [
                                             (usedWhenZero * 100).round(),
-                                            DateFormat('d MMM', gDateLoc)
+                                            dfmt('d MMM')
                                                 .format(s.periodEnd)
                                           ])
                                         : tr('Sisa anggaran dicadangkan untuk tagihan dan cicilan.'),
@@ -1149,7 +1149,7 @@ class DashboardTab extends StatelessWidget {
                                       fontSize: 14)),
                               Text(
                                 debt > 0
-                                    ? tr('Jatuh tempo {0} · {1}', [DateFormat('d MMM', gDateLoc).format(due), days == 0 ? tr('hari ini') : tr('{0} hari lagi', [days])])
+                                    ? tr('Jatuh tempo {0} · {1}', [dfmt('d MMM').format(due), days == 0 ? tr('hari ini') : tr('{0} hari lagi', [days])])
                                     : 'Tidak ada tagihan',
                                 style: TextStyle(
                                     fontSize: 12,
@@ -1472,7 +1472,7 @@ class DashboardTab extends StatelessWidget {
                             style: const TextStyle(
                                 fontWeight: FontWeight.w600, fontSize: 13.5)),
                         Text(
-                            '${r.frequency.label} · ${DateFormat('EEE, d MMM', gDateLoc).format(r.nextDate)}',
+                            '${tr(r.frequency.label)} · ${dfmt('EEE, d MMM').format(r.nextDate)}',
                             style: TextStyle(
                                 fontSize: 12, color: C.muted)),
                       ],

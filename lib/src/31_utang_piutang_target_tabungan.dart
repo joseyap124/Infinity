@@ -309,7 +309,7 @@ class GoalCard extends StatelessWidget {
                     style: TextStyle(fontSize: 12.5, color: C.carbon)),
               ),
               if (eta != null && !done)
-                Text(DateFormat('MMM yyyy', gDateLoc).format(eta),
+                Text(dfmt('MMM yyyy').format(eta),
                     style: TextStyle(fontSize: 12, color: C.muted)),
             ],
           ),
@@ -339,11 +339,11 @@ class GoalCard extends StatelessWidget {
                           Text(
                               byMonthly
                                   ? tr('Estimasi tercapai {0} · {1} bulan lagi', [
-                                      DateFormat('MMM yyyy', gDateLoc).format(eta),
+                                      dfmt('MMM yyyy').format(eta),
                                       '$nLeft'
                                     ])
                                   : tr('Sampai {0} · {1} bulan lagi', [
-                                      DateFormat('MMM yyyy', gDateLoc).format(eta),
+                                      dfmt('MMM yyyy').format(eta),
                                       '$nLeft'
                                     ]),
                               style: TextStyle(fontSize: 12, color: C.carbon)),
@@ -555,13 +555,13 @@ class _GoalEditorSheetState extends State<GoalEditorSheet> {
           ? 'Isi setoran per bulan untuk melihat kapan tercapai.'
           : 'Pilih tenggat untuk melihat setoran per bulan.';
     } else if (_plan == 'monthly') {
-      big = tr('Tercapai {0}', [DateFormat('MMM yyyy', gDateLoc).format(eta)]);
+      big = tr('Tercapai {0}', [dfmt('MMM yyyy').format(eta)]);
       sub = tr('Dengan {0} per bulan, {1} bulan lagi.', [money(per), '$n']);
     } else {
       big = tr('Perlu {0} per bulan', [money(per)]);
       sub = tr('{0} bulan sampai {1}', [
         '$n',
-        DateFormat('MMM yyyy', gDateLoc).format(eta),
+        dfmt('MMM yyyy').format(eta),
       ]);
     }
     return box([
@@ -640,7 +640,7 @@ class _GoalEditorSheetState extends State<GoalEditorSheet> {
                     child: FormValue(
                         _deadline == null
                             ? null
-                            : DateFormat('d MMM yyyy', gDateLoc).format(_deadline!),
+                            : dfmt('d MMM yyyy').format(_deadline!),
                         placeholder: 'Opsional'),
                   ),
                   if (_deadline != null)
@@ -663,7 +663,7 @@ class _GoalEditorSheetState extends State<GoalEditorSheet> {
                         ? '1 tahun'
                         : m == 24
                             ? '2 tahun'
-                            : '$m bulan'),
+                            : tr('{0} bulan', [m])),
                     onPressed: () {
                       final n = DateTime.now();
                       setState(() => _deadline = DateTime(n.year, n.month + m, n.day));

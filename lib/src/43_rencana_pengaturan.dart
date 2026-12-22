@@ -370,7 +370,7 @@ class _PlanTabState extends State<PlanTab> {
                 const SizedBox(height: 2),
                 Text(
                     tr('{0}{1} · {2} hari lagi', [
-                      DateFormat('MMMM yyyy', gDateLoc).format(label),
+                      dfmt('MMMM yyyy').format(label),
                       span.isEmpty ? '' : ' ($span)',
                       daysLeft
                     ]),
@@ -487,7 +487,7 @@ class SettingsPage extends StatelessWidget {
                       Icons.dashboard_customize_rounded,
                       C.blueDark,
                       'Atur beranda',
-                      '${s.homeCards.length} kartu tampil',
+                      tr('{0} kartu tampil', [s.homeCards.length]),
                       () => showSheet<void>(
                           context, HomeCardsSheet(store: store))),
                   _row(
@@ -512,7 +512,10 @@ class SettingsPage extends StatelessWidget {
                       'Awal bulan keuangan',
                       s.periodStartDay == 1
                           ? 'Tanggal 1 (bulan kalender)'
-                          : 'Tanggal ${s.periodStartDay} (gajian) · ${periodSpanText(periodLabelOf(DateTime.now()))}',
+                          : tr('Tanggal {0} (gajian) · {1}', [
+                              s.periodStartDay,
+                              periodSpanText(periodLabelOf(DateTime.now()))
+                            ]),
                       () => PeriodStartTile(store: store)._pick(context)),
                   _row(
                       context,
@@ -521,7 +524,8 @@ class SettingsPage extends StatelessWidget {
                       'Mata uang & kurs',
                       at == null
                           ? 'Kurs bawaan'
-                          : 'Diperbarui ${DateFormat('d MMM yyyy', gDateLoc).format(at)}',
+                          : tr('Diperbarui {0}',
+                              [dfmt('d MMM yyyy').format(at)]),
                       () => _pushPage(context, CurrencyPage(store: store))),
                 ]),
               ),
@@ -532,7 +536,8 @@ class SettingsPage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 child: Column(children: [
                   _row(context, Icons.notifications_active_rounded, C.blueDark,
-                      'Catat otomatis', 'Dari notifikasi bank: $mode',
+                      'Catat otomatis',
+                      tr('Dari notifikasi bank: {0}', [tr(mode)]),
                       () => _pushPage(context, AutoCapturePage(store: store))),
                   _row(context, Icons.alarm_rounded, C.amberDark, 'Notifikasi',
                       'Pengingat harian, tagihan, ringkasan',

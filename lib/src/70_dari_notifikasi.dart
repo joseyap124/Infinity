@@ -78,7 +78,7 @@ class CaptureRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                        '$app · ${DateFormat('d MMM HH:mm', gDateLoc).format(c.time)}',
+                        '$app · ${dfmt('d MMM HH:mm').format(c.time)}',
                         style: TextStyle(
                             fontSize: 12,
                             color: C.muted,

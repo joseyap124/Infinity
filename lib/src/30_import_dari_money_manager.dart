@@ -339,7 +339,9 @@ extension MoneyManagerImport on AppStore {
           continue;
         }
         toId = to.id;
-        title = r.note.isNotEmpty ? r.note : 'Transfer ke ${to.name}';
+        title = r.note.isNotEmpty
+            ? r.note
+            : tr('Transfer ke {0}', [to.name]);
         plan.transfer++;
       } else {
         catId = categoryFor(type, r.category, r.subcategory);
@@ -413,7 +415,8 @@ class _MoneyManagerImportPageState extends State<MoneyManagerImportPage> {
       setState(() => _error = e.message);
     } catch (e) {
       setState(() => _error =
-          'Gagal membaca file. Pilih file .xlsx hasil Ekspor ke Excel dari Money Manager. ($e)');
+          tr('Gagal membaca file. Pilih file .xlsx hasil Ekspor ke Excel dari Money Manager. ({0})',
+              [e]));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -446,7 +449,7 @@ class _MoneyManagerImportPageState extends State<MoneyManagerImportPage> {
   @override
   Widget build(BuildContext context) {
     final p = _plan;
-    final df = DateFormat('d MMM yyyy', gDateLoc);
+    final df = dfmt('d MMM yyyy');
     return Scaffold(
       appBar: pageBar('Impor Money Manager'),
       body: ListView(

@@ -110,7 +110,8 @@ class _BudgetPageState extends State<BudgetPage> {
             inputFormatters: [AmountFormatter()],
             onChanged: (_) => setState(() {}),
             style: const TextStyle(fontWeight: FontWeight.w600),
-            decoration: fieldDeco('Batas total ${_period.label.toLowerCase()}',
+            decoration: fieldDeco(
+                tr('Batas total {0}', [tr(_period.label).toLowerCase()]),
                 icon: Icons.account_balance_wallet_rounded, prefix: 'Rp '),
           ),
           const SizedBox(height: 12),
@@ -245,7 +246,7 @@ class PeriodStartTile extends StatelessWidget {
         context,
         picked == 1
             ? 'Bulan keuangan kembali ke bulan kalender ✅'
-            : tr('Bulan ini: {0} ({1}) ✅', [DateFormat('MMMM', gDateLoc).format(l), periodSpanText(l)]));
+            : tr('Bulan ini: {0} ({1}) ✅', [dfmt('MMMM').format(l), periodSpanText(l)]));
   }
 
   @override

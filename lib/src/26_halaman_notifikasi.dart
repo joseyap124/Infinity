@@ -63,7 +63,7 @@ class NotificationsPage extends StatelessWidget {
                 child: _switch(
                   title: 'Aktifkan notifikasi',
                   subtitle: on
-                      ? '${planned.length} pengingat terjadwal'
+                      ? tr('{0} pengingat terjadwal', [planned.length])
                       : 'Semua pengingat mati',
                   value: on,
                   onChanged: (v) {
@@ -162,7 +162,7 @@ class NotificationsPage extends StatelessWidget {
                               SizedBox(
                                 width: 92,
                                 child: Text(
-                                    DateFormat('d MMM HH:mm', gDateLoc)
+                                    dfmt('d MMM HH:mm')
                                         .format(n.when),
                                     style: TextStyle(
                                         fontSize: 12, color: C.muted)),

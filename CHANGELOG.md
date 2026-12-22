@@ -3,6 +3,36 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.11.0)
+
+Bagian ketiga dan terakhir dari mockup "Perbaikan alur Kept": layar yang belum ikut dirapikan.
+
+### Ditambah
+- **Saldo diisi langsung di panduan awal.** Halaman kedua berisi ketiga akun bawaan dengan kolom saldonya, "Tambah akun", dan total yang ikut berubah. Dulu halamannya hanya teks, dan pengguna baru harus membuka akunnya satu per satu.
+- **"Lupa PIN?" di layar PIN**, dengan jawaban yang sama seperti di Bantuan. Tidak ada jalan pintas melewati PIN.
+- **Pemilih tanggal dan jam dalam bahasa aplikasi**: "Sel, 22 Des", minggu mulai Senin, jam 24, dan tanggal yang diketik dibaca hari lalu bulan. Dulu Inggris, mulai Minggu, dan 3/12 dibaca 12 Maret. Menu Salin/Tempel dan label yang dibacakan TalkBack ikut diterjemahkan.
+
+### Diubah
+- **Form Transfer memakai kartu yang sama** dengan pengeluaran dan pemasukan: Tanggal, Jumlah, Dari, Ke, Detail. Memilih akun tujuan sebagai asal menukar keduanya. Kalau mata uangnya beda, muncul baris Diterima yang terisi dari kurs.
+- **Halaman Backup disusun ulang.** Tombol hijaunya sekarang "Backup sekarang"; dulu "Salin backup", yang menyalin data sebagai teks tidak terkunci. Pindah HP, Excel, dan Money Manager jadi baris di bawah, dan backup sebagai teks punya halaman sendiri.
+- Tombol simpan pemasukan dan transfer cukup menulis nominalnya ("Simpan Rp 504.990"), sama dengan pengeluaran.
+- Layar PIN dan bagian bawah Pengaturan memakai logo toples, bukan lambang lama (∞).
+- Angka berkoma memakai koma dalam bahasa Indonesia ("93,5%"), dan tanggal dalam 中文 ditulis 2026年12月22日.
+
+### Dihapus
+- "Reset semua data" dari halaman Backup. Tetap ada di Pengaturan.
+
+### Diperbaiki
+- Sekitar 50 kalimat berisi angka atau nama (misalnya "Tanggal 25 (gajian)" dan "Backup terakhir 3 hari lalu") tetap berbahasa Indonesia dalam mode English dan 中文.
+- Dalam English dan 中文: hari Minggu tertulis "Week", nominal singkat memakai "55 rb" (sekarang "55K" atau "5.5万"), dan tab Kategori, kalender Riwayat, kartu Aset, serta tombol Urungkan belum diterjemahkan.
+- Yang lupa PIN tapi bisa masuk dengan sidik jari tidak bisa mengganti PIN-nya, karena selalu diminta PIN lama. Sekarang sidik jarinya cukup.
+- Konfirmasi reset dalam English menulis DELETE di kolomnya, tapi yang diterima hanya HAPUS.
+- Judul pengingat "Besok: Gaji Bulanan" masih memakai emoji jam, padahal notifikasi lain sudah tidak.
+
+### Belum terbukti
+- Belum dilihat di HP: seluruh tampilan di atas, keyboard angka di kolom saldo panduan awal dan di baris Diterima, sidik jari saat mengganti PIN, dan layar simpan Google Drive dari halaman Backup yang baru.
+- TalkBack membacakan label baru belum dicoba.
+
 ## v7.10.0 (22 Des 2026)
 
 Bagian kedua dari mockup "Perbaikan alur Kept": setiap peringatan dan angka punya jalan lanjut.

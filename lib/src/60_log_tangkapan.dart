@@ -166,7 +166,7 @@ class CaptureLogPage extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                    '${appLabelForPackage(e.pkg)} · ${DateFormat('d MMM HH:mm', gDateLoc).format(e.time)}',
+                    '${appLabelForPackage(e.pkg)} · ${dfmt('d MMM HH:mm').format(e.time)}',
                     style: TextStyle(fontSize: 12, color: C.muted)),
               ),
               Container(
