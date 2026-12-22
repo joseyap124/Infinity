@@ -2,7 +2,7 @@
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 
-Terakhir diperbarui: v7.7.1 (22 Des 2026).
+Terakhir diperbarui: v7.8.0 (22 Des 2026).
 
 ## Cara membaca status
 
@@ -31,10 +31,11 @@ Terakhir diperbarui: v7.7.1 (22 Des 2026).
 - [x] v7.6.0: tampilan dirapikan mengikuti mockup "Usulan tampilan Kept" (dari aturan skill ui-ux-pro-max, disetujui 17 Des): satu bar di kartu utama Beranda, judul bagian seragam, transaksi dalam satu kartu per kelompok, per kategori di Rencana tiga lapis, "Sisa anggaran", tombol periode dan tab bergaris bawah di Statistik, huruf lebih ringan, digit tabular. Empat layar sudah terlihat di web (terang dan gelap). 300 tes lolos.
 - [x] v7.7.0: perapian lanjutan (mockup "Perapian lanjutan Kept", disetujui 21 Des): skala ketebalan huruf yang sama di semua layar, nominal pengeluaran merah di setiap transaksi, baris "Hari ke-" di Beranda dihapus, tombol tutup Perlu perhatian 40×48, cari di Riwayat jadi ikon, ringkasan Riwayat satu kartu (pemasukan tidak lagi ikut warna aksen), menu berlatar kartu. Beranda, Riwayat, form Catat, detail, menu periode, dan Pengaturan sudah terlihat di web. 302 tes lolos.
 - [x] v7.7.1: pemulihan backup aman kalau halaman ditutup di tengah proses, Riwayat disusun per hari sesuai layar, analyzer 0 catatan. 303 tes lolos.
-- [ ] v7.8.0: mockup "Daftar pengaturan Kept" (Transaksi berulang, Kategori, Akun) menunggu keputusan Jose.
+- [x] v7.8.0: halaman Transaksi berulang, Catat cepat, Kategori, dan Akun dalam kartu berkelompok, Edit/Hapus di menu ⋮ (mockup "Daftar pengaturan Kept", disetujui 22 Des). Keempatnya sudah terlihat di web, terang dan gelap. 307 tes lolos.
 
 ## Perlu dicek di HP (urutkan dari yang paling mungkin meleset)
 
+- [ ] v7.8.0: mengurutkan akun (tahan pegangannya, lalu tarik) di dalam kartu yang menyambung, nominal panjang di Akun saat ukuran huruf diperbesar, dan menu ⋮ yang bersebelahan dengan sakelar di Transaksi berulang.
 - [ ] v7.7.1: Riwayat "Semua" digulir lancar, dan hapus transaksi terakhir di satu hari lalu "Urungkan" tetap jalan.
 - [ ] v7.7.0: ketebalan huruf baru dengan font sistem vivo (w500 dan w600 bisa tampil sama), ikon cari dan tombol kembali di Riwayat, menu periode Statistik, dan merah di detail transaksi.
 - [ ] v7.6.0: tinggi baris transaksi dan garis pemisahnya (terang dan gelap), geser untuk hapus di dalam kartu berkelompok, tombol "Bulanan" dan menunya, tab Statistik saat ukuran huruf diperbesar, dan apakah w600 tampil semibold atau bold dengan font sistem vivo.

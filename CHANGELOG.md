@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.8.0)
+## v7.8.0 (22 Des 2026)
 
 Tiga halaman daftar dirapikan mengikuti mockup "Daftar pengaturan Kept" (disetujui Jose 22 Des, semua usulan).
 
