@@ -1124,11 +1124,13 @@ class InsightStrip extends StatelessWidget {
             border: Border.all(color: C.line),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Column(
-            children: [
-              for (var n = 0; n < list.length; n++)
-                _row(context, list[n], last: n == list.length - 1),
-            ],
+          child: TapLayer(
+            child: Column(
+              children: [
+                for (var n = 0; n < list.length; n++)
+                  _row(context, list[n], last: n == list.length - 1),
+              ],
+            ),
           ),
         ),
       ],

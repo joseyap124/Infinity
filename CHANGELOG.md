@@ -13,6 +13,7 @@ Perbaikan dari audit alur. Tata letak dan warna tidak berubah.
 - **Kartu Anggaran di Rencana** menulis nama bulan kalender walau awal bulan keuangan bukan tanggal 1, jadi berbeda dengan judul di atasnya (misalnya "Desember" di bawah "Januari (20 Des - 19 Jan)"). Sekarang sama.
 - **Tombol Keluar/Masuk di notifikasi:** kalau nominalnya ternyata tidak terbaca, notifikasinya masuk kartu "Dari Notifikasi" untuk diisi, bukan hilang diam-diam.
 - **Hapus akun:** dialognya sekarang menyebut juga transaksi berulang, cicilan, dan catat cepat yang ikut terhapus. Dulu tidak disebut kalau akunnya punya transaksi.
+- **Tanda sentuh terlihat lagi** di semua lembar bawah, kartu utama Beranda, Perlu perhatian, dan baris form Catat. Dulu efeknya tergambar di balik latar, jadi mengetuk baris tidak memberi tanda apa pun. Ditemukan oleh tes saldo akun di atas.
 - **TalkBack:** di Perlu perhatian, mengetuk dua kali barisnya malah menutup kartu karena label "Tutup" menyatu dengan barisnya. Sekarang tombol Tutup terpisah.
 
 ### Belum terbukti

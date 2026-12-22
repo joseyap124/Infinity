@@ -792,7 +792,8 @@ class DashboardTab extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: C.line),
       ),
-      child: Stack(
+      child: TapLayer(
+          child: Stack(
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -1005,7 +1006,7 @@ class DashboardTab extends StatelessWidget {
             ),
           ),
         ],
-      ),
+      )),
     );
     return main;
   }

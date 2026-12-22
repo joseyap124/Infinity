@@ -1941,25 +1941,27 @@ class _TxFormSheetState extends State<TxFormSheet> {
       Widget? trailing,
       bool active = false,
       required VoidCallback onTap}) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 52),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        color: active ? C.carbon.withValues(alpha: 0.06) : null,
-        child: Row(
-          children: [
-            SizedBox(
-              width: 84,
-              child: Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: C.muted)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: value),
-            if (trailing != null) ...[const SizedBox(width: 8), trailing],
-          ],
+    return TapLayer(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          color: active ? C.carbon.withValues(alpha: 0.06) : null,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 84,
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: C.muted)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: value),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing],
+            ],
+          ),
         ),
       ),
     );

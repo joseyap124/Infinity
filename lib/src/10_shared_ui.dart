@@ -443,6 +443,18 @@ class Segmented<T> extends StatelessWidget {
 }
 
 /// Wadah bottom sheet bersudut membulat yang aman dari keyboard.
+/// Lapisan tembus pandang di dalam wadah berwarna (v7.8.1). Efek sentuh
+/// digambar di Material terdekat; tanpa lapisan ini Material itu ada di bawah
+/// warna wadahnya, jadi mengetuk baris tidak memberi tanda apa pun.
+class TapLayer extends StatelessWidget {
+  const TapLayer({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Material(type: MaterialType.transparency, child: child);
+}
+
 class SheetFrame extends StatelessWidget {
   const SheetFrame({super.key, required this.child});
   final Widget child;
@@ -461,25 +473,27 @@ class SheetFrame extends StatelessWidget {
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           padding: EdgeInsets.only(bottom: bottomInset),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: C.line,
-                      borderRadius: BorderRadius.circular(10),
+          child: TapLayer(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      margin: const EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        color: C.line,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
-                ),
-                child,
-              ],
+                  child,
+                ],
+              ),
             ),
           ),
         ),
