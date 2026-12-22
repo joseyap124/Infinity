@@ -3,7 +3,7 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
-## Berikutnya (v7.11.0)
+## v7.11.0 (22 Des 2026)
 
 Bagian ketiga dan terakhir dari mockup "Perbaikan alur Kept": layar yang belum ikut dirapikan.
 

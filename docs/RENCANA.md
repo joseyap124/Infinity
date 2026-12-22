@@ -2,7 +2,7 @@
 
 Daftar kerja yang bisa dicentang. Perbarui setiap rilis: pindahkan yang selesai ke "Selesai", tulis apa yang belum terbukti. Riwayat lengkap tiap rilis ada di [CHANGELOG](../CHANGELOG.md).
 
-Terakhir diperbarui: v7.10.0 (22 Des 2026).
+Terakhir diperbarui: v7.11.0 (22 Des 2026).
 
 ## Cara membaca status
 
@@ -35,15 +35,24 @@ Terakhir diperbarui: v7.10.0 (22 Des 2026).
 - [x] v7.8.1: perbaikan dari audit alur (dilakukan dengan menjalankan prototipe web, 22 Des): kunci PIN menutup semua halaman, saldo akun baru langsung jadi saldo awal, nama bulan di kartu Anggaran ikut awal bulan keuangan, pilihan notifikasi tanpa nominal masuk antrean, dialog hapus akun lengkap, tanda sentuh terlihat di lembar. Kunci PIN, saldo awal, dan kartu Anggaran sudah dicoba di web. 315 tes lolos.
 - [x] v7.9.0: tidak kehilangan data (bagian 1 mockup "Perbaikan alur Kept"): saldo atau limit kurang diperingatkan lalu boleh disimpan, saldo terlihat di baris Akun, isian form yang tertutup bisa dilanjutkan, pesan simpan menyebut kategori dan akun, Anggaran dan Kurs bertanya sebelum ditinggal, judul otomatis ikut kategori. Semuanya sudah dicoba di web, terang dan gelap, termasuk layar 360x640. 326 tes lolos.
 - [x] v7.10.0: setiap peringatan dan angka punya jalan lanjut (bagian 2 mockup yang sama): halaman transaksi per kategori, halaman Dari Notifikasi, empat tab di Rencana, tiap baris Perlu perhatian menjalankan isinya, dan tombol kembali dari Riwayat, Rencana, dan Statistik ke Beranda dulu. Sudah dicoba di web, terang dan gelap, English dan 中文, termasuk layar 360 px. 335 tes lolos.
+- [x] v7.11.0: layar yang belum ikut dirapikan (bagian 3, terakhir, dari mockup yang sama): form Transfer, pemilih tanggal dan jam berbahasa aplikasi, halaman Backup, layar PIN dengan "Lupa PIN?", dan saldo di panduan awal. Ditambah sapu bersih teks yang belum diterjemahkan, dicari dengan menelusuri semua halaman utama di web dalam English dan 中文. Sudah dicoba di web, terang dan gelap, termasuk layar 360 px. 349 tes lolos.
 
-## Berikutnya: "Perbaikan alur Kept" (mockup disetujui 22 Des, 12 usulan)
+## Berikutnya
 
-- [x] v7.9.0, tidak kehilangan data (usulan 1 sampai 3): sudah dirilis.
-- [x] v7.10.0, sampai tujuan lebih cepat (usulan 4 sampai 7): sudah dirilis.
-- [ ] v7.11.0, layar yang belum ikut dirapikan: (8) form Transfer; (9) pemilih tanggal dan jam berbahasa Indonesia, sekaligus teks bernilai yang belum diterjemahkan; (10) halaman Backup; (11) layar PIN; (12) isi saldo di panduan pertama kali.
+Ke-12 usulan mockup "Perbaikan alur Kept" sudah dirilis (v7.9.0 sampai v7.11.0). Belum ada pekerjaan lain yang disetujui. Temuan dari audit alur yang belum masuk mockup mana pun, urut dari yang paling terasa:
+
+- [ ] Form Transaksi berulang dan Catat cepat masih tata letak lama (`_buildClassic`), belum memakai kartu berlabel dan tombol angka seperti form Catat.
+- [ ] Lembar akun, kategori, target, dan cicilan: isiannya hilang kalau lembarnya tergeser tertutup. Form Catat sudah aman sejak v7.9.0.
+- [ ] Baris akun di Statistik → Aset tidak bisa diketuk, padahal baris kategori bisa.
+- [ ] Simulasi tanpa target hanya berisi teks, tanpa tombol ke Rencana.
+- [ ] Kartu kredit: "Tagihan" adalah seluruh utang kartu, bukan tagihan periode ini.
+- [ ] "Lagi tinggi" di Beranda menghitung 7 hari terakhir, tapi halaman yang terbuka per bulan, jadi angkanya bisa beda di awal bulan.
+- [ ] Kolom isian mata uang berdesimal memakai titik ("28.20"), sedangkan saldo di layar memakai koma ("US$ 150,00").
+- [ ] "Rp" bisa terpisah dari angkanya di ujung baris.
 
 ## Perlu dicek di HP (urutkan dari yang paling mungkin meleset)
 
+- [ ] v7.11.0: keyboard angka di panduan awal (Bantuan → Lihat lagi panduan awal) dan di baris Diterima saat transfer beda mata uang, sidik jari saat mengganti PIN, pemilih tanggal dengan huruf besar, dan layar simpan Google Drive.
 - [ ] v7.10.0: gestur kembali dari Riwayat, Rencana, dan Statistik ke Beranda, empat tab Rencana dengan huruf besar, dan halaman Dari Notifikasi berisi notifikasi bank asli.
 - [ ] v7.9.0: tombol simpan di Anggaran dan Kurs naik di atas keyboard, form Catat digeser ke bawah lalu "Lanjutkan", dan tinggi peringatan saldo dengan huruf besar.
 - [ ] v7.8.1: kunci PIN dengan sidik jari setelah aplikasi ditinggal lebih dari 30 detik di halaman Akun atau form Catat, tombol dan gestur kembali saat terkunci (seharusnya aplikasi ke latar belakang), tombol Keluar/Masuk di notifikasi yang nominalnya tidak terbaca, dan TalkBack di Perlu perhatian.

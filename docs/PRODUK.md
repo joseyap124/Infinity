@@ -2,7 +2,7 @@
 
 Dokumen ini menjawab "apa yang dibuat, untuk siapa, dan apa yang sengaja tidak dibuat". Isinya diambil dari README, CHANGELOG, dan keputusan yang sudah dibuat di percakapan pengembangan. Daftar fitur lengkap ada di [README](../README.md), jadi tidak diulang di sini.
 
-Terakhir disesuaikan dengan v6.6.0 (27 Okt 2026).
+Bagian "Masalah produk yang belum selesai" disesuaikan dengan v7.11.0 (22 Des 2026); bagian lain dengan v6.6.0.
 
 ## Tujuan
 
@@ -53,6 +53,5 @@ Label Beranda jadi "Melewati jatah hari ini", angka tidak merah, bar kuning tua,
 
 ## Masalah produk yang belum selesai
 
-1. **Fitur menumpuk.** Ada tiga ukuran status yang tampil bersamaan (jatah, ritme anggaran, maskot), lima rekap, dan empat sistem ikon. Belum ada keputusan mana yang dipertahankan. Lihat [RENCANA](RENCANA.md).
-2. **Beranda baru** (tombol Catat di kartu utama, template cepat, strip kebiasaan mencatat 7 hari, maskot jadi ikon kecil) sudah dibuat mockup-nya tapi belum disetujui, jadi belum dikerjakan.
-3. **Belum ada ukuran sukses yang disepakati.** Usulan, bukan keputusan: berapa hari dalam seminggu Jose mencatat, dan apakah mencatat berhenti setelah hari lewat jatah. Datanya hanya bisa diambil dari pemakaian nyata.
+1. **Fitur menumpuk, sebagian sudah dikurangi.** Maskot dan paket gaya dihapus di v7.2.0; Utang & Piutang, Patungan, Acara, dan Tunda beli di v7.3.0. Yang masih berjejer: dua ukuran status (jatah harian dan ritme anggaran), empat gaya ikon, dan beberapa rekap (Tinjauan minggu lalu, Rekap & saran, Rekap cerita bulanan, Rekap tahun, Bagikan ringkasan, laporan PDF). Belum ada keputusan mana yang dipertahankan.
+2. **Belum ada ukuran sukses yang disepakati.** Usulan, bukan keputusan: berapa hari dalam seminggu Jose mencatat, dan apakah mencatat berhenti setelah hari lewat jatah. Datanya hanya bisa diambil dari pemakaian nyata.
