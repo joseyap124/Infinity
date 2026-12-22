@@ -14,8 +14,10 @@ import 'package:flutter/material.dart'
         DateTimeRange,
         Dismissible,
         Divider,
+        Icons,
         ListView,
         MaterialApp,
+        Offset,
         Rect,
         Scaffold,
         SingleChildScrollView,
@@ -4412,6 +4414,83 @@ void main() {
       final built = tester.widgetList(find.byType(Dismissible, skipOffstage: false)).length;
       expect(built, greaterThan(0));
       expect(built, lessThan(60));
+    });
+  });
+
+  group('Halaman daftar rapi (v7.8.0)', () {
+    Future<void> show(WidgetTester tester, Widget w) => tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: SingleChildScrollView(child: w))));
+
+    test('nominal bertanda: minus keluar, plus masuk, transfer dan nol tanpa tanda', () {
+      expect(signedAmount(TxType.expense, 54990), '-${money(54990)}');
+      expect(signedAmount(TxType.income, 7500000), '+${money(7500000)}');
+      expect(signedAmount(TxType.transfer, 300000), money(300000));
+      expect(signedAmount(TxType.expense, 0), money(0));
+    });
+
+    testWidgets('transaksi berulang: hanya nominal yang berwarna', (tester) async {
+      final r = RecurringRule(
+          id: 'r',
+          title: 'Langganan Musik',
+          amount: 54990,
+          type: TxType.expense,
+          accountId: 'a',
+          frequency: Frequency.monthly,
+          start: DateTime(2027, 1, 15));
+      await show(tester, RecurringRowText(rule: r, currency: 'IDR'));
+      final amount = tester.widget<m.Text>(find.text('-${money(54990)}'));
+      final freq = tester.widget<m.Text>(find.text(' · Bulanan'));
+      expect(amount.style!.color, C.redDark);
+      expect(freq.style!.color, C.muted);
+
+      r.active = false;
+      await show(tester, RecurringRowText(rule: r, currency: 'USD'));
+      expect(find.text('Dijeda'), findsOneWidget);
+    });
+
+    testWidgets('kategori: induk dan sub dalam satu kartu, mengetuk baris membuka yang diketuk', (tester) async {
+      TxCategory cat(String id, String name) => TxCategory(
+          id: id,
+          name: name,
+          type: TxType.expense,
+          icon: 'other',
+          color: 0xFFFB8C00);
+      final opened = <String>[];
+      await show(
+          tester,
+          CategoryGroup(
+            top: cat('pokok', 'Kebutuhan Pokok'),
+            children: [cat('makan', 'Makan'), cat('kos', 'Kos')],
+            counts: const {'makan': 2},
+            onEdit: (c) => opened.add(c.id),
+          ));
+      expect(find.byType(TxGroup), findsOneWidget);
+      expect(find.byType(Divider), findsNWidgets(2));
+      expect(find.text('2 transaksi'), findsOneWidget);
+      expect(find.text('Belum dipakai'), findsNWidgets(2));
+      for (final row in tester.widgetList(find.byType(GroupRow))) {
+        expect(tester.getSize(find.byWidget(row)).height,
+            greaterThanOrEqualTo(48));
+      }
+      await tester.tap(find.text('Kos'));
+      await tester.tap(find.text('Kebutuhan Pokok'));
+      expect(opened, ['kos', 'pokok']);
+    });
+
+    testWidgets('akun: masih bisa diurutkan dengan menarik pegangan', (tester) async {
+      final s = storeWith([acc('a'), acc('b'), acc('c')]);
+      await tester.pumpWidget(MaterialApp(home: AccountsPage(store: s)));
+      final handle = find.byIcon(Icons.drag_indicator_rounded);
+      expect(handle, findsNWidgets(3));
+      final g = await tester.startGesture(tester.getCenter(handle.first));
+      await tester.pump(const Duration(milliseconds: 100));
+      await g.moveBy(const Offset(0, 40));
+      await tester.pump(const Duration(milliseconds: 100));
+      await g.moveBy(const Offset(0, 40));
+      await tester.pump(const Duration(milliseconds: 400));
+      await g.up();
+      await tester.pumpAndSettle();
+      expect([for (final a in s.accounts) a.id], ['b', 'a', 'c']);
     });
   });
 }

@@ -400,7 +400,6 @@ const Map<String, String> kEnStrings = {
   'Jadikan akun utama': 'Make main account',
   'Akun baru': 'New account',
   'Total saldo bersih': 'Total net balance',
-  'Ketuk ☆ untuk jadikan akun utama (otomatis terpilih saat mencatat). Urutkan: tahan lama kartu atau tarik ⠿.': 'Tap ☆ to make an account the main one (selected automatically when adding). Reorder: long-press a card or drag ⠿.',
   'Saldo berubah': 'Balance changed',
   'Mau dicatat sebagai transaksi "Penyesuaian saldo" (masuk Riwayat & Statistik), atau cukup ubah saldo awal tanpa transaksi?': 'Record it as a "Balance adjustment" transaction (shows in History & Stats), or just change the starting balance without a transaction?',
   'Ubah saldo awal': 'Change starting balance',
@@ -1443,6 +1442,8 @@ const Map<String, String> kEnStrings = {
   'Cari transaksi': 'Search transactions',
   'Tutup pencarian': 'Close search',
   'Di Riwayat, ketuk ikon kaca pembesar di samping judul. Ketik beberapa kata sekaligus (semua harus cocok): "kopi gopay". Saring nominal dengan ">50rb", "<20000", ">=1jt". Pakai pilihan di bawah kolom cari untuk jenis dan waktu. Total hasil tampil di atas daftar. Tombol X menutup pencarian.': 'In History, tap the magnifier icon next to the title. Type several words at once (all must match): "coffee gopay". Filter amounts with ">50k", "<20000", ">=1m". Use the options under the search box for type and time. The total of the results shows above the list. The X button closes the search.',
+  'Ketuk kategori untuk mengubahnya.': 'Tap a category to edit it.',
+  'Ketuk ☆ untuk jadikan akun utama (otomatis terpilih saat mencatat). Urutkan: tahan lama baris atau tarik ⠿.': 'Tap ☆ to make an account the main one (selected automatically when adding). Reorder: long-press a row or drag ⠿.',
 };
 
 /// Pola untuk teks berangka. $1, $2 diisi dari grup yang cocok.

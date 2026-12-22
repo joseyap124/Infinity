@@ -3,6 +3,19 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.8.0)
+
+Tiga halaman daftar dirapikan mengikuti mockup "Daftar pengaturan Kept" (disetujui Jose 22 Des, semua usulan).
+
+### Diubah
+- **Transaksi berulang:** semua jadwal dalam satu kartu. Edit dan Hapus pindah ke menu ⋮ (dulu tempat sampah merah di bawah sakelar); hapus tetap minta konfirmasi. Warna hanya di nominal, dengan tanda plus atau minus; frekuensinya abu. Nominal jadwal yang dijeda ikut abu.
+- **Catat cepat:** satu kartu, dengan menu ⋮ yang sama dan nominal bertanda.
+- **Kategori:** satu kartu per kategori utama, sub-kategorinya di dalam. Panah ↳ dan ikon pensil di setiap baris dihapus; mengetuk baris tetap membuka form ubah, dan ada satu kalimat petunjuk di atas daftar.
+- **Akun & dompet:** semua akun menyambung jadi satu kartu. Bintang, tahan lama, dan pegangan untuk mengurutkan tetap ada.
+
+### Belum terbukti
+- Belum dilihat di HP: mengurutkan akun di dalam kartu yang menyambung (baris yang ditarik jadi kartu sendiri), nominal panjang di Akun dengan huruf besar, dan ikon titik tiga di sebelah sakelar.
+
 ## v7.7.1 (22 Des 2026)
 
 Perbaikan kode. Tampilan tidak berubah.

@@ -8,98 +8,117 @@ class AccountsPage extends StatelessWidget {
   const AccountsPage({super.key, required this.store});
   final AppStore store;
 
+  /// Satu baris akun. Semua baris menyambung jadi satu kartu (v7.8.0): hanya
+  /// baris pertama dan terakhir yang bersudut bulat. Bukan [TxGroup], karena
+  /// setiap baris harus bisa ditarik sendiri untuk diurutkan.
   Widget _item(BuildContext context, Account a, int index) {
-    return Padding(
+    final main = store.defaultAccountId == a.id;
+    final balance = store.balanceOf(a.id);
+    final last = index == store.accounts.length - 1;
+    return ReorderableDelayedDragStartListener(
       key: ValueKey('acc_${a.id}'),
-      padding: const EdgeInsets.only(bottom: 10),
-      child: ReorderableDelayedDragStartListener(
-        index: index,
-        child: AppCard(
-          padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
-          onTap: () => openAccountHistory(context, store, a),
-          child: Row(
-            children: [
-              CatIcon(icon: a.type.icon, art: a.type.art, color: a.colorValue),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      index: index,
+      child: Material(
+        color: C.surface,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(index == 0 ? 20 : 0),
+          bottom: Radius.circular(last ? 20 : 0),
+        ),
+        child: Column(
+          children: [
+            if (index > 0)
+              Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: kTxDividerIndent,
+                  endIndent: 16,
+                  color: C.line),
+            GroupRow(
+              onTap: () => openAccountHistory(context, store, a),
+              leading: CatIcon(
+                  icon: a.type.icon,
+                  art: a.type.art,
+                  color: a.colorValue,
+                  size: 40),
+              trailing: [
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(a.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w600)),
-                        ),
-                        if (store.defaultAccountId == a.id) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: C.accent.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text('Utama',
-                                style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: C.accentDark)),
-                          ),
-                        ],
-                      ],
-                    ),
-                    Text(
-                        '${a.type.label} · ${a.currency}${a.type == AccountType.credit ? ' · jatuh tempo tgl ${a.dueDay}' : ''}',
-                        style: TextStyle(fontSize: 12, color: C.muted)),
+                    Text(money(balance, a.currency),
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: kTabular,
+                            color: balance < 0 ? C.redDark : C.carbon)),
+                    if (a.currency != 'IDR')
+                      Text('≈ ${money(store.toIDR(balance, a.currency))}',
+                          style: TextStyle(fontSize: 12, color: C.muted)),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                IconButton(
+                  tooltip: tr(main ? 'Akun utama' : 'Jadikan akun utama'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () {
+                    store.updateSettings((x) => x.defaultAccountId = a.id);
+                    snack(
+                        context,
+                        tr('{0} jadi akun utama untuk transaksi baru ✅',
+                            [a.name]));
+                  },
+                  icon: Icon(
+                      main ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: main ? C.amber : C.muted),
+                ),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    child: Icon(Icons.drag_indicator_rounded, color: C.muted),
+                  ),
+                ),
+              ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(money(store.balanceOf(a.id), a.currency),
-                      style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: store.balanceOf(a.id) < 0
-                              ? C.redDark
-                              : C.carbon)),
-                  if (a.currency != 'IDR')
-                    Text(
-                        '≈ ${money(store.toIDR(store.balanceOf(a.id), a.currency))}',
-                        style: TextStyle(fontSize: 12, color: C.muted)),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(a.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                                color: C.carbon)),
+                      ),
+                      if (main) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: C.accent.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text('Utama',
+                              style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: C.accentDark)),
+                        ),
+                      ],
+                    ],
+                  ),
+                  Text(
+                      '${a.type.label} · ${a.currency}${a.type == AccountType.credit ? ' · jatuh tempo tgl ${a.dueDay}' : ''}',
+                      style: TextStyle(fontSize: 12, color: C.muted)),
                 ],
               ),
-              IconButton(
-                tooltip: store.defaultAccountId == a.id
-                    ? 'Akun utama'
-                    : 'Jadikan akun utama',
-                visualDensity: VisualDensity.compact,
-                onPressed: () {
-                  store.updateSettings((x) => x.defaultAccountId = a.id);
-                  snack(context,
-                      tr('{0} jadi akun utama untuk transaksi baru ✅', [a.name]));
-                },
-                icon: Icon(
-                    store.defaultAccountId == a.id
-                        ? Icons.star_rounded
-                        : Icons.star_outline_rounded,
-                    color: store.defaultAccountId == a.id
-                        ? C.amber
-                        : C.muted),
-              ),
-              ReorderableDragStartListener(
-                index: index,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  child: Icon(Icons.drag_indicator_rounded, color: C.muted),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -145,7 +164,7 @@ class AccountsPage extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                          'Ketuk ☆ untuk jadikan akun utama (otomatis terpilih saat mencatat). Urutkan: tahan lama kartu atau tarik ⠿.',
+                          'Ketuk ☆ untuk jadikan akun utama (otomatis terpilih saat mencatat). Urutkan: tahan lama baris atau tarik ⠿.',
                           style: TextStyle(fontSize: 12, color: C.muted)),
                     ),
                   ],
@@ -158,11 +177,13 @@ class AccountsPage extends StatelessWidget {
           // moveAccount memakai konvensi lama, jadi disesuaikan.
           onReorderItem: (from, to) =>
               store.moveAccount(from, to > from ? to + 1 : to),
+          // Baris yang sedang ditarik jadi kartu sendiri dengan bayangan.
           proxyDecorator: (child, _, _) => Material(
-            color: Colors.transparent,
+            color: C.surface,
             elevation: 6,
             shadowColor: Colors.black38,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(20),
+            clipBehavior: Clip.antiAlias,
             child: child,
           ),
           itemBuilder: (context, i) => _item(context, store.accounts[i], i),

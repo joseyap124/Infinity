@@ -605,6 +605,18 @@ Widget txTile(BuildContext context, AppStore store, Transaction t,
   );
 }
 
+/// Nominal satu transaksi atau jadwal dengan tandanya: "-Rp 24.000" keluar,
+/// "+Rp 24.000" masuk, tanpa tanda untuk transfer dan untuk nominal kosong.
+String signedAmount(TxType type, double amount, [String currency = 'IDR']) {
+  final m = money(amount, currency);
+  if (amount == 0) return m;
+  return switch (type) {
+    TxType.expense => '-$m',
+    TxType.income => '+$m',
+    TxType.transfer => m,
+  };
+}
+
 /// Kepala satu hari di daftar transaksi: label hari kiri, total kanan.
 Widget txDayHeader(String label, {String? total, Color? totalColor}) {
   return Padding(

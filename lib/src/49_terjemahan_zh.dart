@@ -399,7 +399,6 @@ const Map<String, String> kZhStrings = {
   'Jadikan akun utama': '设为主账户',
   'Akun baru': '新账户',
   'Total saldo bersih': '净余额合计',
-  'Ketuk ☆ untuk jadikan akun utama (otomatis terpilih saat mencatat). Urutkan: tahan lama kartu atau tarik ⠿.': '点按 ☆ 设为主账户（记账时自动选中）。排序：长按卡片或拖动 ⠿。',
   'Saldo berubah': '余额已更改',
   'Mau dicatat sebagai transaksi "Penyesuaian saldo" (masuk Riwayat & Statistik), atau cukup ubah saldo awal tanpa transaksi?': '要记录为“余额调整”交易（会出现在明细和统计中），还是只修改初始余额而不记交易？',
   'Ubah saldo awal': '修改初始余额',
@@ -1442,4 +1441,6 @@ const Map<String, String> kZhStrings = {
   'Cari transaksi': '搜索交易',
   'Tutup pencarian': '关闭搜索',
   'Di Riwayat, ketuk ikon kaca pembesar di samping judul. Ketik beberapa kata sekaligus (semua harus cocok): "kopi gopay". Saring nominal dengan ">50rb", "<20000", ">=1jt". Pakai pilihan di bawah kolom cari untuk jenis dan waktu. Total hasil tampil di atas daftar. Tombol X menutup pencarian.': '在记录页点标题旁的放大镜图标。可以一次输入多个词（需全部匹配），如“kopi gopay”。用“>50rb”“<20000”“>=1jt”筛选金额。用搜索框下方的选项按类型和时间筛选。结果合计显示在列表上方。点 X 关闭搜索。',
+  'Ketuk kategori untuk mengubahnya.': '点按分类即可修改。',
+  'Ketuk ☆ untuk jadikan akun utama (otomatis terpilih saat mencatat). Urutkan: tahan lama baris atau tarik ⠿.': '点按 ☆ 设为主账户（记账时自动选中）。排序：长按一行或拖动 ⠿。',
 };

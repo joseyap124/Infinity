@@ -61,52 +61,83 @@ class CategoriesPage extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(
           16, 12, 16, 100 + MediaQuery.viewPaddingOf(context).bottom),
       children: [
-        for (final c in tops) ...[
-          _row(context, c, false, counts[c.id] ?? 0),
-          for (final s in store.childrenOf(c.id))
-            _row(context, s, true, counts[s.id] ?? 0),
-        ],
+        if (tops.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+            child: Text('Ketuk kategori untuk mengubahnya.',
+                style: TextStyle(fontSize: 13, color: C.muted)),
+          ),
+        for (final c in tops)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: CategoryGroup(
+              top: c,
+              children: store.childrenOf(c.id),
+              counts: counts,
+              onEdit: (x) => showSheet<void>(context,
+                  CategoryEditorSheet(store: store, type: x.type, category: x)),
+            ),
+          ),
       ],
     );
   }
+}
 
-  Widget _row(BuildContext context, TxCategory c, bool isChild, int uses) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8, left: isChild ? 28 : 0),
-      child: AppCard(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        onTap: () => showSheet<void>(context,
-            CategoryEditorSheet(store: store, type: c.type, category: c)),
-        child: Row(
-          children: [
-            if (isChild)
-              Padding(
-                padding: EdgeInsets.only(right: 6),
-                child: Icon(Icons.subdirectory_arrow_right_rounded,
-                    color: C.muted, size: 18),
-              ),
-            CatIcon(icon: c.iconData, art: c.art, color: c.colorValue, size: 36),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(c.name,
-                      style: TextStyle(
-                          fontWeight:
-                              isChild ? FontWeight.w500 : FontWeight.w600)),
-                  Text(
-                      uses == 0
-                          ? tr('Belum dipakai')
-                          : tr('{0} transaksi', [uses]),
-                      style: TextStyle(fontSize: 12, color: C.muted)),
-                ],
-              ),
-            ),
-            Icon(Icons.edit_rounded, size: 18, color: C.muted),
-          ],
-        ),
+/// Satu kartu berisi kategori utama dan sub-kategorinya (v7.8.0, dulu satu
+/// kartu per baris). Mengetuk baris membuka form ubah.
+class CategoryGroup extends StatelessWidget {
+  const CategoryGroup({
+    super.key,
+    required this.top,
+    required this.children,
+    required this.counts,
+    required this.onEdit,
+  });
+
+  final TxCategory top;
+  final List<TxCategory> children;
+  final Map<String, int> counts;
+  final ValueChanged<TxCategory> onEdit;
+
+  /// Sub-kategori menjorok sedikit dan ikonnya lebih kecil.
+  static const double childIndent = 14;
+  static const double childIcon = 32;
+
+  Widget _row(TxCategory c, bool isChild) {
+    final uses = counts[c.id] ?? 0;
+    return GroupRow(
+      onTap: () => onEdit(c),
+      indent: isChild ? childIndent : 0,
+      minHeight: isChild ? 52 : kTxRowMinHeight,
+      leading: CatIcon(
+          icon: c.iconData,
+          art: c.art,
+          color: c.colorValue,
+          size: isChild ? childIcon : 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(c.name,
+              style: TextStyle(
+                  fontSize: isChild ? 14 : 15,
+                  fontWeight: isChild ? FontWeight.w500 : FontWeight.w600,
+                  color: C.carbon)),
+          Text(
+              uses == 0 ? tr('Belum dipakai') : tr('{0} transaksi', [uses]),
+              style: TextStyle(fontSize: 12, color: C.muted)),
+        ],
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TxGroup(
+      dividerIndent: 16 + childIndent + childIcon + 12,
+      children: [
+        _row(top, false),
+        for (final s in children) _row(s, true),
+      ],
     );
   }
 }

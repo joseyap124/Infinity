@@ -930,8 +930,14 @@ const double kTxDividerIndent = 68;
 
 /// Satu kartu berisi beberapa baris transaksi dengan garis pemisah tipis.
 class TxGroup extends StatelessWidget {
-  const TxGroup({super.key, required this.children});
+  const TxGroup(
+      {super.key,
+      required this.children,
+      this.dividerIndent = kTxDividerIndent});
   final List<Widget> children;
+
+  /// Jarak kiri garis pemisah, supaya mulai sejajar dengan teks barisnya.
+  final double dividerIndent;
 
   @override
   Widget build(BuildContext context) {
@@ -947,13 +953,92 @@ class TxGroup extends StatelessWidget {
               Divider(
                   height: 1,
                   thickness: 1,
-                  indent: kTxDividerIndent,
+                  indent: dividerIndent,
                   endIndent: 16,
                   color: C.line),
             children[i],
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Satu baris di dalam [TxGroup] untuk halaman daftar: Transaksi berulang,
+/// Catat cepat, Kategori, dan Akun (v7.8.0). Mengetuk baris menjalankan
+/// [onTap]; tombol di [trailing] punya area sentuh sendiri.
+class GroupRow extends StatelessWidget {
+  const GroupRow({
+    super.key,
+    required this.leading,
+    required this.child,
+    this.trailing = const [],
+    this.onTap,
+    this.indent = 0,
+    this.minHeight = kTxRowMinHeight,
+  });
+
+  final Widget leading;
+  final Widget child;
+  final List<Widget> trailing;
+  final VoidCallback? onTap;
+
+  /// Tambahan jarak kiri, mis. untuk sub-kategori.
+  final double indent;
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minHeight),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+              16 + indent, 8, trailing.isEmpty ? 16 : 4, 8),
+          child: Row(
+            children: [
+              leading,
+              const SizedBox(width: 12),
+              Expanded(child: child),
+              ...trailing,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Menu titik tiga berisi Edit dan Hapus, sama di Transaksi berulang dan
+/// Catat cepat (v7.8.0).
+class EditDeleteMenu extends StatelessWidget {
+  const EditDeleteMenu(
+      {super.key, required this.onEdit, required this.onDelete});
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      tooltip: tr('Pilihan'),
+      icon: Icon(Icons.more_vert_rounded, color: C.muted),
+      onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
+      itemBuilder: (_) => [
+        const PopupMenuItem(
+            value: 'edit',
+            child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.edit_outlined),
+                title: Text('Edit'))),
+        PopupMenuItem(
+            value: 'hapus',
+            child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading:
+                    Icon(Icons.delete_outline_rounded, color: C.redDark),
+                title: Text('Hapus', style: TextStyle(color: C.redDark)))),
+      ],
     );
   }
 }

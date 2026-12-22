@@ -1565,7 +1565,8 @@ class DashboardTab extends StatelessWidget {
                     ),
                   ),
                   Text(
-                      '${r.type == TxType.expense ? '-' : (r.type == TxType.income ? '+' : '')}${money(r.amount, store.currencyOf(r.accountId))}',
+                      signedAmount(
+                          r.type, r.amount, store.currencyOf(r.accountId)),
                       style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
