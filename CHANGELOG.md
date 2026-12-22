@@ -3,6 +3,30 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.9.0)
+
+Bagian pertama dari mockup "Perbaikan alur Kept" (disetujui Jose 22 Des, 12 usulan): tidak kehilangan data.
+
+### Ditambah
+- **Isian yang belum disimpan bisa dilanjutkan.** Form Catat, Transaksi berulang, atau Catat cepat yang tertutup (X, digeser ke bawah, atau tombol kembali) menampilkan pesan "Rp 45.000 belum disimpan" dengan tombol **Lanjutkan** selama 8 detik. Dulu isiannya hilang tanpa tanda. Form yang masih kosong tetap tertutup tanpa pesan.
+- **Saldo di baris Akun** form Catat. Ikut tersembunyi kalau nominal disembunyikan.
+- **Pertanyaan "Simpan perubahan?"** saat meninggalkan Anggaran atau Mata uang & kurs dengan perubahan yang belum disimpan.
+- Dua entri di Bantuan: saldo yang berbeda dengan sebenarnya, dan form yang tertutup sebelum disimpan.
+
+### Diubah
+- **Saldo atau limit yang kurang diperingatkan, tidak ditolak.** Ketukan pertama menampilkan peringatan di atas tombol, yang berganti jadi "Tetap simpan"; mengubah nominal, akun, atau jenis mengulang peringatannya. Mengetuk peringatannya membuka form akun untuk menyamakan saldo. Dulu pengeluaran ditolak ("Saldo GoPay tidak cukup"), padahal saldo di Kept hanya catatan. Catat cepat langsung menyimpan dan menyebut saldonya jadi berapa.
+- **Pesan setelah menyimpan** menyebut nominal, kategori, dan akunnya, dengan tombol **Ubah**. Dulu hanya "Pengeluaran Rp 45.000 tercatat". Pesan bertombol tampil 5 detik (dulu 4).
+- **Peringatan anggaran di pesan itu** menulis sisanya ("Anggaran bulan ini tinggal Rp 50.000."), dan "lewat" hanya kalau memang sudah lewat. Dulu "Sudah lewat batas. Anggaran bulan ini hampir habis." muncul bersamaan. Notifikasi anggaran ikut kalimat yang sama dan ikut bahasa yang dipilih.
+- **Tombol simpan** di Anggaran dan Mata uang & kurs menempel di bawah layar. Dulu ada di ujung daftar.
+
+### Diperbaiki
+- Tulisan tombol utama yang tidak muat sekarang mengecil. Dulu ujungnya terpotong (misalnya "Simpan transfer Rp 504.9").
+- **Judul otomatis ikut kategori.** Transaksi tanpa judul memakai nama kategorinya. Kalau kategorinya dibetulkan lewat Edit, judulnya dulu tertinggal di kategori yang lama ("Entertainment" dengan ikon Transportasi). Judul yang diketik sendiri tidak berubah.
+
+### Belum terbukti
+- Belum dilihat di HP: tombol simpan yang naik di atas keyboard di Anggaran dan Kurs, geser ke bawah untuk menutup form lalu "Lanjutkan", dan tinggi peringatan saldo di layar kecil atau huruf besar.
+- "Lanjutkan" hanya berlaku selama aplikasi terbuka. Kalau Android menutup aplikasinya, isian yang belum disimpan tetap hilang.
+
 ## v7.8.1 (22 Des 2026)
 
 Perbaikan dari audit alur. Tata letak dan warna tidak berubah.

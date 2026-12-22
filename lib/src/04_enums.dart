@@ -124,6 +124,11 @@ enum BudgetStatus {
   }
 }
 
+/// Teks status anggaran untuk notifikasi. "Sudah lewat batas" hanya kalau
+/// memang sudah lewat; status jebol sudah menyala sejak sisanya di bawah 10%.
+String budgetStatusText(BudgetStatus status, double left) =>
+    status == BudgetStatus.broke && left >= 0 ? 'Hampir habis' : status.message;
+
 /// Kalkulasi n-kali kejadian dari tanggal mulai (tanpa drift tanggal).
 DateTime occurrence(DateTime start, Frequency f, int n) {
   switch (f) {

@@ -230,6 +230,10 @@ const List<_Faq> _faqs = [
       'sampai 24 Okt. Berlaku untuk anggaran, jatah harian, Statistik bulanan, '
       'rekap & saran, dan filter "Bulan ini". Kalender di Riwayat tetap bulan '
       'kalender.'),
+  _Faq('Saldo di Kept beda dengan saldo sebenarnya',
+      'Kept hanya tahu yang dicatat, jadi isi saldo yang lupa dicatat membuat saldonya kurang. Kalau form Catat memperingatkan saldonya kurang padahal uangnya memang sudah keluar, ketuk "Tetap simpan". Untuk menyamakannya: Beranda → gerigi → Akun & dompet, ketuk akunnya, isi saldo yang sebenarnya, lalu pilih dicatat sebagai transaksi atau cukup mengubah saldo awal.'),
+  _Faq('Form Catat tertutup sebelum disimpan',
+      'Isiannya masih ada. Ketuk "Lanjutkan" di pesan yang muncul di bawah; pesannya tampil 8 detik. Setelah menyimpan, pesannya menyebut kategori dan akunnya. Kalau salah, ketuk "Ubah".'),
   _Faq('Memilih kategori lebih cepat',
       'Di atas tombol angka ada lima kategori yang paling sering kamu pakai. Ketuk salah satunya untuk mengganti kategori, atau "Semua" untuk daftar lengkap: grup di kiri, sub-nya di kanan. Tahan kategori di deretan itu untuk menyematkannya (pin) supaya selalu muncul. Chip nominal yang biasa dipakai bisa dinyalakan di Beranda → gerigi → Preferensi → Fitur → Nominal biasa.'),
   _Faq('Kategori terisi sendiri',

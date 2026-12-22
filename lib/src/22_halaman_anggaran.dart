@@ -32,7 +32,16 @@ class _BudgetPageState extends State<BudgetPage> {
       _catCtrls[c.id] =
           TextEditingController(text: _init(s.categoryBudgets[c.id] ?? 0));
     }
+    _opened = _signature();
   }
+
+  /// Isian saat halaman dibuka, untuk mengetahui apakah ada yang diubah.
+  late final String _opened;
+  String _signature() => [
+        _period.name,
+        for (final c in [_globalCtrl, _specialCtrl, ..._catCtrls.values])
+          parseAmount(c.text),
+      ].join('|');
 
   @override
   void dispose() {
@@ -63,10 +72,21 @@ class _BudgetPageState extends State<BudgetPage> {
   Widget build(BuildContext context) {
     final global = parseAmount(_globalCtrl.text);
     final over = global > 0 && _sumCats > global;
-    return Scaffold(
-      appBar: pageBar('Anggaran'),
-      body: ListView(
-        padding: pagePad(context, 32),
+    return UnsavedGuard(
+      dirty: _signature() != _opened,
+      message: 'Anggaran yang kamu ubah belum disimpan.',
+      onSave: _save,
+      child: Scaffold(
+        appBar: pageBar('Anggaran'),
+        body: _fields(global: global, over: over),
+        bottomNavigationBar:
+            StickySaveBar(label: 'Simpan anggaran', onPressed: _save),
+      ),
+    );
+  }
+
+  Widget _fields({required double global, required bool over}) => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           Text(
               'Semua batas dalam Rupiah. Transaksi mata uang lain dikonversi pakai '
@@ -163,12 +183,8 @@ class _BudgetPageState extends State<BudgetPage> {
                     color: C.amberDark),
               ),
             ),
-          const SizedBox(height: 16),
-          PrimaryButton(label: 'Simpan anggaran', onPressed: _save),
         ],
-      ),
-    );
-  }
+      );
 }
 
 

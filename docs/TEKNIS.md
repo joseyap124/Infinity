@@ -30,6 +30,7 @@ Kode Dart adalah **satu library**: `lib/main.dart` memuat `lib/src/NN_nama.dart`
 | Kerangka app, tab bawah, kunci PIN | `09_app_shell.dart`, `28_pin.dart`. Dua jalan kunci (v7.8.1): saat dibuka, `RootPage` menampilkan `PinLockScreen` sebagai isinya; saat kembali setelah 30 detik, `appLock` diisi dan `LockGate` (di `MaterialApp.builder`, di atas Navigator) menutup semua halaman, lembar, dan dialog tanpa membuangnya. Jangan mengunci dengan mengganti isi `RootPage` saja: halaman yang sudah terbuka tidak ikut tertutup. |
 | Beranda | `13_tab_1_beranda.dart` |
 | Form Catat (transaksi, berulang, template) | `17_form_transaksi_berulang_template.dart` |
+| Peringatan saldo, pesan setelah menyimpan, "Lanjutkan" (v7.9.0) | `12_aksi_transaksi.dart`: `FundsWarning`, `FundsCheck` (`fundsWarning`, `budgetNote`, `savedMessage`), `_offerResume` |
 | Daftar transaksi dan aksinya | `12_aksi_transaksi.dart`, `14_tab_2_riwayat.dart` |
 | Anggaran | `22_halaman_anggaran.dart` |
 | Jatah harian dan saran Beranda | `33_aman_dibelanjakan_insight.dart` |
@@ -42,6 +43,12 @@ Kode Dart adalah **satu library**: `lib/main.dart` memuat `lib/src/NN_nama.dart`
 Bar bawah (v7.0.0): empat tab (Beranda, Riwayat, Rencana, Statistik) dan tombol **Catat** bulat di tengah, widget `_BottomBar` di `09_app_shell.dart`. Pengaturan (dulu tab Lainnya, kelas `MoreTab` di `16_tab_4_lainnya.dart`) adalah halaman yang dibuka dari ikon gerigi di kartu utama Beranda; baris Preferensi di dalamnya membuka `SettingsPage` (`43_rencana_pengaturan.dart`).
 
 Form Catat (v7.1.0, `_buildOnePage` di `17_form_transaksi_berulang_template.dart`, untuk pengeluaran dan pemasukan): kartu berlabel teks (`_fRow`: Tanggal, Jumlah, Kategori, Akun, Detail; 52 dp) di atas panel bawah yang berganti. Panel angka (`_amountPanelBody`) berisi deretan kategori (`_categoryStrip`, `frequentCategories` dengan batas `kCatStripSlots` = 5, ditambah "Semua") dan keypad; tingginya tetap (`amountPanelHeight`, tambah 52 dp kalau fitur `nominal` menyala untuk chip "Biasanya di ..."). Panel kategori (`_categoryPanelBody`) dua kolom: grup di kiri, isi kolom kanan dari `catPanelGroup` dan `catPanelItems`. Saklar "Di luar jatah harian" ada di lembar Detail (`_outsideTile`), statusnya ditulis di baris Detail lewat `txDetailSummary`. Form transfer, berulang, dan template tidak berubah.
+
+Isian yang tidak hilang (v7.9.0):
+- `TxFormSheet` menandai isian awalnya (`_savedSig`, dari `_signature()`). Saat lembarnya tertutup tanpa hasil, `PopScope` di `build` mengirim `UnsavedForm` lewat `onUnsaved`; ini menangkap semua jalan keluar, termasuk geser ke bawah. Pemanggilnya (`openTxForm`, `editTx`, `openRecurringForm`, `openTemplateForm`) menampilkan `_offerResume`. **Isian baru di form harus ikut di `_signature()` dan `_snapshot()`**, kalau tidak isian itu hilang saat dilanjutkan.
+- Pesan yang tombolnya membuka lembar memakai `_rootContext`, bukan konteks halaman pemanggil, karena halamannya bisa sudah tertutup saat tombolnya diketuk.
+- Halaman pengaturan dengan tombol simpan: `UnsavedGuard` membungkus `Scaffold`, dan `StickySaveBar` dipasang sebagai `bottomNavigationBar` (bukan di dalam `body`, supaya pesan singkat tidak menutupinya).
+- Saldo atau limit: `FundsCheck.fundsWarning`. Kosong berarti cukup. Hanya form transaksi yang memeriksa; aturan berulang tidak.
 
 Kartu informasi "Perlu perhatian" (`InsightStrip`, `33_...insight.dart`): id yang berawalan `kInsightDismissOnce` (recap, proj, event, bill, inst, cc, unusual) disembunyikan selamanya setelah ditutup; id lain (save_fail, pend_full, rates, debt, goal) muncul lagi besok. Aturannya di `insightHidden`; `pruneDismissedInsights` membuang catatan lebih dari 62 hari. Petunjuk Catat cepat dihitung di `AppSettings.quickHintSeen` (opsional, ditulis hanya kalau > 0).
 

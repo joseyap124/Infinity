@@ -20,22 +20,155 @@ Future<FormResult?> showTxForm(
   bool isEditing = false,
   Frequency? frequency,
   Future<void> Function(FormResult r)? onContinue,
+  UnsavedForm? resume,
+  ValueChanged<UnsavedForm>? onUnsaved,
 }) {
   return showSheet<FormResult>(
     context,
     TxFormSheet(
       store: store,
-      draft: draft,
+      draft: resume?.draft ?? draft,
       mode: mode,
       excludeTxId: excludeTxId,
       isEditing: isEditing,
-      frequency: frequency,
+      frequency: resume?.frequency ?? frequency,
       onContinue: onContinue,
+      resume: resume,
+      onUnsaved: onUnsaved,
     ),
   );
 }
 
-/// Mengembalikan true kalau transaksi disimpan.
+/// Konteks Navigator utama. Tetap ada walau halaman pemanggilnya sudah
+/// ditutup, jadi tombol di pesan bawah (Ubah, Lanjutkan) selalu berfungsi.
+BuildContext _rootContext(BuildContext context) =>
+    Navigator.of(context, rootNavigator: true).context;
+
+/// Form ditutup (X, digeser ke bawah, atau tombol kembali) dengan isian yang
+/// belum disimpan. Tidak bertanya dulu, karena biasanya memang mau batal;
+/// pesannya memberi jalan kembali (v7.9.0).
+void _offerResume(BuildContext root, AppStore store, UnsavedForm f,
+    {required bool isEditing, required VoidCallback onResume}) {
+  final d = f.draft;
+  snack(
+      root,
+      isEditing
+          ? 'Perubahan belum disimpan'
+          : d.amount > 0
+              ? tr('{0} belum disimpan',
+                  [money(d.amount, store.currencyOf(d.accountId))])
+              : 'Isian belum disimpan',
+      action: SnackBarAction(label: tr('Lanjutkan'), onPressed: onResume),
+      seconds: 8);
+}
+
+/// Saldo atau limit kartu kredit yang tidak cukup untuk sebuah pengeluaran
+/// atau transfer (v7.9.0). Dulu form menolak menyimpan. Sekarang hanya
+/// memperingatkan: saldo di Kept cuma catatan, uangnya bisa saja sudah
+/// benar-benar keluar sementara isi saldonya lupa dicatat.
+class FundsWarning {
+  const FundsWarning(
+      {required this.account, required this.balance, required this.after});
+  final Account account;
+
+  /// Saldo menurut Kept, sebelum dan sesudah transaksi ini.
+  final double balance;
+  final double after;
+
+  bool get isCredit => account.type == AccountType.credit;
+
+  /// [hide]: nominal saldo disembunyikan (ikon mata di Beranda).
+  String title({bool hide = false}) => isCredit
+      ? tr('Melewati limit {0}', [account.name])
+      : hide
+          ? tr('Saldo {0} di Kept kurang', [account.name])
+          : tr('Saldo {0} di Kept {1}',
+              [account.name, money(balance, account.currency)]);
+
+  String body({bool hide = false}) {
+    if (isCredit) {
+      final left = math.max(0.0, account.creditLimit + balance);
+      return hide
+          ? tr('Kalau transaksinya memang sudah terjadi, simpan saja.')
+          : tr('Sisa limitnya {0}. Kalau transaksinya memang sudah terjadi, simpan saja.',
+              [money(left, account.currency)]);
+    }
+    return hide
+        ? tr('Kalau uangnya memang sudah keluar, simpan saja. Saldonya jadi minus.')
+        : tr('Kalau uangnya memang sudah keluar, simpan saja. Saldonya jadi {0}.',
+            [money(after, account.currency)]);
+  }
+
+  /// Tautan di ujung peringatan, membuka form akunnya.
+  String get fixLabel => isCredit ? tr('Ubah limit') : tr('Samakan saldo');
+
+  /// Satu kalimat untuk pesan setelah Catat cepat menyimpan.
+  String savedNote({bool hide = false}) => isCredit
+      ? tr('Melewati limit {0}.', [account.name])
+      : hide
+          ? tr('Saldo {0} jadi minus.', [account.name])
+          : tr('Saldo {0} jadi {1}.',
+              [account.name, money(after, account.currency)]);
+}
+
+extension FundsCheck on AppStore {
+  /// null = saldo atau limitnya cukup, atau tidak perlu diperiksa.
+  FundsWarning? fundsWarning(TxType type, String accountId, double amount,
+      {String? excludeTxId}) {
+    if (type == TxType.income || amount <= 0) return null;
+    final acc = accountById(accountId);
+    if (acc == null) return null;
+    final bal = balanceOf(accountId, excludeTxId: excludeTxId);
+    final after = bal - amount;
+    final short = acc.type == AccountType.credit
+        ? acc.creditLimit > 0 && after < -acc.creditLimit - 0.001
+        : after < -0.001;
+    return short
+        ? FundsWarning(account: acc, balance: bal, after: after)
+        : null;
+  }
+
+  /// Kalimat anggaran setelah pengeluaran dicatat, hanya kalau sisanya di
+  /// bawah 10% atau sudah lewat.
+  String? budgetNote(DateTime now) {
+    final s = settings;
+    if (s.globalBudget <= 0) return null;
+    final left =
+        s.globalBudget - sumIDR(TxType.expense, s.budgetPeriod.range(now));
+    if (BudgetStatus.of(left / s.globalBudget) != BudgetStatus.broke) {
+      return null;
+    }
+    final p = tr(s.budgetPeriod.current);
+    if (s.hideBalance) {
+      return left < 0
+          ? tr('Anggaran {0} sudah lewat.', [p])
+          : tr('Anggaran {0} hampir habis.', [p]);
+    }
+    return left < 0
+        ? tr('Anggaran {0} lewat {1}.', [p, money(-left)])
+        : tr('Anggaran {0} tinggal {1}.', [p, money(left)]);
+  }
+
+  /// Pesan setelah transaksi disimpan (v7.9.0). Menyebut kategori dan akunnya,
+  /// karena kategori terisi otomatis dan yang salah mudah lolos. [funds] diisi
+  /// oleh Catat cepat, yang menyimpan tanpa memperingatkan dulu.
+  String savedMessage(Transaction t, DateTime now, {FundsWarning? funds}) {
+    final amount = money(t.amount, currencyOf(t.accountId));
+    final from = accountName(t.accountId);
+    final where = t.type == TxType.transfer
+        ? '$from → ${accountName(t.toAccountId)}'
+        : '${t.splits.length > 1 ? tr('{0} kategori', [t.splits.length]) : shortCategoryName(categoryById(t.categoryId)?.name ?? 'Tanpa kategori')} · $from';
+    final note = t.type == TxType.expense ? budgetNote(now) : null;
+    return [
+      '${t.type == TxType.income ? '+' : ''}$amount · $where',
+      if (funds != null) funds.savedNote(hide: settings.hideBalance),
+      ?note,
+    ].join('\n');
+  }
+}
+
+/// Mengembalikan true kalau transaksi disimpan. [onSaved] juga dipanggil kalau
+/// form sempat ditutup lalu disimpan lewat "Lanjutkan".
 Future<bool> openTxForm(
   BuildContext context,
   AppStore store, {
@@ -45,9 +178,14 @@ Future<bool> openTxForm(
   bool keepPrefillDate = false,
   String? toAccountId,
   double? amount,
+  UnsavedForm? resume,
+  VoidCallback? onSaved,
 }) async {
+  final root = _rootContext(context);
   TxDraft draft;
-  if (prefill != null) {
+  if (resume != null) {
+    draft = resume.draft;
+  } else if (prefill != null) {
     if (!keepPrefillDate) prefill.date = DateTime.now();
     draft = prefill;
   } else if (template != null) {
@@ -67,21 +205,35 @@ Future<bool> openTxForm(
         toAccountId: toAccountId,
         amount: amount ?? 0);
   }
+  UnsavedForm? unsaved;
   final r = await showTxForm(context, store,
       draft: draft,
+      resume: resume,
+      onUnsaved: (u) => unsaved = u,
       // Simpan & lanjut: simpan tanpa menutup form.
       onContinue: (r) async {
-        if (context.mounted) _commitNewTx(context, store, r, announce: false);
+        if (root.mounted) _commitNewTx(root, store, r, announce: false);
       });
-  if (r == null || !context.mounted) return false;
-  _commitNewTx(context, store, r, announce: true);
+  if (!root.mounted) return false;
+  if (r == null) {
+    final u = unsaved;
+    if (u != null) {
+      _offerResume(root, store, u,
+          isEditing: false,
+          onResume: () =>
+              openTxForm(root, store, resume: u, onSaved: onSaved));
+    }
+    return false;
+  }
+  _commitNewTx(root, store, r, announce: true);
+  onSaved?.call();
   return true;
 }
 
 /// Menyimpan hasil form transaksi baru, termasuk template dan peringatan
 /// anggaran. [announce] false kalau form masih terbuka (Simpan & lanjut).
 Transaction _commitNewTx(BuildContext context, AppStore store, FormResult r,
-    {required bool announce, bool undo = false}) {
+    {required bool announce, bool undo = false, FundsWarning? funds}) {
   final before = store.budgetStatusNow();
   final t = r.draft.toTransaction(store.newId());
   store.upsertTransaction(t);
@@ -95,37 +247,38 @@ Transaction _commitNewTx(BuildContext context, AppStore store, FormResult r,
       status != null &&
       status != BudgetStatus.safe &&
       status != before) {
-    final spent =
+    final left = st.globalBudget -
         store.sumIDR(TxType.expense, st.budgetPeriod.range(DateTime.now()));
     unawaited(Notifier.instance.showNow(
         2,
-        'Anggaran ${st.budgetPeriod.current}: ${status.message}',
+        tr('Anggaran {0}: {1}',
+            [tr(st.budgetPeriod.current), tr(budgetStatusText(status, left))]),
         st.notifHideAmounts
-            ? 'Buka Kept untuk lihat sisa anggaran.'
-            : 'Sisa ${money(st.globalBudget - spent)} dari ${money(st.globalBudget)}.'));
+            ? tr('Buka Kept untuk lihat sisa anggaran.')
+            : left < 0
+                ? tr('Lewat {0} dari {1}.',
+                    [money(-left), money(st.globalBudget)])
+                : tr('Sisa {0} dari {1}.',
+                    [money(left), money(st.globalBudget)])));
   }
-  // Catat cepat langsung simpan: beri kesempatan membatalkan.
-  final action = undo
-      ? SnackBarAction(
-          label: 'Batalkan',
-          onPressed: () => store.deleteTransaction(t.id),
-        )
-      : null;
-  if (t.type == TxType.expense && status == BudgetStatus.broke) {
-    snack(
-        context,
-        tr('{0} Anggaran {1} hampir habis.', [
-          tr(BudgetStatus.broke.message),
-          tr(store.settings.budgetPeriod.current)
-        ]),
-        action: action);
-  } else if (announce) {
-    snack(
-        context,
-        tr('{0} {1} tercatat ✅',
-            [tr(t.type.label), money(t.amount, store.currencyOf(t.accountId))]),
-        action: action);
-  }
+  if (!announce) return t;
+  final root = _rootContext(context);
+  snack(root, store.savedMessage(t, DateTime.now(), funds: funds),
+      // Catat cepat langsung menyimpan, jadi yang dibutuhkan pembatalan. Dari
+      // form, yang paling sering salah adalah kategorinya.
+      action: undo
+          ? SnackBarAction(
+              label: tr('Batalkan'),
+              onPressed: () => store.deleteTransaction(t.id),
+            )
+          : SnackBarAction(
+              label: tr('Ubah'),
+              onPressed: () {
+                final i = store.transactions.indexWhere((x) => x.id == t.id);
+                if (i < 0 || !root.mounted) return;
+                editTx(root, store, store.transactions[i]);
+              },
+            ));
   return t;
 }
 
@@ -146,23 +299,14 @@ String? _quickSaveProblem(AppStore store, TxTemplate t) {
       return 'kategori hilang';
     }
   }
-  if (t.type != TxType.income) {
-    final bal = store.balanceOf(acc.id);
-    if (acc.type == AccountType.credit) {
-      if (acc.creditLimit > 0 && bal - t.amount < -acc.creditLimit - 0.001) {
-        return 'melebihi limit';
-      }
-    } else if (t.amount > bal + 0.001) {
-      return 'saldo kurang';
-    }
-  }
   return null;
 }
 
 /// Ketuk template di Catat cepat: langsung tersimpan (tanggal = sekarang) dan
-/// muncul tombol Batalkan. Kalau template belum lengkap atau saldo tidak
-/// cukup, form dibuka seperti biasa supaya bisa dilengkapi. Mengembalikan
-/// true kalau ada transaksi tersimpan.
+/// muncul tombol Batalkan. Kalau template belum lengkap, form dibuka seperti
+/// biasa supaya bisa dilengkapi. Saldo yang kurang tidak menghalangi (v7.9.0);
+/// pesannya menyebut saldonya jadi berapa. Mengembalikan true kalau ada
+/// transaksi tersimpan.
 Future<bool> quickSaveTemplate(
     BuildContext context, AppStore store, TxTemplate t) async {
   if (_quickSaveProblem(store, t) != null) {
@@ -171,17 +315,34 @@ Future<bool> quickSaveTemplate(
   final draft = TxDraft.fromTemplate(t);
   if (draft.title.trim().isEmpty) draft.title = _defaultTitle(store, draft);
   HapticFeedback.lightImpact();
-  _commitNewTx(context, store, FormResult(draft), announce: true, undo: true);
+  final funds = store.fundsWarning(t.type, t.accountId, t.amount);
+  _commitNewTx(context, store, FormResult(draft),
+      announce: true, undo: true, funds: funds);
   return true;
 }
 
-Future<void> editTx(BuildContext context, AppStore store, Transaction t) async {
+Future<void> editTx(BuildContext context, AppStore store, Transaction t,
+    {UnsavedForm? resume}) async {
+  final root = _rootContext(context);
+  UnsavedForm? unsaved;
   final r = await showTxForm(context, store,
-      draft: TxDraft.fromTransaction(t), excludeTxId: t.id, isEditing: true);
-  if (r == null || !context.mounted) return;
+      draft: TxDraft.fromTransaction(t),
+      excludeTxId: t.id,
+      isEditing: true,
+      resume: resume,
+      onUnsaved: (u) => unsaved = u);
+  if (!root.mounted) return;
+  if (r == null) {
+    final u = unsaved;
+    if (u != null) {
+      _offerResume(root, store, u,
+          isEditing: true, onResume: () => editTx(root, store, t, resume: u));
+    }
+    return;
+  }
   store.upsertTransaction(
       r.draft.toTransaction(t.id, recurringId: t.recurringId));
-  snack(context, 'Transaksi diperbarui ✅');
+  snack(root, 'Transaksi diperbarui ✅');
 }
 
 String _txAmountText(AppStore store, Transaction t) {
@@ -356,7 +517,9 @@ Future<void> openTxDetail(
 }
 
 Future<void> openRecurringForm(BuildContext context, AppStore store,
-    {RecurringRule? rule}) async {
+    {RecurringRule? rule, UnsavedForm? resume}) async {
+  final root = _rootContext(context);
+  UnsavedForm? unsaved;
   final draft = rule == null
       ? TxDraft(
           type: TxType.expense,
@@ -376,8 +539,20 @@ Future<void> openRecurringForm(BuildContext context, AppStore store,
       draft: draft,
       mode: FormMode.recurring,
       frequency: rule?.frequency ?? Frequency.monthly,
-      isEditing: rule != null);
-  if (r == null || !context.mounted) return;
+      isEditing: rule != null,
+      resume: resume,
+      onUnsaved: (u) => unsaved = u);
+  if (!root.mounted) return;
+  if (r == null) {
+    final u = unsaved;
+    if (u != null) {
+      _offerResume(root, store, u,
+          isEditing: rule != null,
+          onResume: () =>
+              openRecurringForm(root, store, rule: rule, resume: u));
+    }
+    return;
+  }
   final d = r.draft;
   store.upsertRecurring(RecurringRule(
     id: rule?.id ?? store.newId(),
@@ -395,7 +570,7 @@ Future<void> openRecurringForm(BuildContext context, AppStore store,
   ));
   final created = store.processRecurring();
   snack(
-      context,
+      root,
       created > 0
           ? tr('Tersimpan. {0} transaksi yang sudah jatuh tempo langsung dicatat.', [created])
           : 'Transaksi berulang tersimpan ✅');
@@ -403,20 +578,34 @@ Future<void> openRecurringForm(BuildContext context, AppStore store,
 
 /// Template baru, atau edit template [existing] tanpa membuat yang baru.
 Future<void> openTemplateForm(BuildContext context, AppStore store,
-    {TxTemplate? existing}) async {
+    {TxTemplate? existing, UnsavedForm? resume}) async {
+  final root = _rootContext(context);
+  UnsavedForm? unsaved;
   final r = await showTxForm(context, store,
       draft: existing != null
           ? TxDraft.fromTemplate(existing)
           : TxDraft(type: TxType.expense, accountId: store.defaultAccountId),
       mode: FormMode.template,
-      isEditing: existing != null);
-  if (r == null || !context.mounted) return;
+      isEditing: existing != null,
+      resume: resume,
+      onUnsaved: (u) => unsaved = u);
+  if (!root.mounted) return;
+  if (r == null) {
+    final u = unsaved;
+    if (u != null) {
+      _offerResume(root, store, u,
+          isEditing: existing != null,
+          onResume: () =>
+              openTemplateForm(root, store, existing: existing, resume: u));
+    }
+    return;
+  }
   if (existing != null) {
     store.updateTemplate(r.draft.toTemplate(existing.id));
-    snack(context, 'Catat cepat diperbarui ✅');
+    snack(root, 'Catat cepat diperbarui ✅');
   } else {
     store.addTemplate(r.draft.toTemplate(store.newId()));
-    snack(context, 'Catat cepat tersimpan ✅');
+    snack(root, 'Catat cepat tersimpan ✅');
   }
 }
 

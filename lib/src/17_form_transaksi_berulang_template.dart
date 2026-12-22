@@ -14,10 +14,19 @@ class TxFormSheet extends StatefulWidget {
     this.isEditing = false,
     this.frequency,
     this.onContinue,
+    this.resume,
+    this.onUnsaved,
   });
 
   /// Dipanggil untuk menyimpan transaksi tanpa menutup form (Simpan & lanjut).
   final Future<void> Function(FormResult r)? onContinue;
+
+  /// Isian yang dilanjutkan setelah form sempat ditutup (lihat [onUnsaved]).
+  final UnsavedForm? resume;
+
+  /// Dipanggil saat form ditutup dengan isian yang belum disimpan, lewat jalan
+  /// apa pun: X, digeser ke bawah, atau tombol kembali (v7.9.0).
+  final ValueChanged<UnsavedForm>? onUnsaved;
 
   final AppStore store;
   final TxDraft draft;
@@ -107,9 +116,16 @@ class _TxFormSheetState extends State<TxFormSheet> {
     } else {
       _syncToAmount();
     }
-    _titleCtrl.text = d.title;
+    // Judul yang dulu terisi otomatis (nama kategori atau "Transfer ke ...")
+    // dikosongkan lagi, supaya ikut berganti saat kategorinya dibetulkan
+    // (v7.9.0). Dulu judulnya tertinggal di kategori yang lama.
+    final autoTitle = widget.isEditing &&
+        widget.mode == FormMode.transaction &&
+        d.title == _defaultTitle(store, d);
+    _titleCtrl.text = autoTitle ? '' : d.title;
     _noteCtrl.text = d.note;
-    _catTouched = widget.isEditing;
+    _catTouched = widget.isEditing || (widget.resume?.catTouched ?? false);
+    _saveTemplate = widget.resume?.saveTemplate ?? false;
     _titleFocus.addListener(_onTitleFocus);
     if (d.splits.length > 1 && d.type != TxType.transfer) {
       // Bagian pertama = kategori utama (dihitung otomatis).
@@ -127,6 +143,94 @@ class _TxFormSheetState extends State<TxFormSheet> {
     // Acara dihapus di v7.3.0: tanda acara lama dipertahankan saat mengedit
     // supaya data tidak berubah, tapi transaksi baru tidak ditandai lagi.
     _eventId = widget.isEditing ? d.eventId : null;
+    // Isian yang dilanjutkan memang belum pernah disimpan, jadi tidak punya
+    // keadaan awal: ditutup lagi tanpa disimpan, ditawarkan lagi.
+    _savedSig = widget.resume == null ? _signature() : null;
+  }
+
+  // ------------------------------------------------ isian yang belum disimpan
+
+  /// Isian saat form dibuka, untuk mengetahui apakah ada yang diubah.
+  String? _savedSig;
+
+  String _signature() => [
+        _type.name,
+        _amountCtrl.text,
+        if (_toTouched) _toAmountCtrl.text,
+        _categoryId,
+        _fromId,
+        if (_type == TxType.transfer) _toId,
+        dayOnly(_date),
+        _titleCtrl.text.trim(),
+        _noteCtrl.text.trim(),
+        _photos.join(','),
+        for (final (c, ctrl) in _splits) '$c:${ctrl.text}',
+        _outside,
+        _frequency.name,
+        _saveTemplate,
+      ].join('|');
+
+  bool get _hasInput =>
+      _amount > 0 ||
+      _titleCtrl.text.trim().isNotEmpty ||
+      _noteCtrl.text.trim().isNotEmpty ||
+      _photos.isNotEmpty;
+
+  /// Form baru tanpa nominal, catatan, atau foto tidak dianggap berisi, walau
+  /// jenis atau akunnya sempat diganti.
+  bool get _unsaved =>
+      (widget.isEditing || _hasInput) && _signature() != _savedSig;
+
+  /// Isian apa adanya, tanpa diperiksa.
+  TxDraft _snapshot() => TxDraft(
+        type: _type,
+        title: _titleCtrl.text.trim(),
+        amount: _amount,
+        toAmount: _crossCurrency && _toTouched
+            ? parseAmount(_toAmountCtrl.text, decimals: hasDecimals(_toCur))
+            : null,
+        categoryId: _type == TxType.transfer ? null : _categoryId,
+        accountId: _fromId,
+        toAccountId: _type == TxType.transfer ? _toId : null,
+        date: _date,
+        note: _noteCtrl.text.trim(),
+        photos: _photos,
+        eventId: _eventId,
+        splits: _splitting && _categoryId != null
+            ? [
+                TxSplit(_categoryId!, _mainShare),
+                for (final (c, ctrl) in _splits) TxSplit(c, _splitAmount(ctrl)),
+              ]
+            : null,
+        outside: _outside,
+      );
+
+  void _onPop(bool didPop, Object? result) {
+    if (!didPop || result != null || !_unsaved) return;
+    widget.onUnsaved?.call(UnsavedForm(_snapshot(),
+        frequency: _frequency,
+        saveTemplate: _saveTemplate,
+        catTouched: _catTouched));
+  }
+
+  // -------------------------------------------------------- saldo tidak cukup
+
+  /// Isian yang peringatan saldonya sudah ditampilkan. Mengubah jenis, akun,
+  /// atau nominal membuatnya berbeda, jadi peringatannya diulang.
+  (TxType, String, double)? _warnedFor;
+  (TxType, String, double) get _fundsKey => (_type, _fromId, _amount);
+  final _amountRowKey = GlobalKey();
+
+  FundsWarning? get _funds => widget.mode == FormMode.transaction
+      ? store.fundsWarning(_type, _fromId, _amount,
+          excludeTxId: widget.excludeTxId)
+      : null;
+
+  FundsWarning? get _shownFunds => _warnedFor == _fundsKey ? _funds : null;
+
+  Future<void> _fixFunds(Account a) async {
+    await showSheet<void>(context, AccountEditorSheet(store: store, account: a));
+    if (mounted) setState(() {});
   }
 
   @override
@@ -461,18 +565,6 @@ class _TxFormSheetState extends State<TxFormSheet> {
       err = 'Isi nominal setiap bagian kategori, atau hapus bagian yang kosong.';
     } else if (_splitting && _mainShare <= 0) {
       err = 'Jumlah bagian melebihi total. Kurangi salah satu bagian.';
-    } else if (widget.mode == FormMode.transaction && _type != TxType.income) {
-      final acc = store.accountById(_fromId)!;
-      final bal = store.balanceOf(_fromId, excludeTxId: widget.excludeTxId);
-      if (acc.type == AccountType.credit) {
-        if (acc.creditLimit > 0 && bal - amount < -acc.creditLimit - 0.001) {
-          err =
-              'Melebihi limit ${acc.name} (sisa limit ${money(acc.creditLimit + bal, acc.currency)}).';
-        }
-      } else if (amount > bal + 0.001) {
-        err =
-            'Saldo ${acc.name} tidak cukup (sisa ${money(bal, acc.currency)}).';
-      }
     }
     if (err == null && _crossCurrency) {
       toAmount =
@@ -482,6 +574,25 @@ class _TxFormSheetState extends State<TxFormSheet> {
     if (err != null) {
       HapticFeedback.mediumImpact();
       setState(() => _error = err);
+      return null;
+    }
+    // Saldo atau limit kurang: ketukan pertama memperingatkan, ketukan kedua
+    // ("Tetap simpan") menyimpan. Salah ketik nominal tetap ketahuan.
+    if (_warnedFor != _fundsKey && _funds != null) {
+      HapticFeedback.mediumImpact();
+      setState(() {
+        _error = null;
+        _warnedFor = _fundsKey;
+      });
+      // Di layar pendek kartu isiannya tergulung di balik panel angka. Saat
+      // memutuskan "Tetap simpan", yang perlu kelihatan adalah nominalnya.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final row = _amountRowKey.currentContext;
+        if (row != null && row.mounted) {
+          Scrollable.ensureVisible(row,
+              duration: const Duration(milliseconds: 200), alignment: 0.5);
+        }
+      });
       return null;
     }
 
@@ -1906,6 +2017,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
   }
 
   String get _saveLabel {
+    if (_shownFunds != null) return 'Tetap simpan';
     if (widget.isEditing) return 'Simpan perubahan';
     final a = _amount;
     if (a <= 0) return 'Simpan';
@@ -1936,12 +2048,14 @@ class _TxFormSheetState extends State<TxFormSheet> {
   /// kolom, penanda di kanan. Semua baris setinggi 52 dp. Baris yang aktif
   /// (panel bawahnya sedang terbuka) diberi latar netral, bukan warna jenis.
   Widget _fRow(
-      {required String label,
+      {Key? key,
+      required String label,
       required Widget value,
       Widget? trailing,
       bool active = false,
       required VoidCallback onTap}) {
     return TapLayer(
+      key: key,
       child: InkWell(
         onTap: onTap,
         child: Container(
@@ -1964,6 +2078,39 @@ class _TxFormSheetState extends State<TxFormSheet> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Nama akun dan saldonya (v7.9.0), supaya saldo yang kurang kelihatan
+  /// sebelum menyimpan. Saldo di kanan; kalau tidak muat (nama panjang, huruf
+  /// besar) turun ke bawah nama.
+  Widget _accountFieldValue(String id) {
+    final bal = store.balanceOf(id, excludeTxId: widget.excludeTxId);
+    return Row(
+      children: [
+        _accountLeading(id, size: 24),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              Text(store.accountName(id),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _fieldValue),
+              if (!store.settings.hideBalance)
+                Text(money(bal, store.currencyOf(id)),
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontFeatures: kTabular,
+                        color: bal < 0 ? C.redDark : C.muted)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -2069,6 +2216,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 ),
                 _fDivider(),
                 _fRow(
+                  key: _amountRowKey,
                   label: 'Jumlah',
                   value: Semantics(
                     label: 'Nominal $shown',
@@ -2143,8 +2291,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                 _fDivider(),
                 _fRow(
                   label: 'Akun',
-                  value: _fIconValue(_accountLeading(_fromId, size: 24),
-                      store.accountName(_fromId)),
+                  value: _accountFieldValue(_fromId),
                   trailing: Icon(Icons.expand_more_rounded, color: C.muted),
                   onTap: () => _pickAccount(to: false),
                 ),
@@ -2466,6 +2613,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
     final shown = empty ? '0' : (dec ? raw.replaceAll('.', ',') : raw);
     final title = _titleCtrl.text.trim();
     final mm = !isTransfer;
+    final funds = _shownFunds;
     final panelH =
         (MediaQuery.of(context).size.height * 0.36).clamp(280.0, 340.0).toDouble();
 
@@ -2686,7 +2834,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (_info != null && _error == null)
+                        if (_info != null && _error == null && funds == null)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Text(_info!,
@@ -2701,6 +2849,15 @@ class _TxFormSheetState extends State<TxFormSheet> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: ErrorBox(_error!),
+                          )
+                        else if (funds != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: FundsWarningBox(
+                              warning: funds,
+                              hide: store.settings.hideBalance,
+                              onFix: () => _fixFunds(funds.account),
+                            ),
                           ),
                         if (!mm) ...[
                           _numpadToggle(),
@@ -2761,8 +2918,15 @@ class _TxFormSheetState extends State<TxFormSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (widget.mode == FormMode.transaction) return _buildOnePage(context);
+  Widget build(BuildContext context) => PopScope<Object?>(
+        onPopInvokedWithResult: _onPop,
+        child: widget.mode == FormMode.transaction
+            ? _buildOnePage(context)
+            : _buildClassic(context),
+      );
+
+  /// Form Transaksi berulang dan Catat cepat, masih tata letak lama.
+  Widget _buildClassic(BuildContext context) {
     final accent = _type.color;
     final isTransfer = _type == TxType.transfer;
     final mode = widget.mode;
@@ -3152,6 +3316,69 @@ class _TxFormSheetState extends State<TxFormSheet> {
               onPressed: _submit,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Peringatan saldo atau limit di form Catat (v7.9.0). Seluruh kotaknya bisa
+/// diketuk untuk membuka form akunnya.
+class FundsWarningBox extends StatelessWidget {
+  const FundsWarningBox(
+      {super.key,
+      required this.warning,
+      required this.onFix,
+      this.hide = false});
+  final FundsWarning warning;
+  final VoidCallback onFix;
+  final bool hide;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Material(
+        color: C.amberDark.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onFix,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_rounded, color: C.amberDark, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      m.Text(warning.title(hide: hide),
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: C.carbon)),
+                      const SizedBox(height: 2),
+                      m.Text.rich(
+                        TextSpan(children: [
+                          TextSpan(text: '${warning.body(hide: hide)} '),
+                          TextSpan(
+                              text: warning.fixLabel,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: C.accentDark)),
+                        ]),
+                        style: TextStyle(
+                            fontSize: 13, height: 1.35, color: C.carbon),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

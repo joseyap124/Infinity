@@ -15,7 +15,9 @@ import 'package:flutter/material.dart'
         Column,
         DateTimeRange,
         Dismissible,
+        Center,
         Divider,
+        FittedBox,
         Icons,
         ListView,
         MaterialApp,
@@ -25,6 +27,7 @@ import 'package:flutter/material.dart'
         Rect,
         Scaffold,
         SingleChildScrollView,
+        Size,
         SizedBox,
         TextButton,
         TextField,
@@ -2584,7 +2587,7 @@ void main() {
       gLang.value = AppLang.zh;
       expect(tr('Sisa limit {0} dari {1}', ['Rp 1', 'Rp 9']), '额度剩余 Rp 1 / Rp 9');
       // Urutan isian di terjemahan boleh berbeda dari kalimat Indonesia.
-      expect(tr('{0} Anggaran {1} hampir habis.', ['A', 'B']), 'A B预算快用完了。');
+      expect(tr('{0} dari {1} hari', [3, 30]), '30天中的3天');
     });
 
     test('pola untuk teks berangka', () {
@@ -4699,6 +4702,278 @@ void main() {
       expect(find.textContaining('Kartu Kredit'), findsWidgets);
       expect(find.bySemanticsLabel('Tutup'), findsWidgets);
       handle.dispose();
+    });
+  });
+
+  group('Saldo kurang, isian dilanjutkan, tombol simpan (v7.9.0)', () {
+    final now = DateTime.now();
+
+    /// Layar setinggi HP: form Catat tidak muat di 800x600 bawaan tes.
+    void phone(WidgetTester tester) {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    AppStore toko(List<Account> accounts, [List<Transaction> txs = const []]) {
+      final s = storeWith(accounts, txs);
+      s.categories = [
+        TxCategory(id: 'makan', name: 'Makan dan Minum 🍲', type: TxType.expense, icon: 'food', color: 0xFFFB8C00),
+        TxCategory(id: 'gaji', name: 'Gaji', type: TxType.income, icon: 'salary', color: 0xFFFFA000),
+      ];
+      return s;
+    }
+
+    Future<void> open(WidgetTester tester, AppStore s, void Function(BuildContext) onTap) async {
+      phone(tester);
+      await tester.pumpWidget(MaterialApp(
+          home: Builder(
+              builder: (ctx) => Scaffold(
+                  body: TextButton(
+                      onPressed: () => onTap(ctx),
+                      child: const m.Text('mulai'))))));
+      await tester.tap(find.text('mulai'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> ketik(WidgetTester tester, List<String> keys) async {
+      for (final k in keys) {
+        await tester.tap(find.text(k).last);
+        await tester.pump();
+      }
+    }
+
+    test('peringatan saldo: pengeluaran, transfer, dan limit kartu', () {
+      final s = storeWith([
+        acc('a', initial: 10000),
+        acc('b'),
+        Account(id: 'cc', name: 'Kartu', type: AccountType.credit, initialBalance: -900000, color: 0xFF000000, creditLimit: 1000000),
+        Account(id: 'cc2', name: 'Tanpa limit', type: AccountType.credit, initialBalance: 0, color: 0xFF000000),
+      ]);
+      expect(s.fundsWarning(TxType.expense, 'a', 10000), isNull);
+      final f = s.fundsWarning(TxType.expense, 'a', 25000)!;
+      expect(f.after, -15000);
+      expect(f.title(), 'Saldo A di Kept ${money(10000)}');
+      expect(f.body(), contains(money(-15000)));
+      expect(f.title(hide: true), isNot(contains('Rp')));
+      expect(f.body(hide: true), isNot(contains('Rp')));
+      expect(s.fundsWarning(TxType.transfer, 'b', 1), isNotNull);
+      expect(s.fundsWarning(TxType.income, 'b', 1), isNull);
+      expect(s.fundsWarning(TxType.expense, 'b', 0), isNull);
+      expect(s.fundsWarning(TxType.expense, 'cc', 100000), isNull);
+      final c = s.fundsWarning(TxType.expense, 'cc', 100001)!;
+      expect(c.isCredit, isTrue);
+      expect(c.body(), contains(money(100000)));
+      expect(s.fundsWarning(TxType.expense, 'cc2', 99999999), isNull);
+    });
+
+    test('pesan simpan menyebut kategori dan akun', () {
+      final s = toko([acc('gopay', initial: 100000), acc('jago')]);
+      final keluar = tx('1', TxType.expense, 45000, 'gopay', cat: 'makan', date: now);
+      expect(s.savedMessage(keluar, now), '${money(45000)} · Makan dan Minum · GOPAY');
+      expect(s.savedMessage(tx('2', TxType.income, 5000, 'jago', cat: 'gaji'), now), '+${money(5000)} · Gaji · JAGO');
+      expect(s.savedMessage(tx('3', TxType.transfer, 5000, 'jago', to: 'gopay'), now), '${money(5000)} · JAGO → GOPAY');
+      expect(s.savedMessage(tx('4', TxType.expense, 5000, 'jago'), now), contains('Tanpa kategori'));
+      // Catat cepat menyimpan tanpa memperingatkan dulu, jadi pesannya yang bilang.
+      final f = s.fundsWarning(TxType.expense, 'gopay', 120000);
+      expect(s.savedMessage(keluar, now, funds: f), endsWith('\nSaldo GOPAY jadi ${money(-20000)}.'));
+    });
+
+    test('kalimat anggaran: "tinggal" kalau masih ada, "lewat" kalau sudah habis', () {
+      final s = toko([acc('a', initial: 9000000)], [tx('1', TxType.expense, 500000, 'a', cat: 'makan', date: now)]);
+      expect(s.budgetNote(now), isNull);
+      s.settings.globalBudget = 1000000;
+      expect(s.budgetNote(now), isNull);
+      s.transactions.add(tx('2', TxType.expense, 450000, 'a', cat: 'makan', date: now));
+      expect(s.budgetNote(now), 'Anggaran bulan ini tinggal ${money(50000)}.');
+      s.transactions.add(tx('3', TxType.expense, 70000, 'a', cat: 'makan', date: now));
+      expect(s.budgetNote(now), 'Anggaran bulan ini lewat ${money(20000)}.');
+      s.settings.hideBalance = true;
+      expect(s.budgetNote(now), 'Anggaran bulan ini sudah lewat.');
+      expect(budgetStatusText(BudgetStatus.broke, 50000), 'Hampir habis');
+      expect(budgetStatusText(BudgetStatus.broke, -1), 'Sudah lewat batas');
+      expect(budgetStatusText(BudgetStatus.tight, 50000), 'Mulai menipis');
+    });
+
+    testWidgets('form Catat: saldo kurang diperingatkan dulu, lalu bisa disimpan', (tester) async {
+      final s = toko([acc('gopay')]);
+      await open(tester, s, (c) => openTxForm(c, s));
+      await ketik(tester, ['2', '5', '000']);
+      final simpan = 'Simpan ${money(25000)}';
+      await tester.tap(find.text(simpan));
+      await tester.pumpAndSettle();
+      expect(s.transactions, isEmpty);
+      expect(find.byType(FundsWarningBox), findsOneWidget);
+      expect(find.text('Tetap simpan'), findsOneWidget);
+
+      // Nominal diubah: peringatannya hilang dan harus muncul lagi.
+      await ketik(tester, ['0']);
+      await tester.pumpAndSettle();
+      expect(find.byType(FundsWarningBox), findsNothing);
+      await tester.tap(find.text('Simpan ${money(250000)}'));
+      await tester.pumpAndSettle();
+      expect(s.transactions, isEmpty);
+      await tester.tap(find.text('Tetap simpan'));
+      await tester.pumpAndSettle();
+      expect(s.transactions, hasLength(1));
+      expect(s.balanceOf('gopay'), -250000);
+      expect(find.text('${money(250000)} · Makan dan Minum · GOPAY'), findsOneWidget);
+      expect(find.text('Ubah'), findsOneWidget);
+    });
+
+    testWidgets('form Catat: ditutup tanpa disimpan, isiannya bisa dilanjutkan', (tester) async {
+      final s = toko([acc('gopay', initial: 100000)]);
+      var saved = 0;
+      await open(tester, s, (c) => openTxForm(c, s, onSaved: () => saved++));
+
+      // Tidak ada isian: ditutup begitu saja.
+      await tester.tap(find.byTooltip('Tutup'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lanjutkan'), findsNothing);
+
+      await tester.tap(find.text('mulai'));
+      await tester.pumpAndSettle();
+      await ketik(tester, ['4', '5', '000']);
+      await tester.tap(find.byTooltip('Tutup'));
+      await tester.pumpAndSettle();
+      expect(s.transactions, isEmpty);
+      expect(find.text('${money(45000)} belum disimpan'), findsOneWidget);
+
+      await tester.tap(find.text('Lanjutkan'));
+      await tester.pumpAndSettle();
+      expect(find.text('45.000'), findsOneWidget);
+      // Ditutup lagi lewat tombol kembali: ditawarkan lagi.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lanjutkan'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Simpan ${money(45000)}'));
+      await tester.pumpAndSettle();
+      expect(s.transactions.single.amount, 45000);
+      expect(saved, 1);
+    });
+
+    testWidgets('membetulkan kategori ikut membetulkan judul yang terisi otomatis', (tester) async {
+      final s = toko([acc('gopay', initial: 100000)]);
+      s.categories.add(TxCategory(id: 'jalan', name: 'Transportasi 🚕', type: TxType.expense, icon: 'car', color: 0xFF1E88E5));
+      s.transactions = [
+        tx('auto', TxType.expense, 45000, 'gopay', cat: 'makan', title: 'Makan dan Minum 🍲', date: now),
+        tx('ketik', TxType.expense, 9000, 'gopay', cat: 'makan', title: 'Nasi Padang', date: now),
+      ];
+      Future<void> ganti(String id) async {
+        await open(tester, s, (c) => editTx(c, s, s.transactions.firstWhere((t) => t.id == id)));
+        await tester.tap(find.text('Transportasi').last);
+        await tester.pump();
+        await tester.tap(find.text('Simpan perubahan'));
+        await tester.pumpAndSettle();
+      }
+
+      await ganti('auto');
+      final a = s.transactions.firstWhere((t) => t.id == 'auto');
+      expect(a.categoryId, 'jalan');
+      expect(a.title, 'Transportasi 🚕');
+      await ganti('ketik');
+      final b = s.transactions.firstWhere((t) => t.id == 'ketik');
+      expect(b.categoryId, 'jalan');
+      expect(b.title, 'Nasi Padang');
+    });
+
+    testWidgets('layar pendek: nominal tetap terlihat saat peringatan saldo muncul', (tester) async {
+      final s = toko([acc('gopay')]);
+      await open(tester, s, (c) => openTxForm(c, s));
+      tester.view.physicalSize = const Size(360, 640);
+      await tester.pumpAndSettle();
+      await ketik(tester, ['2', '5', '000']);
+      await tester.tap(find.text('Simpan ${money(25000)}'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FundsWarningBox), findsOneWidget);
+      // hitTestable: benar-benar di layar, tidak tertutup panel angka.
+      expect(find.text('25.000').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Catat cepat: saldo kurang tetap tersimpan, pesannya menyebut saldonya', (tester) async {
+      final s = toko([acc('gopay', initial: 10000)]);
+      s.templates = [
+        TxTemplate(id: 't', title: 'Kopi', amount: 24000, type: TxType.expense, categoryId: 'makan', accountId: 'gopay'),
+      ];
+      await open(tester, s, (c) => quickSaveTemplate(c, s, s.templates.first));
+      expect(s.transactions, hasLength(1));
+      expect(find.textContaining('Saldo GOPAY jadi ${money(-14000)}.'), findsOneWidget);
+      await tester.tap(find.text('Batalkan'));
+      await tester.pumpAndSettle();
+      expect(s.transactions, isEmpty);
+    });
+
+    testWidgets('Anggaran: kembali tanpa menyimpan bertanya dulu, hanya kalau ada yang berubah', (tester) async {
+      final s = toko([acc('a')]);
+      s.settings.globalBudget = 3000000;
+      void buka(BuildContext c) => Navigator.of(c)
+          .push(MaterialPageRoute<void>(builder: (_) => BudgetPage(store: s)));
+      await open(tester, s, buka);
+      // Tombolnya terlihat tanpa menggulir.
+      expect(tester.getRect(find.text('Simpan anggaran')).bottom, lessThanOrEqualTo(915));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(BudgetPage), findsNothing);
+
+      await tester.tap(find.text('mulai'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '30000000');
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Simpan perubahan?'), findsOneWidget);
+      await tester.tap(find.text('Buang'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BudgetPage), findsNothing);
+      expect(s.settings.globalBudget, 3000000);
+
+      await tester.tap(find.text('mulai'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '30000000');
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Simpan'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BudgetPage), findsNothing);
+      expect(s.settings.globalBudget, 30000000);
+    });
+
+    testWidgets('Kurs: kembali tanpa menyimpan bertanya dulu', (tester) async {
+      final s = toko([acc('a')]);
+      await open(
+          tester,
+          s,
+          (c) => Navigator.of(c).push(
+              MaterialPageRoute<void>(builder: (_) => CurrencyPage(store: s))));
+      final before = s.rate('USD');
+      await tester.enterText(find.byType(TextField).first, '19999');
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Simpan perubahan?'), findsOneWidget);
+      await tester.tap(find.text('Simpan'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CurrencyPage), findsNothing);
+      expect(s.rate(kCurrencies.firstWhere((c) => c != 'IDR')), 19999);
+      expect(before, isNot(19999));
+    });
+
+    testWidgets('tombol utama tidak memotong tulisan panjang', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: Center(
+                  child: SizedBox(
+                      width: 180,
+                      child: PrimaryButton(
+                          label: 'Simpan transfer Rp 504.990', onPressed: () {}))))));
+      final button = tester.getRect(find.byType(PrimaryButton));
+      final text = tester.getRect(find.byType(FittedBox));
+      expect(text.left, greaterThanOrEqualTo(button.left));
+      expect(text.right, lessThanOrEqualTo(button.right));
+      expect(tester.takeException(), isNull);
     });
   });
 }

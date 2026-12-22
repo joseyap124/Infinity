@@ -518,6 +518,18 @@ class FormResult {
   final bool saveAsTemplate;
 }
 
+/// Isian form yang ditutup tanpa disimpan (v7.9.0), supaya bisa dilanjutkan.
+class UnsavedForm {
+  const UnsavedForm(this.draft,
+      {this.frequency, this.saveTemplate = false, this.catTouched = false});
+  final TxDraft draft;
+  final Frequency? frequency;
+  final bool saveTemplate;
+
+  /// Kategorinya dipilih sendiri, jadi tidak ditimpa tebakan dari judul.
+  final bool catTouched;
+}
+
 /// Fitur yang bisa dimatikan di Pengaturan > Fitur (id -> menyala secara bawaan).
 /// Yang dimatikan disembunyikan dan tidak ikut dihitung; datanya tetap tersimpan.
 const Map<String, bool> kFeatureDefaults = {

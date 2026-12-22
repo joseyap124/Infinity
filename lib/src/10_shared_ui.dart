@@ -4,7 +4,9 @@ part of '../main.dart';
 // SHARED UI
 // =============================================================================
 
-void snack(BuildContext context, String message, {SnackBarAction? action}) {
+/// [seconds] null: 3 detik, atau 5 kalau ada tombolnya.
+void snack(BuildContext context, String message,
+    {SnackBarAction? action, int? seconds}) {
   final m = ScaffoldMessenger.of(context);
   m.hideCurrentSnackBar();
   m.showSnackBar(SnackBar(
@@ -12,7 +14,7 @@ void snack(BuildContext context, String message, {SnackBarAction? action}) {
     action: action,
     // Snackbar bertombol tetap hilang sendiri (tidak menetap).
     persist: false,
-    duration: Duration(seconds: action == null ? 3 : 4),
+    duration: Duration(seconds: seconds ?? (action == null ? 3 : 5)),
   ));
 }
 
@@ -576,11 +578,22 @@ class PrimaryButton extends StatelessWidget {
                   Icon(icon, color: Colors.white, size: 20),
                   const SizedBox(width: 8),
                 ],
-                Text(label,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700)),
+                // Mengecil kalau tidak muat (nominal panjang, huruf besar).
+                // Dulu ujungnya terpotong, mis. "Simpan transfer Rp 504.9".
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label,
+                          maxLines: 1,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -588,6 +601,93 @@ class PrimaryButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tombol simpan yang menempel di bawah halaman (v7.9.0). Dipasang sebagai
+/// `Scaffold.bottomNavigationBar`, jadi pesan singkat muncul di atasnya, dan
+/// naik sendiri di atas keyboard.
+class StickySaveBar extends StatelessWidget {
+  const StickySaveBar(
+      {super.key, required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      decoration: BoxDecoration(
+        color: C.surface,
+        border: Border(top: BorderSide(color: C.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: PrimaryButton(label: label, onPressed: onPressed),
+        ),
+      ),
+    );
+  }
+}
+
+/// Menahan halaman yang isinya sudah diubah tapi belum disimpan (v7.9.0):
+/// tombol kembali bertanya dulu. Kalau tidak ada yang berubah, halaman langsung
+/// tertutup seperti biasa.
+class UnsavedGuard extends StatelessWidget {
+  const UnsavedGuard(
+      {super.key,
+      required this.dirty,
+      required this.message,
+      required this.onSave,
+      required this.child});
+  final bool dirty;
+  final String message;
+
+  /// Menyimpan dan menutup halaman.
+  final VoidCallback onSave;
+  final Widget child;
+
+  Future<void> _ask(BuildContext context) async {
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text('Simpan perubahan?',
+            style: TextStyle(fontWeight: FontWeight.w700)),
+        content: Text(message),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              style: TextButton.styleFrom(foregroundColor: C.redDark),
+              child: const Text('Buang')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(
+                backgroundColor: C.accentDark,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18))),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+    if (save == null || !context.mounted) return;
+    if (save) {
+      onSave();
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope<Object?>(
+        canPop: !dirty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _ask(context);
+        },
+        child: child,
+      );
 }
 
 class EmptyState extends StatelessWidget {

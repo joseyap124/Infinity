@@ -23,7 +23,13 @@ class _CurrencyPageState extends State<CurrencyPage> {
       _ctrls[c] = TextEditingController(text: rateToInput(widget.store.rate(c)))
         ..addListener(() => setState(() {}));
     }
+    _opened = _signature();
   }
+
+  /// Kurs saat halaman dibuka, untuk mengetahui apakah ada yang diubah.
+  late final String _opened;
+  String _signature() =>
+      [for (final c in _ctrls.values) parseRate(c.text)].join('|');
 
   @override
   void dispose() {
@@ -58,10 +64,25 @@ class _CurrencyPageState extends State<CurrencyPage> {
     final used = widget.store.accounts.map((a) => a.currency).toSet();
     final at = widget.store.settings.ratesUpdatedAt;
     final days = at == null ? null : DateTime.now().difference(at).inDays;
-    return Scaffold(
-      appBar: pageBar('Mata uang & kurs'),
-      body: ListView(
-        padding: pagePad(context, 32),
+    return UnsavedGuard(
+      dirty: _signature() != _opened,
+      message: 'Kurs yang kamu ubah belum disimpan.',
+      onSave: _save,
+      child: Scaffold(
+        appBar: pageBar('Mata uang & kurs'),
+        body: _fields(used: used, at: at, days: days),
+        bottomNavigationBar:
+            StickySaveBar(label: 'Simpan kurs', onPressed: _save),
+      ),
+    );
+  }
+
+  Widget _fields(
+          {required Set<String> used,
+          required DateTime? at,
+          required int? days}) =>
+      ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           Container(
             padding: const EdgeInsets.all(12),
@@ -132,10 +153,6 @@ class _CurrencyPageState extends State<CurrencyPage> {
                 ],
               ),
             ),
-          const SizedBox(height: 8),
-          PrimaryButton(label: 'Simpan kurs', onPressed: _save),
         ],
-      ),
-    );
-  }
+      );
 }

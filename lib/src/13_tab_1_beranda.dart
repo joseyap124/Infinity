@@ -1177,12 +1177,10 @@ class DashboardTab extends StatelessWidget {
                 child: const Text('Abaikan'),
               ),
               FilledButton.tonal(
-                onPressed: () async {
-                  final saved = await openTxForm(context, store,
-                      prefill: store.draftFromCapture(c),
-                      keepPrefillDate: true);
-                  if (saved) store.dismissCapture(c.id);
-                },
+                onPressed: () => openTxForm(context, store,
+                    prefill: store.draftFromCapture(c),
+                    keepPrefillDate: true,
+                    onSaved: () => store.dismissCapture(c.id)),
                 child: const Text('Catat'),
               ),
             ],
