@@ -1071,7 +1071,10 @@ class InsightStrip extends StatelessWidget {
               ),
             // v7.7.0: area sentuh 40×48 (dulu 34), ikonnya tetap kecil.
             if (i.kind != InsightKind.capture)
+              // container: tanpa ini pembaca layar menggabungkan "Tutup" ke
+              // barisnya, dan mengetuk baris itu malah menutup kartunya.
               Semantics(
+                container: true,
                 button: true,
                 label: tr('Tutup'),
                 child: InkWell(

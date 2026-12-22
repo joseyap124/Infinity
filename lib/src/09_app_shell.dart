@@ -38,7 +38,11 @@ class _MulTextScaler extends TextScaler {
 String themeKey(AppSettings s) => '${s.themeMode}:${s.accentIndex}';
 
 class InfinityApp extends StatefulWidget {
-  const InfinityApp({super.key});
+  const InfinityApp({super.key, this.home = const RootPage()});
+
+  /// Diganti hanya di tes, supaya bungkus aplikasi (tema, kunci PIN, tombol
+  /// kembali) bisa diuji tanpa membaca penyimpanan HP.
+  final Widget home;
 
   @override
   State<InfinityApp> createState() => _InfinityAppState();
@@ -50,6 +54,7 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     themePref.addListener(_apply);
+    appLock.addListener(_syncSystemBack);
     C.isDark = _wantDark();
     C.accentIndex = _wantAccent();
   }
@@ -57,12 +62,41 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     themePref.removeListener(_apply);
+    appLock.removeListener(_syncSystemBack);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   void didChangePlatformBrightness() => _apply();
+
+  /// Tombol kembali saat terkunci: aplikasi ke latar belakang. Tanpa ini
+  /// halaman yang tersembunyi di bawah layar PIN ikut tertutup dan isian
+  /// form-nya hilang. Observer ini didaftarkan sebelum milik WidgetsApp, jadi
+  /// ditanya lebih dulu.
+  @override
+  Future<bool> didPopRoute() async {
+    if (appLock.value == null) return false;
+    await SystemNavigator.pop();
+    return true;
+  }
+
+  bool _canPop = false;
+
+  /// Sama dengan bawaan WidgetsApp (memberi tahu Android apakah aplikasi
+  /// menangani tombol kembali), ditambah: saat terkunci jawabannya selalu
+  /// tidak, termasuk untuk gestur kembali Android 14 ke atas.
+  bool _onNavigation(NavigationNotification n) {
+    _canPop = n.canHandlePop;
+    _syncSystemBack();
+    return true;
+  }
+
+  void _syncSystemBack() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state == null || state == AppLifecycleState.detached) return;
+    SystemNavigator.setFrameworkHandlesBack(appLock.value == null && _canPop);
+  }
 
   bool _wantDark() {
     final sys = WidgetsBinding.instance.platformDispatcher.platformBrightness ==
@@ -147,6 +181,7 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
       title: 'Kept',
       debugShowCheckedModeBanner: false,
       theme: _theme(),
+      onNavigationNotification: _onNavigation,
       builder: (context, child) => ValueListenableBuilder<double>(
         valueListenable: appTextScale,
         builder: (context, f, _) {
@@ -156,7 +191,7 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
               textScaler: _MulTextScaler(mq.textScaler, f)
                   .clamp(minScaleFactor: 0.85, maxScaleFactor: kMaxTextScale),
             ),
-            child: child ?? const SizedBox.shrink(),
+            child: LockGate(child: child ?? const SizedBox.shrink()),
           );
         },
       ),
@@ -170,7 +205,7 @@ class _InfinityAppState extends State<InfinityApp> with WidgetsBindingObserver {
           systemNavigationBarIconBrightness:
               C.isDark ? Brightness.light : Brightness.dark,
         ),
-        child: const RootPage(),
+        child: widget.home,
       ),
     );
   }
@@ -186,7 +221,11 @@ class RootPage extends StatefulWidget {
 class _RootPageState extends State<RootPage> with WidgetsBindingObserver {
   final AppStore store = AppStore();
   int _tab = 0;
+
+  /// Terkunci sejak aplikasi dibuka: layar PIN menggantikan isi halaman ini.
+  /// Kunci saat kembali dari latar belakang memakai [appLock].
   bool _locked = false;
+  bool get _isLocked => _locked || appLock.value != null;
   bool _splashDone = false;
   DateTime? _pausedAt;
   Timer? _notifDebounce;
@@ -320,7 +359,7 @@ class _RootPageState extends State<RootPage> with WidgetsBindingObserver {
   /// Tombol pintasan di panel notifikasi.
   void _handleQuick(QuickAction? action) {
     if (action == null) return;
-    if (_locked && store.settings.pin != null) {
+    if (_isLocked && store.settings.pin != null) {
       _pendingQuick = action;
       return;
     }
@@ -410,7 +449,7 @@ class _RootPageState extends State<RootPage> with WidgetsBindingObserver {
       'transfer' => TxType.transfer,
       _ => TxType.expense,
     };
-    if (_locked && store.settings.pin != null) {
+    if (_isLocked && store.settings.pin != null) {
       _pendingWidgetAction = type;
       return;
     }
@@ -424,7 +463,18 @@ class _RootPageState extends State<RootPage> with WidgetsBindingObserver {
     });
   }
 
+  void _lockNow() {
+    final pin = store.settings.pin;
+    if (pin == null || _isLocked) return;
+    appLock.value = AppLock(
+        pin: pin,
+        biometric: store.settings.biometric,
+        onUnlocked: _unlock);
+  }
+
   void _unlock() {
+    appLock.value = null;
+    if (!mounted) return;
     setState(() => _locked = false);
     final pending = _pendingWidgetAction;
     _pendingWidgetAction = null;
@@ -465,10 +515,11 @@ class _RootPageState extends State<RootPage> with WidgetsBindingObserver {
       _scheduleNotifications();
       unawaited(_ingestCaptures());
       unawaited(store.backupToDownloads());
-      if (store.settings.pin != null &&
-          pausedAt != null &&
-          DateTime.now().difference(pausedAt).inSeconds >= 30) {
-        setState(() => _locked = true);
+      if (lockOnResume(
+          pin: store.settings.pin,
+          pausedAt: pausedAt,
+          now: DateTime.now())) {
+        _lockNow();
       }
       if (created > 0 && mounted) {
         snack(context, tr('{0} transaksi berulang otomatis tercatat', [created]));

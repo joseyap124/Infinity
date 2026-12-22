@@ -1308,17 +1308,6 @@ class DashboardTab extends StatelessWidget {
         .where((e) => e.value > 0 && store.categoryById(e.key) != null)
         .toList();
 
-    String periodText;
-    switch (s.budgetPeriod) {
-      case BudgetPeriod.weekly:
-        periodText =
-            '${DateFormat('d MMM', gDateLoc).format(range.start)} - ${DateFormat('d MMM yyyy', gDateLoc).format(range.end.subtract(const Duration(days: 1)))}';
-      case BudgetPeriod.monthly:
-        periodText = DateFormat('MMMM yyyy', gDateLoc).format(now);
-      case BudgetPeriod.yearly:
-        periodText = 'Tahun ${now.year}';
-    }
-
     return AppCard(
       onTap: () => _push(context, BudgetPage(store: store)),
       child: Column(
@@ -1335,7 +1324,7 @@ class DashboardTab extends StatelessWidget {
                     Text(tr('Anggaran {0}', [tr(s.budgetPeriod.label)]),
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w600)),
-                    Text(periodText,
+                    Text(budgetPeriodText(s.budgetPeriod, now),
                         style: TextStyle(fontSize: 13, color: C.muted)),
                   ],
                 ),

@@ -3,6 +3,22 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.8.1)
+
+Perbaikan dari audit alur. Tata letak dan warna tidak berubah.
+
+### Diperbaiki
+- **Kunci PIN menutup semua halaman.** Kalau aplikasi ditinggal lebih dari 30 detik di halaman selain empat tab utama (misalnya Akun, Pengaturan, atau form Catat), halaman itu dulu tetap terbuka dan bisa dipakai tanpa PIN; layar PIN baru muncul setelah kembali ke Beranda. Sekarang layar PIN menutup semuanya, termasuk lembar dan dialog. Isian form yang belum disimpan tetap ada setelah PIN dimasukkan, dan tombol kembali di layar PIN tidak menutup halaman di bawahnya.
+- **Saldo akun yang belum punya transaksi** langsung disimpan sebagai saldo awal. Dulu muncul pertanyaan dengan tombol utama "Catat transaksi", yang kalau diketuk mencatat pemasukan "Penyesuaian saldo" yang tidak pernah ada.
+- **Kartu Anggaran di Rencana** menulis nama bulan kalender walau awal bulan keuangan bukan tanggal 1, jadi berbeda dengan judul di atasnya (misalnya "Desember" di bawah "Januari (20 Des - 19 Jan)"). Sekarang sama.
+- **Tombol Keluar/Masuk di notifikasi:** kalau nominalnya ternyata tidak terbaca, notifikasinya masuk kartu "Dari Notifikasi" untuk diisi, bukan hilang diam-diam.
+- **Hapus akun:** dialognya sekarang menyebut juga transaksi berulang, cicilan, dan catat cepat yang ikut terhapus. Dulu tidak disebut kalau akunnya punya transaksi.
+- **TalkBack:** di Perlu perhatian, mengetuk dua kali barisnya malah menutup kartu karena label "Tutup" menyatu dengan barisnya. Sekarang tombol Tutup terpisah.
+
+### Belum terbukti
+- Kunci PIN sudah dites di CI dan dicoba di pratinjau web, belum di HP: sidik jari dari layar kunci yang baru, dan gestur kembali Android saat terkunci (seharusnya aplikasi ke latar belakang).
+- Belum dicoba dengan TalkBack sungguhan.
+
 ## v7.8.0 (22 Des 2026)
 
 Tiga halaman daftar dirapikan mengikuti mockup "Daftar pengaturan Kept" (disetujui Jose 22 Des, semua usulan).

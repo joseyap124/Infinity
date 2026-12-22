@@ -7,6 +7,8 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:flutter/material.dart'
     show
+        AlertDialog,
+        AppLifecycleState,
         BuildContext,
         Builder,
         Color,
@@ -17,13 +19,19 @@ import 'package:flutter/material.dart'
         Icons,
         ListView,
         MaterialApp,
+        MaterialPageRoute,
+        Navigator,
         Offset,
         Rect,
         Scaffold,
         SingleChildScrollView,
         SizedBox,
-        Widget;
+        TextButton,
+        TextField,
+        Widget,
+        showDialog;
 import 'package:flutter/material.dart' as m show Text;
+import 'package:flutter/services.dart' show MethodCall, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:infinity/main.dart';
@@ -4491,6 +4499,206 @@ void main() {
       await g.up();
       await tester.pumpAndSettle();
       expect([for (final a in s.accounts) a.id], ['b', 'a', 'c']);
+    });
+  });
+
+  group('Kunci PIN dan perbaikan audit alur (v7.8.1)', () {
+    tearDown(() {
+      appLock.value = null;
+      gPeriodStartDay = 1;
+    });
+
+    void lock(String pin) => appLock.value =
+        AppLock(pin: pin, onUnlocked: () => appLock.value = null);
+
+    /// Halaman pertama dengan tombol ke [second].
+    Widget first(Widget second) => Builder(
+        builder: (ctx) => Scaffold(
+            body: TextButton(
+                onPressed: () => Navigator.of(ctx).push(
+                    MaterialPageRoute<void>(builder: (_) => second)),
+                child: const m.Text('halaman satu'))));
+
+    test('PIN diminta lagi setelah 30 detik di latar belakang', () {
+      final t = DateTime(2026, 12, 22, 8);
+      bool at(int s, {String? pin = '1234'}) => lockOnResume(
+          pin: pin, pausedAt: t, now: t.add(Duration(seconds: s)));
+      expect(at(29), isFalse);
+      expect(at(30), isTrue);
+      expect(at(3600, pin: null), isFalse);
+      expect(lockOnResume(pin: '1234', pausedAt: null, now: t), isFalse);
+    });
+
+    testWidgets('layar PIN menutup halaman dan dialog yang terbuka, isian form tetap ada', (tester) async {
+      await tester.pumpWidget(InfinityApp(
+          home: first(const Scaffold(body: TextField()))));
+      await tester.tap(find.text('halaman satu'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'nasi goreng');
+      showDialog<void>(
+          context: tester.element(find.byType(TextField)),
+          builder: (_) => const AlertDialog(content: m.Text('saldo 500 ribu')));
+      await tester.pumpAndSettle();
+      expect(find.text('saldo 500 ribu'), findsOneWidget);
+
+      lock('1234');
+      await tester.pumpAndSettle();
+      expect(find.text('Masukkan PIN'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('saldo 500 ribu'), findsNothing);
+
+      for (final k in ['1', '2', '3', '4']) {
+        await tester.tap(find.text(k));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Masukkan PIN'), findsNothing);
+      expect(find.text('saldo 500 ribu'), findsOneWidget);
+      expect(find.text('nasi goreng'), findsOneWidget);
+    });
+
+    testWidgets('tombol kembali saat terkunci tidak menutup halaman di bawahnya', (tester) async {
+      final calls = <MethodCall>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
+        calls.add(c);
+        return null;
+      });
+      addTearDown(() =>
+          messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      Object? handlesBack() => calls
+          .lastWhere((c) => c.method == 'SystemNavigator.setFrameworkHandlesBack')
+          .arguments;
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpWidget(InfinityApp(
+          home: first(const Scaffold(body: m.Text('halaman kedua')))));
+      await tester.tap(find.text('halaman satu'));
+      await tester.pumpAndSettle();
+      expect(handlesBack(), isTrue);
+
+      lock('1234');
+      await tester.pumpAndSettle();
+      expect(handlesBack(), isFalse);
+      calls.clear();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(calls.map((c) => c.method), contains('SystemNavigator.pop'));
+      expect(find.text('Masukkan PIN'), findsOneWidget);
+
+      appLock.value = null;
+      await tester.pumpAndSettle();
+      expect(handlesBack(), isTrue);
+      expect(find.text('halaman kedua'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('halaman kedua'), findsNothing);
+      expect(find.text('halaman satu'), findsOneWidget);
+    });
+
+    test('kartu anggaran memakai nama bulan keuangan, sama dengan judul Rencana', () {
+      final now = DateTime(2026, 12, 22);
+      gPeriodStartDay = 20;
+      expect(budgetPeriodText(BudgetPeriod.monthly, now), 'Januari 2027');
+      gPeriodStartDay = 1;
+      expect(budgetPeriodText(BudgetPeriod.monthly, now), 'Desember 2026');
+      expect(budgetPeriodText(BudgetPeriod.yearly, now), 'Tahun 2026');
+    });
+
+    testWidgets('saldo akun yang belum punya transaksi langsung jadi saldo awal', (tester) async {
+      final s = storeWith([acc('a'), acc('b')], [tx('1', TxType.income, 1000, 'b')]);
+      Future<void> setBalance(int i, String value) async {
+        await tester.pumpWidget(MaterialApp(
+            home: Builder(
+                builder: (ctx) => Scaffold(
+                    body: TextButton(
+                        onPressed: () => showSheet<void>(
+                            ctx,
+                            AccountEditorSheet(
+                                store: s, account: s.accounts[i])),
+                        child: const m.Text('Edit'))))));
+        await tester.tap(find.text('Edit'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).at(1), value);
+        await tester.ensureVisible(find.text('Simpan akun'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Simpan akun'));
+        await tester.pumpAndSettle();
+      }
+
+      await setBalance(0, '500000');
+      expect(find.text('Saldo berubah'), findsNothing);
+      expect(s.balanceOf('a'), 500000);
+      expect(s.transactions, hasLength(1));
+
+      // Akun yang sudah punya transaksi tetap ditanya.
+      await setBalance(1, '7000');
+      expect(find.text('Saldo berubah'), findsOneWidget);
+      expect(s.balanceOf('b'), 1000);
+    });
+
+    test('dialog hapus akun menyebut semua yang ikut terhapus', () {
+      final s = storeWith([acc('a'), acc('b')]);
+      expect(s.accountExtras('a'), isEmpty);
+      s.recurring = [
+        RecurringRule(
+            id: 'r',
+            title: 'Kiriman',
+            amount: 1000,
+            type: TxType.transfer,
+            accountId: 'b',
+            toAccountId: 'a',
+            frequency: Frequency.monthly,
+            start: DateTime(2027, 1, 15)),
+      ];
+      s.templates = [
+        TxTemplate(
+            id: 't',
+            title: 'Kopi',
+            amount: 24000,
+            type: TxType.expense,
+            accountId: 'a'),
+      ];
+      expect(s.accountExtras('a'), ['1 transaksi berulang', '1 catat cepat']);
+      expect(s.accountExtras('b'), ['1 transaksi berulang']);
+    });
+
+    test('tombol notifikasi: nominal tidak terbaca masuk antrean, tidak dibuang', () {
+      final s = storeWith([acc('a')]);
+      final r = s.applyCaptureDecisions([
+        {
+          'decision': 'expense',
+          'pkg': 'com.contoh.bank',
+          'title': 'Bank Contoh',
+          'text': 'Transaksi berhasil',
+          'time': DateTime(2026, 12, 22, 8).millisecondsSinceEpoch,
+        }
+      ]);
+      expect(r, (0, 0));
+      expect(s.transactions, isEmpty);
+      expect(s.pendingCaptures, hasLength(1));
+    });
+
+    testWidgets('pembaca layar: tombol Tutup terpisah dari baris Perlu perhatian', (tester) async {
+      final handle = tester.ensureSemantics();
+      final today = DateTime.now().day;
+      final s = storeWith([
+        acc('a'),
+        Account(
+            id: 'cc',
+            name: 'Kartu Kredit',
+            type: AccountType.credit,
+            initialBalance: -504990,
+            color: 0xFF000000,
+            dueDay: today),
+      ]);
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: SingleChildScrollView(
+                  child: InsightStrip(store: s, onOpenCaptures: () {})))));
+      expect(find.textContaining('Kartu Kredit'), findsWidgets);
+      expect(find.bySemanticsLabel('Tutup'), findsWidgets);
+      handle.dispose();
     });
   });
 }

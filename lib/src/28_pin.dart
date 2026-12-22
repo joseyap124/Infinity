@@ -135,6 +135,67 @@ class _PinPadState extends State<PinPad> {
   }
 }
 
+/// Kunci yang menutup seluruh aplikasi saat kembali dari latar belakang
+/// (v7.8.1). null di [appLock] berarti tidak terkunci.
+class AppLock {
+  const AppLock(
+      {required this.pin, required this.onUnlocked, this.biometric = false});
+  final String pin;
+  final bool biometric;
+  final VoidCallback onUnlocked;
+}
+
+final ValueNotifier<AppLock?> appLock = ValueNotifier<AppLock?>(null);
+
+/// Lama di latar belakang sebelum PIN diminta lagi.
+const Duration kLockAfter = Duration(seconds: 30);
+
+/// Apakah PIN perlu diminta saat aplikasi kembali dibuka.
+bool lockOnResume(
+        {required String? pin,
+        required DateTime? pausedAt,
+        required DateTime now}) =>
+    pin != null && pausedAt != null && now.difference(pausedAt) >= kLockAfter;
+
+/// Dipasang di atas Navigator lewat `MaterialApp.builder`, jadi halaman,
+/// lembar, dan dialog yang sedang terbuka ikut tertutup layar PIN. Dulu layar
+/// PIN hanya mengganti isi halaman pertama: kalau aplikasi ditinggal di halaman
+/// lain, halaman itu tetap terbuka dan bisa dipakai tanpa PIN.
+///
+/// Isi di bawahnya disembunyikan, bukan dibuang, supaya form yang sedang diisi
+/// masih utuh setelah PIN dimasukkan.
+class LockGate extends StatelessWidget {
+  const LockGate({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<AppLock?>(
+      valueListenable: appLock,
+      child: child,
+      builder: (context, lock, child) => Stack(
+        fit: StackFit.expand,
+        children: [
+          Offstage(
+            offstage: lock != null,
+            child: ExcludeFocus(excluding: lock != null, child: child!),
+          ),
+          if (lock != null)
+            // Messenger sendiri: pesan singkat dari halaman yang tersembunyi
+            // (judul transaksi, nominal) tidak muncul di layar PIN.
+            ScaffoldMessenger(
+              child: PinLockScreen(
+                pin: lock.pin,
+                biometric: lock.biometric,
+                onUnlocked: lock.onUnlocked,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class PinLockScreen extends StatefulWidget {
   const PinLockScreen({
     super.key,

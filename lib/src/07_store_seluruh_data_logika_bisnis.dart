@@ -1065,11 +1065,31 @@ class AppStore extends ChangeNotifier {
     _commit();
   }
 
+  bool accountHasTx(String id) =>
+      transactions.any((t) => t.accountId == id || t.toAccountId == id);
+
   bool accountInUse(String id) =>
-      transactions.any((t) => t.accountId == id || t.toAccountId == id) ||
+      accountHasTx(id) ||
       recurring.any((r) => r.accountId == id || r.toAccountId == id) ||
       installments.any((x) => x.accountId == id) ||
       templates.any((t) => t.accountId == id || t.toAccountId == id);
+
+  /// Selain transaksi, apa saja yang ikut terhapus bersama akun [id], untuk
+  /// disebut di dialog konfirmasinya.
+  List<String> accountExtras(String id) {
+    final rec = recurring
+        .where((r) => r.accountId == id || r.toAccountId == id)
+        .length;
+    final inst = installments.where((x) => x.accountId == id).length;
+    final quick = templates
+        .where((t) => t.accountId == id || t.toAccountId == id)
+        .length;
+    return [
+      if (rec > 0) tr('{0} transaksi berulang', [rec]),
+      if (inst > 0) tr('{0} cicilan', [inst]),
+      if (quick > 0) tr('{0} catat cepat', [quick]),
+    ];
+  }
 
   /// Hapus akun beserta transaksi, transaksi berulang, dan template yang
   /// memakainya. null = berhasil.
@@ -2237,7 +2257,12 @@ class AppStore extends ChangeNotifier {
           id: newId(), pkg: pkg, title: title, text: text, time: time);
       final p = parseReceipt(c.fullText, this);
       final amount = p.amount;
-      if (amount == null) continue;
+      if (amount == null) {
+        // Nominalnya tidak terbaca: jangan dibuang diam-diam, karena
+        // notifikasinya sudah menjanjikan "Dicatat saat Kept dibuka".
+        pendingCaptures.add(c);
+        continue;
+      }
       final type = decision == 'income' ? TxType.income : TxType.expense;
       final accountId =
           p.accountId ?? accountForPackage(pkg) ?? defaultAccountId;

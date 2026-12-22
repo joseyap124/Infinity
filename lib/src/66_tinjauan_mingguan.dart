@@ -399,13 +399,16 @@ class WeekReviewCard extends StatelessWidget {
                 onPressed: () => store.markWeekSeen(now),
                 icon: Icon(Icons.close_rounded, size: 20, color: C.muted),
               ),
-              InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: onOpen,
-                child: SizedBox(
-                  width: 28,
-                  height: 44,
-                  child: Icon(Icons.chevron_right_rounded, color: C.muted),
+              // Aksinya sama dengan teks di kiri, jadi tidak dibacakan dua kali.
+              ExcludeSemantics(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: onOpen,
+                  child: SizedBox(
+                    width: 28,
+                    height: 44,
+                    child: Icon(Icons.chevron_right_rounded, color: C.muted),
+                  ),
                 ),
               ),
               const SizedBox(width: 4),

@@ -26,7 +26,7 @@ Kode Dart adalah **satu library**: `lib/main.dart` memuat `lib/src/NN_nama.dart`
 | Model data dan JSON-nya | `05_models.dart` |
 | Penyimpanan terenkripsi, kunci, jembatan native | `06_platform_penyimpanan_terenkripsi_biometr.dart` |
 | Logika bisnis (saldo, jumlah, simpan, gabung) | `07_store_seluruh_data_logika_bisnis.dart` (file terbesar) |
-| Kerangka app, tab bawah, kunci PIN | `09_app_shell.dart`, `28_pin.dart` |
+| Kerangka app, tab bawah, kunci PIN | `09_app_shell.dart`, `28_pin.dart`. Dua jalan kunci (v7.8.1): saat dibuka, `RootPage` menampilkan `PinLockScreen` sebagai isinya; saat kembali setelah 30 detik, `appLock` diisi dan `LockGate` (di `MaterialApp.builder`, di atas Navigator) menutup semua halaman, lembar, dan dialog tanpa membuangnya. Jangan mengunci dengan mengganti isi `RootPage` saja: halaman yang sudah terbuka tidak ikut tertutup. |
 | Beranda | `13_tab_1_beranda.dart` |
 | Form Catat (transaksi, berulang, template) | `17_form_transaksi_berulang_template.dart` |
 | Daftar transaksi dan aksinya | `12_aksi_transaksi.dart`, `14_tab_2_riwayat.dart` |

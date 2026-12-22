@@ -345,7 +345,11 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
         final newBal = isCredit ? -input : input;
         final diff = newBal - curBal;
         if (diff.abs() >= 0.0005) {
-          final choice = await _askAdjust(curBal, newBal);
+          // Belum ada transaksi: angka ini pasti saldo awal. Menawarkan "Catat
+          // transaksi" di sini menambah pemasukan yang tidak pernah ada.
+          final choice = store.accountHasTx(old.id)
+              ? await _askAdjust(curBal, newBal)
+              : 'initial';
           if (choice == null || !mounted) return;
           if (choice == 'initial') {
             initial = old.initialBalance + diff;
@@ -387,14 +391,16 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
     final txCount = store.transactions
         .where((t) => t.accountId == a.id || t.toAccountId == a.id)
         .length;
-    final inUse = store.accountInUse(a.id);
+    final extra = store.accountExtras(a.id);
     final notes = <String>[
       if (bal.abs() >= 0.0005)
-        'Saldo sekarang ${money(bal, a.currency)}. Saldo ini ikut hilang dari total saldo.',
+        tr('Saldo sekarang {0}. Saldo ini ikut hilang dari total saldo.',
+            [money(bal, a.currency)]),
       if (txCount > 0)
-        '$txCount transaksi di akun ini (termasuk transfer) ikut terhapus.',
-      if (inUse && txCount == 0)
-        'Transaksi berulang dan catat cepat yang memakai akun ini ikut terhapus.',
+        tr('{0} transaksi di akun ini (termasuk transfer) ikut terhapus.',
+            [txCount]),
+      if (extra.isNotEmpty)
+        tr('Ikut terhapus juga: {0}.', [extra.join(', ')]),
     ];
     final ok = await confirmDialog(context,
         title: tr('Hapus akun "{0}"?', [a.name]),
@@ -490,7 +496,7 @@ class _AccountEditorSheetState extends State<AccountEditorSheet> {
                     : (isCredit ? 'Tagihan awal (opsional)' : 'Saldo awal'),
                 icon: Icons.savings_rounded,
                 prefix: '${currencySymbol(_currency)} ',
-                helper: _editing
+                helper: _editing && store.accountHasTx(widget.account!.id)
                     ? 'Ubah kalau beda dengan saldo asli. Nanti ditanya: catat sebagai transaksi atau ubah saldo awal saja.'
                     : isCredit
                         ? 'Isi kalau kartu sudah punya tagihan sebelum mulai dicatat.'

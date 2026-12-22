@@ -83,6 +83,22 @@ DateTimeRange periodRange(DateTime label, [int? startDay]) {
 /// Periode yang sedang berjalan pada tanggal [d].
 DateTimeRange currentPeriod(DateTime d) => periodRange(periodLabelOf(d));
 
+/// Nama periode anggaran yang sedang berjalan. Bulanan memakai nama bulan
+/// keuangan, sama dengan judul Rencana: 22 Des dengan awal bulan tanggal 20
+/// adalah "Januari" (sampai v7.8.0 kartunya menulis "Desember").
+String budgetPeriodText(BudgetPeriod period, DateTime now) {
+  switch (period) {
+    case BudgetPeriod.weekly:
+      final r = period.range(now);
+      final last = r.end.subtract(const Duration(days: 1));
+      return '${DateFormat('d MMM', gDateLoc).format(r.start)} - ${DateFormat('d MMM yyyy', gDateLoc).format(last)}';
+    case BudgetPeriod.monthly:
+      return DateFormat('MMMM yyyy', gDateLoc).format(periodLabelOf(now));
+    case BudgetPeriod.yearly:
+      return tr('Tahun {0}', [now.year]);
+  }
+}
+
 /// "25 Sep - 24 Okt" (kosong kalau periode = bulan kalender).
 String periodSpanText(DateTime label) {
   if (gPeriodStartDay <= 1) return '';

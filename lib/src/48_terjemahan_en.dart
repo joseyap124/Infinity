@@ -111,6 +111,7 @@ const Map<String, String> kEnStrings = {
   'Tagihan': 'Bill',
   'Sisa limit {0} dari {1}': 'Limit left {0} of {1}',
   'Bayar tagihan': 'Pay bill',
+  'Tahun {0}': '{0}',
   'Anggaran {0}': '{0} budget',
   'Terpakai {0} dari {1}': 'Used {0} of {1}',
   'Catat cepat': 'Quick add',
@@ -406,6 +407,8 @@ const Map<String, String> kEnStrings = {
   'Nama akun wajib diisi.': 'The account name is required.',
   'Akun diperbarui': 'Account updated',
   'Akun "{0}" ditambahkan': 'Account "{0}" added',
+  'Saldo sekarang {0}. Saldo ini ikut hilang dari total saldo.': 'Current balance {0}. It will be removed from your total balance.',
+  '{0} transaksi di akun ini (termasuk transfer) ikut terhapus.': '{0} transactions in this account (including transfers) will be deleted too.',
   'Hapus akun "{0}"?': 'Delete account "{0}"?',
   'Akun kosong, aman dihapus.': 'The account is empty, safe to delete.',
   'Hapus semua': 'Delete all',
@@ -1327,7 +1330,6 @@ const Map<String, String> kEnStrings = {
   '{0} dijadikan transaksi berulang ✅': '{0} is now a recurring transaction ✅',
   'Kata sandi backup disimpan. Backup berikutnya terenkripsi ✅': 'Backup password saved. The next backups will be encrypted ✅',
   '{0} jadi akun utama untuk transaksi baru ✅': '{0} is now the main account for new transactions ✅',
-  'Transaksi berulang dan catat cepat yang memakai akun ini ikut terhapus.': 'Recurring transactions and quick adds that use this account are deleted too.',
   'Jangan hitung di jatah harian': 'Do not count in the daily allowance',
   'Anggaran {0} disimpan ✅': '{0} budget saved ✅',
   'Semua batas dalam Rupiah. Transaksi mata uang lain dikonversi pakai kurs di menu Mata uang & kurs. Kosongkan kolom untuk menonaktifkan.': 'All limits are in Rupiah. Transactions in other currencies are converted using the rates in Currency & rates. Leave a field empty to turn it off.',
@@ -1444,6 +1446,8 @@ const Map<String, String> kEnStrings = {
   'Di Riwayat, ketuk ikon kaca pembesar di samping judul. Ketik beberapa kata sekaligus (semua harus cocok): "kopi gopay". Saring nominal dengan ">50rb", "<20000", ">=1jt". Pakai pilihan di bawah kolom cari untuk jenis dan waktu. Total hasil tampil di atas daftar. Tombol X menutup pencarian.': 'In History, tap the magnifier icon next to the title. Type several words at once (all must match): "coffee gopay". Filter amounts with ">50k", "<20000", ">=1m". Use the options under the search box for type and time. The total of the results shows above the list. The X button closes the search.',
   'Ketuk kategori untuk mengubahnya.': 'Tap a category to edit it.',
   'Ketuk ☆ untuk jadikan akun utama (otomatis terpilih saat mencatat). Urutkan: tahan lama baris atau tarik ⠿.': 'Tap ☆ to make an account the main one (selected automatically when adding). Reorder: long-press a row or drag ⠿.',
+  'Ikut terhapus juga: {0}.': 'Also deleted: {0}.',
+  '{0} transaksi berulang': '{0} recurring items',
 };
 
 /// Pola untuk teks berangka. $1, $2 diisi dari grup yang cocok.
