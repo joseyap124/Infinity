@@ -3,6 +3,21 @@
 Setiap rilis mencatat apa yang **ditambah**, **diubah**, **dihapus**, dan **diperbaiki**.
 Bagian *Berikutnya* berisi perubahan yang akan masuk rilis selanjutnya.
 
+## Berikutnya (v7.7.1)
+
+Perbaikan kode. Tampilan tidak berubah.
+
+### Diperbaiki
+- **Pulihkan backup:** kalau halaman ditutup selagi data lama sedang disimpan, pemulihan lewat tempel teks dibatalkan dan data sekarang tidak disentuh. Dulu data tetap diganti lalu muncul error. Pemulihan dari file juga tidak lagi error kalau gagal setelah halamannya ditutup.
+
+### Diubah
+- **Riwayat dan pencarian:** baris transaksi baru disusun saat harinya mendekati layar, bukan semuanya sekaligus setiap kali layar diperbarui.
+- Sakelar "Di luar jatah harian" memakai properti Flutter yang baru, dan catatan analyzer lain dibersihkan.
+
+### Belum terbukti
+- Belum diukur di HP apakah Riwayat dengan ribuan transaksi memang terasa lebih ringan. Tes hanya membuktikan jumlah baris yang disusun dibatasi.
+- Menutup halaman di tengah pemulihan belum dicoba di HP dan belum punya tes.
+
 ## v7.7.0 (21 Des 2026)
 
 Perapian lanjutan mengikuti mockup "Perapian lanjutan Kept" (disetujui Jose 21 Des, semua usulan).

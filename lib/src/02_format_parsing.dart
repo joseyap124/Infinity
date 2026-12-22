@@ -143,7 +143,7 @@ double parseRate(String text) {
   }
   if (parts.length > 2) {
     // "1.234.56" dan sejenisnya: titik terakhir desimal.
-    t = parts.sublist(0, parts.length - 1).join() + '.' + parts.last;
+    t = '${parts.sublist(0, parts.length - 1).join()}.${parts.last}';
   }
   return double.tryParse(t) ?? 0;
 }

@@ -1629,7 +1629,8 @@ class _TxFormSheetState extends State<TxFormSheet> {
         ),
       ));
     }
-    if (withAll) cells.add(InkWell(
+    if (withAll) {
+      cells.add(InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: _pickCategory,
       child: Semantics(
@@ -1657,6 +1658,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
         ),
       ),
     ));
+    }
     return GridView.count(
       crossAxisCount: 4,
       shrinkWrap: true,
@@ -2020,7 +2022,7 @@ class _TxFormSheetState extends State<TxFormSheet> {
             ),
             Switch(
               value: _outside,
-              activeColor: C.accentDark,
+              activeThumbColor: C.accentDark,
               onChanged: flip,
             ),
           ],

@@ -10,9 +10,11 @@ import 'package:flutter/material.dart'
         BuildContext,
         Builder,
         Color,
+        Column,
         DateTimeRange,
         Dismissible,
         Divider,
+        ListView,
         MaterialApp,
         Rect,
         Scaffold,
@@ -4293,16 +4295,13 @@ void main() {
         tx('t2', TxType.expense, 17000, 'a', date: DateTime(2026, 12, 17, 8)),
         tx('t3', TxType.expense, 5000, 'a', date: DateTime(2026, 12, 15, 8)),
       ]);
-      late List<Widget> out;
-      await pumpUi(tester, (ctx) {
-        out = groupedTxWidgets(ctx, s, s.transactions);
-        return const SizedBox();
-      });
-      expect(out.length, 4);
-      expect(out[1], isA<TxGroup>());
-      expect((out[1] as TxGroup).children.length, 2);
-      expect(out[3], isA<TxGroup>());
-      expect((out[3] as TxGroup).children.length, 1);
+      await pumpUi(tester,
+          (ctx) => Column(children: groupedTxWidgets(ctx, s, s.transactions)));
+      expect(find.byType(TxDaySection), findsNWidgets(2));
+      final cards =
+          tester.widgetList<TxGroup>(find.byType(TxGroup)).toList();
+      expect([for (final c in cards) c.children.length], [2, 1]);
+      expect(find.text('-Rp 41.000'), findsOneWidget);
     });
 
     testWidgets('anggaran per kategori: nama panjang tidak dipotong, jumlah di baris sendiri', (tester) async {
@@ -4395,6 +4394,24 @@ void main() {
       expect(inc.style!.color, C.income);
       expect(inc.style!.color, isNot(C.accentDark));
       expect(exp.style!.color, C.carbon);
+    });
+  });
+
+  group('Riwayat ringan (v7.7.1)', () {
+    testWidgets('3.000 transaksi: hanya hari yang dekat layar yang disusun', (tester) async {
+      final s = storeWith([acc('a', initial: 100000)], [
+        for (var i = 0; i < 3000; i++)
+          tx('t$i', TxType.expense, 1000, 'a',
+              date: DateTime(2026, 12, 20 - i ~/ 3, 9)),
+      ]);
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: Builder(
+                  builder: (ctx) => ListView(
+                      children: groupedTxWidgets(ctx, s, s.transactions))))));
+      final built = tester.widgetList(find.byType(Dismissible, skipOffstage: false)).length;
+      expect(built, greaterThan(0));
+      expect(built, lessThan(60));
     });
   });
 }

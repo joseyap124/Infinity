@@ -1446,6 +1446,6 @@ const Map<String, String> kEnStrings = {
 };
 
 /// Pola untuk teks berangka. $1, $2 diisi dari grup yang cocok.
-const List<_Pat> kPatterns = [
+const List<_Pat> _kPatterns = [
   _Pat(r'(\d+) transaksi', r'$1 transactions', r'$1 笔交易'),
 ];

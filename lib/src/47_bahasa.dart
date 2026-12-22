@@ -72,7 +72,7 @@ String tr(String id, [List<Object?> args = const []]) {
       final dict = lang == AppLang.en ? kEnStrings : kZhStrings;
       var found = dict[id];
       if (found == null) {
-        for (final p in kPatterns) {
+        for (final p in _kPatterns) {
           final re = _patCache[p.from] ??= RegExp('^${p.from}\$');
           final m = re.firstMatch(id);
           if (m == null) continue;

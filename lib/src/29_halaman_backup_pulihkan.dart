@@ -202,7 +202,9 @@ class _BackupPageState extends State<BackupPage> {
         confirmLabel: 'Pulihkan',
         destructive: true);
     if (!ok || !mounted) return;
-    if (!await _saveCurrentFirst()) return;
+    // Halaman bisa ditutup selama data lama disimpan. Kalau begitu, batal:
+    // data sekarang tidak disentuh.
+    if (!await _saveCurrentFirst() || !mounted) return;
     try {
       store.importJson(_importCtrl.text);
       setState(() {
@@ -380,9 +382,9 @@ class _BackupPageState extends State<BackupPage> {
       snack(context,
           tr('Data berhasil dipulihkan{0} ✅', [n > 0 ? ' (+$n foto struk)' : '']));
     } on FormatException catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.message);
     } catch (e) {
-      setState(() => _error = 'Gagal memulihkan: $e');
+      if (mounted) setState(() => _error = 'Gagal memulihkan: $e');
     }
   }
 

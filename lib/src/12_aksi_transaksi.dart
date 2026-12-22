@@ -628,8 +628,8 @@ Widget txDayHeader(String label, {String? total, Color? totalColor}) {
   );
 }
 
-/// Daftar transaksi dikelompokkan per hari (dengan net harian dalam IDR).
-/// Sejak v7.6.0 satu hari = satu kartu [TxGroup].
+/// Daftar transaksi dikelompokkan per hari, satu [TxDaySection] per hari.
+/// Barisnya baru disusun saat hari itu masuk layar (v7.7.1).
 List<Widget> groupedTxWidgets(
     BuildContext context, AppStore store, List<Transaction> list,
     {TxSelection? sel}) {
@@ -638,22 +638,62 @@ List<Widget> groupedTxWidgets(
   for (final t in sorted) {
     groups.putIfAbsent(dayOnly(t.date), () => []).add(t);
   }
-  final widgets = <Widget>[];
-  groups.forEach((day, items) {
+  return [
+    for (final e in groups.entries)
+      TxDaySection(
+          key: ValueKey(e.key),
+          host: context,
+          store: store,
+          day: e.key,
+          items: e.value,
+          sel: sel),
+  ];
+}
+
+/// Satu hari di daftar transaksi: kepala dengan net harian (IDR) dan satu
+/// kartu [TxGroup].
+///
+/// Baris disusun di [build], bukan saat daftar dibuat. Sliver hanya memanggil
+/// build untuk hari yang mendekati layar, jadi "Semua" dan pencarian tidak
+/// memformat ribuan transaksi setiap kali satu huruf diketik.
+class TxDaySection extends StatelessWidget {
+  const TxDaySection({
+    super.key,
+    required this.host,
+    required this.store,
+    required this.day,
+    required this.items,
+    this.sel,
+  });
+
+  /// Context halaman, bukan context hari ini: dialog dan "Urungkan" tetap
+  /// butuh context yang hidup setelah transaksi terakhir di hari ini dihapus.
+  final BuildContext host;
+  final AppStore store;
+  final DateTime day;
+  final List<Transaction> items;
+  final TxSelection? sel;
+
+  @override
+  Widget build(BuildContext context) {
     var net = 0.0;
     for (final t in items) {
       if (t.type == TxType.income) net += store.amountIDR(t);
       if (t.type == TxType.expense) net -= store.amountIDR(t);
     }
-    widgets.add(txDayHeader(dayLabel(day),
-        total: net > 0 ? '+${money(net)}' : money(net),
-        totalColor:
-            net > 0 ? C.income : (net < 0 ? C.redDark : C.muted)));
-    widgets.add(TxGroup(children: [
-      for (final t in items) txTile(context, store, t, sel: sel),
-    ]));
-  });
-  return widgets;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        txDayHeader(dayLabel(day),
+            total: net > 0 ? '+${money(net)}' : money(net),
+            totalColor:
+                net > 0 ? C.income : (net < 0 ? C.redDark : C.muted)),
+        TxGroup(children: [
+          for (final t in items) txTile(host, store, t, sel: sel),
+        ]),
+      ],
+    );
+  }
 }
 
 /// Hari-hari ke depan yang boleh dipilih di form Catat (v7.0.1), mis. gaji

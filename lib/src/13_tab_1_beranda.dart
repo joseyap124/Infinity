@@ -91,10 +91,10 @@ class SecureBackup {
     photos.forEach((name, bytes) {
       arc.addFile(ArchiveFile('photos/$name', bytes.length, bytes));
     });
-    final List<int>? zip = ZipEncoder().encode(arc);
+    final zip = ZipEncoder().encode(arc);
     final salt = _random(16);
     final nonce = _random(12);
-    final box = await AesGcm.with256bits().encrypt(zip!,
+    final box = await AesGcm.with256bits().encrypt(zip,
         secretKey: await _key(password, salt), nonce: nonce);
     return Uint8List.fromList([
       ...utf8.encode(magic),
@@ -143,7 +143,7 @@ class SecureBackup {
   }
 }
 
-/// Foto struk disimpan di folder pribadi app: <dokumen>/receipts/<nama>.jpg.
+/// Foto struk disimpan di folder pribadi app: `<dokumen>/receipts/<nama>.jpg`.
 class Receipts {
   static String? _dir;
 
@@ -264,7 +264,7 @@ class ReceiptThumb extends StatelessWidget {
                   ? Image.file(f,
                       fit: BoxFit.cover,
                       cacheWidth: (size * 3).round(),
-                      errorBuilder: (_, __, ___) =>
+                      errorBuilder: (_, _, _) =>
                           Icon(Icons.broken_image_rounded, color: C.muted))
                   : Icon(Icons.broken_image_rounded, color: C.muted),
             ),
@@ -313,7 +313,7 @@ class Avatar extends StatelessWidget {
       child: has
           ? Image.file(file, key: ValueKey(p), fit: BoxFit.cover,
               width: size, height: size,
-              errorBuilder: (_, __, ___) => Icon(Icons.person_rounded,
+              errorBuilder: (_, _, _) => Icon(Icons.person_rounded,
                   color: C.accentDark, size: size * 0.6))
           : Padding(
               padding: EdgeInsets.all(size * 0.06),

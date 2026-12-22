@@ -158,7 +158,7 @@ class AccountsPage extends StatelessWidget {
           // moveAccount memakai konvensi lama, jadi disesuaikan.
           onReorderItem: (from, to) =>
               store.moveAccount(from, to > from ? to + 1 : to),
-          proxyDecorator: (child, _, __) => Material(
+          proxyDecorator: (child, _, _) => Material(
             color: Colors.transparent,
             elevation: 6,
             shadowColor: Colors.black38,

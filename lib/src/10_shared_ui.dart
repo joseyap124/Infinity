@@ -301,7 +301,7 @@ class SectionTitle extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(text, style: kSectionStyle)),
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ),
     );
@@ -647,7 +647,7 @@ class AccountPicker extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: store.accounts.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
           final a = store.accounts[i];
           final sel = a.id == selectedId;

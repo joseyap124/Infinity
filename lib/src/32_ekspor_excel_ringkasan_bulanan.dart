@@ -75,8 +75,7 @@ List<int> buildXlsx(String sheetName, List<List<Object?>> rows) {
     final b = utf8.encode(text);
     arc.addFile(ArchiveFile(name, b.length, b));
   });
-  final List<int>? zip = ZipEncoder().encode(arc);
-  return zip!;
+  return ZipEncoder().encode(arc);
 }
 
 extension ExportSummaryStore on AppStore {
